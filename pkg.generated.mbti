@@ -8,6 +8,8 @@ pub fn plan(Change) -> Result[Plan, Issue]
 
 pub fn reconcile(Array[Change], Array[Lot]) -> Report
 
+pub fn repack(Spec, Lot, Lot) -> Result[Lot, FitError]
+
 // Errors
 
 // Types and methods
@@ -19,6 +21,13 @@ pub(all) struct Change {
   instructions : Array[Invariant]
   ship_unit : String
   policy : Policy
+}
+
+#derive(Eq)
+pub(all) enum FitError {
+  InvalidGoods(Issue)
+  InvalidLimits(Issue)
+  Unassigned(Lot, Int32)
 }
 
 #derive(Eq)
