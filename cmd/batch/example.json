@@ -1,0 +1,6 @@
+[
+  {"sku":"A","cases":20,"old":10,"inner":3,"boxes":4,"keep":"cases","policy":"whole"},
+  {"sku":"B","cases":20,"old":10,"inner":3,"boxes":4,"keep":"pieces","policy":"whole"},
+  {"sku":"C","cases":"20","old":10,"inner":3,"boxes":4,"keep":"pieces","policy":"loose"},
+  {"sku":"B","cases":20,"old":10,"inner":3,"boxes":4,"keep":"pieces","policy":"loose"}
+]

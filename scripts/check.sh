@@ -18,3 +18,6 @@ for backend in wasm wasm-gc js native; do
   test "$status" -eq 2
   printf 'CLI on %s: OK\n' "$backend"
 done
+moon build cmd/batch --target js
+moon build cmd/batch --target native
+node cmd/batch/check.mjs

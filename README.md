@@ -42,6 +42,16 @@ moon run cmd/main -- 20 10 3 4 pieces whole
 - `whole` 只按整箱出货，`loose` 允许拆成盒和件。
 - [完整验证脚本](scripts/check.sh) 覆盖格式、严格类型检查、四后端测试以及每个后端的实用命令和退出码。
 
+## 批量核算订单
+
+[批处理入口](cmd/batch/README.md) 接收 JSON 数组，逐行输出换规方案或待确认的具体原因。一笔填错不会阻塞其余订单。JS 版本可以从文件和标准输入读取，原生程序可以接收 JSON 参数。
+
+```sh
+moon run cmd/batch --target js -- --file cmd/batch/example.json
+```
+
+[样例](cmd/batch/example.json) 含四笔记录。两笔通过，一笔无法整箱，一笔箱数字段类型有误，因此整体退出码为 1。无效文档返回 2，全部通过返回 0。
+
 ## 在应用中接入
 
 [公开接口清单](pkg.generated.mbti) 由 MoonBit 编译器生成。CLI 只实现最常见的两层箱规。库接口可按需定义更多层级。
