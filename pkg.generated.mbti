@@ -6,6 +6,8 @@ pub fn pieces(Spec, Lot) -> Result[Int32, Issue]
 
 pub fn plan(Change) -> Result[Plan, Issue]
 
+pub fn reconcile(Array[Change], Array[Lot]) -> Report
+
 // Errors
 
 // Types and methods
@@ -52,6 +54,19 @@ pub(all) struct Lot {
 }
 
 #derive(Eq)
+pub(all) enum Outcome {
+  Matched(Plan)
+  Difference(Plan, Int32, Int32)
+  WrongPackaging(Plan, String)
+  InvalidChange(Issue)
+  InvalidShipment(Issue)
+  MissingShipment(Plan)
+  UnexpectedShipment
+  DuplicateChange
+  DuplicateShipment
+}
+
+#derive(Eq)
 pub(all) struct Plan {
   before : Int32
   after : Int32
@@ -73,6 +88,18 @@ pub(all) enum Policy {
 pub(all) struct Quantity {
   unit : String
   count : Int32
+}
+
+#derive(Eq)
+pub(all) struct Report {
+  rows : Array[Review]
+}
+pub fn Report::is_clear(Self) -> Bool
+
+#derive(Eq)
+pub(all) struct Review {
+  sku : String
+  outcome : Outcome
 }
 
 #derive(Eq)
