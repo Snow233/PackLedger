@@ -59,17 +59,27 @@ fn compare(change : Change, expected : Plan, lot : Lot) -> Outcome {
     Some(i) => i
     None => return InvalidChange(UnknownUnit(change.ship_unit))
   }
+  match target.incompatible(lot, max_index, change.policy) {
+    Some(unit) => WrongPackaging(expected, unit)
+    None => Matched(expected)
+  }
+}
+
+///|
+/// Called after sum has validated all quantity lines and their identifiers.
+fn Scale::incompatible(
+  self : Scale,
+  lot : Lot,
+  ship : Int32,
+  policy : Policy,
+) -> String? {
   for q in lot.amounts {
-    let i = match target.index(q.unit) {
-      Some(i) => i
-      None => return InvalidShipment(UnknownUnit(q.unit))
-    }
-    if q.count > 0 &&
-      (i > max_index || (change.policy == WholeOnly && i != max_index)) {
-      return WrongPackaging(expected, q.unit)
+    guard self.index(q.unit) is Some(i) else { return Some(q.unit) }
+    if q.count > 0 && (i > ship || (policy == WholeOnly && i != ship)) {
+      return Some(q.unit)
     }
   }
-  Matched(expected)
+  None
 }
 
 ///|

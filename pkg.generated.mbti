@@ -2,6 +2,8 @@
 package "Snow233/packledger"
 
 // Values
+pub fn dispatch_progress(Change, Array[Dispatch]) -> Result[Progress, DispatchError]
+
 pub fn pieces(Spec, Lot) -> Result[Int32, Issue]
 
 pub fn plan(Change) -> Result[Plan, Issue]
@@ -21,6 +23,23 @@ pub(all) struct Change {
   instructions : Array[Invariant]
   ship_unit : String
   policy : Policy
+}
+
+#derive(Eq)
+pub(all) enum Dispatch {
+  Send(String, Lot)
+  Void(String)
+}
+
+#derive(Eq)
+pub(all) enum DispatchError {
+  BadOrder(Issue)
+  InvalidId(Int32)
+  ConflictingRecord(String)
+  UnknownRecord(String)
+  BadLot(String, Issue)
+  BadUnit(String, String)
+  RunningTotalOverflow(String)
 }
 
 #derive(Eq)
@@ -91,6 +110,18 @@ pub(all) struct Plan {
 pub(all) enum Policy {
   WholeOnly
   AllowLoose
+}
+
+#derive(Eq)
+pub(all) struct Progress {
+  expected : Plan
+  sent : Int32
+  remaining : Int32
+  excess : Int32
+  outstanding : Lot
+  active : Array[String]
+  voided : Array[String]
+  ignored_replays : Array[String]
 }
 
 #derive(Eq)
