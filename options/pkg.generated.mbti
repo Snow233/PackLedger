@@ -1,0 +1,64 @@
+// Generated file, DON'T EDIT IT
+package "Snow233/packledger/options"
+
+import {
+  "Snow233/packledger",
+}
+
+// Values
+pub fn compare(@packledger.Spec, @packledger.Lot, Array[@packledger.Spec], String, Tolerance) -> Result[Comparison, InputError]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Alternatives {
+  revision : String
+  pack_size : Int32
+  choices : Array[Candidate]
+  overflow_gap : Int32?
+}
+
+#derive(Eq)
+pub(all) struct Candidate {
+  packs : Int32
+  pieces : Int32
+  delta : Int32
+  decision : Decision
+}
+
+#derive(Eq)
+pub(all) struct Comparison {
+  sku : String
+  requested : Int32
+  ship_unit : String
+  versions : Array[Alternatives]
+}
+pub fn Comparison::summary(Self) -> String
+
+#derive(Eq)
+pub(all) enum Decision {
+  Exact
+  Confirm
+  OutsideTolerance
+}
+
+#derive(Eq)
+pub(all) enum InputError {
+  BadOrder(@packledger.Issue)
+  NoAlternatives
+  InvalidTolerance(Tolerance)
+  BaseUnit
+  DuplicateRevision(String)
+  BadTarget(Int32, @packledger.Issue)
+}
+
+#derive(Eq)
+pub(all) struct Tolerance {
+  short : Int32
+  extra : Int32
+}
+
+// Type aliases
+
+// Traits
