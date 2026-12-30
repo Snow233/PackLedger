@@ -1,0 +1,87 @@
+// Generated file, DON'T EDIT IT
+package "Snow233/packledger"
+
+// Values
+pub fn pieces(Spec, Lot) -> Result[Int32, Issue]
+
+pub fn plan(Change) -> Result[Plan, Issue]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Change {
+  previous : Spec
+  target : Spec
+  order : Lot
+  instructions : Array[Invariant]
+  ship_unit : String
+  policy : Policy
+}
+
+#derive(Eq)
+pub(all) enum Invariant {
+  KeepPieces
+  KeepCount(String)
+}
+
+#derive(Eq)
+pub(all) enum Issue {
+  InvalidName(String)
+  DuplicateUnit(String)
+  InvalidFactor(String, Int32)
+  UnknownUnit(String)
+  UnknownInstruction
+  ConflictingInstructions
+  SkuMismatch(String, String)
+  RevisionMismatch(String, String)
+  RevisedInPlace(String)
+  EmptyLot
+  NegativeAmount(String, Int32)
+  Overflow(String)
+  InexactSource(String, Int32)
+  SplitRequired(String, Int32, Int32)
+}
+pub fn Issue::explain(Self) -> String
+
+#derive(Eq)
+pub(all) struct Lot {
+  sku : String
+  revision : String
+  amounts : Array[Quantity]
+}
+
+#derive(Eq)
+pub(all) struct Plan {
+  before : Int32
+  after : Int32
+  delta : Int32
+  kept : Quantity
+  old_factor : Int32
+  new_factor : Int32
+  ship_factor : Int32
+  proposal : Lot
+}
+
+#derive(Eq)
+pub(all) enum Policy {
+  WholeOnly
+  AllowLoose
+}
+
+#derive(Eq)
+pub(all) struct Quantity {
+  unit : String
+  count : Int32
+}
+
+#derive(Eq)
+pub(all) struct Spec {
+  sku : String
+  revision : String
+  layers : Array[Quantity]
+}
+
+// Type aliases
+
+// Traits
