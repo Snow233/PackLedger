@@ -12,9 +12,17 @@ pub fn reconcile(Array[Change], Array[Lot]) -> Report
 
 pub fn repack(Spec, Lot, Lot) -> Result[Lot, FitError]
 
+pub fn stocktake(Array[Spec], Array[Bin], Array[Bin]) -> Array[StockRow]
+
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) struct Bin {
+  location : String
+  lot : Lot
+}
+
 #derive(Eq)
 pub(all) struct Change {
   previous : Spec
@@ -40,6 +48,22 @@ pub(all) enum DispatchError {
   BadLot(String, Issue)
   BadUnit(String, String)
   RunningTotalOverflow(String)
+}
+
+#derive(Eq)
+pub(all) enum Finding {
+  Balanced(Int32)
+  Variance(Int32, Int32, Int32)
+  Uncounted(Int32)
+  UnexpectedStock(Int32)
+  InvalidLocation
+  MissingSpec
+  AmbiguousSpec
+  DuplicateBook
+  DuplicateCount
+  InvalidSpec(Issue)
+  BadBook(Issue)
+  BadCount(Issue)
 }
 
 #derive(Eq)
@@ -147,6 +171,14 @@ pub(all) struct Spec {
   sku : String
   revision : String
   layers : Array[Quantity]
+}
+
+#derive(Eq)
+pub(all) struct StockRow {
+  sku : String
+  revision : String
+  location : String
+  finding : Finding
 }
 
 // Type aliases
