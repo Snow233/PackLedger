@@ -1,0 +1,7 @@
+import {
+  "Snow233/packledger",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+
+pkgtype(kind: "executable")
