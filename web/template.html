@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PackLedger · 换箱试算</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f2b;--base:#f3f4ed;--sub:#54675f;--green:#006650;--line:#d7dfd6;--warm:#95400d;--cream:#fff2dc}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.56 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,94%);margin:0 auto;padding:24px 0}
+header,.head,.title,.presets,footer,.summary,.choice,.amount,.input,nav{display:flex;align-items:center;gap:12px}
+header,footer,.title,.head,.choice{justify-content:space-between}
+header{border-bottom:1px solid #c6d0c6;padding-bottom:16px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:750;letter-spacing:-.6px}
+.engine{font-size:13px;color:var(--green);font-weight:550}
+.engine:before{content:"";display:inline-block;width:7px;height:7px;background:#188865;border-radius:9px;margin-right:7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.32;letter-spacing:-.7px}
+.title{margin:26px 0 20px;align-items:flex-end;flex-wrap:wrap}
+.title p{margin-top:5px;color:var(--sub);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{border:1px solid #c0cdc2;background:#fdfefa;border-radius:8px;cursor:pointer;padding:7px 13px;font-size:14px}
+button:hover{background:#e2ebe0}button:focus-visible,input:focus-visible{outline:3px solid #2a9779;outline-offset:3px}
+button[aria-pressed=true],.print{background:var(--ink);color:white;border-color:var(--ink)}
+.print:hover{background:var(--green)}
+button:disabled{opacity:.5;cursor:default}
+.presets{flex-wrap:wrap;gap:6px}
+.grid{display:grid;grid-template-columns:minmax(300px, .86fr) minmax(460px,1.62fr);gap:20px;align-items:start}
+.sheet,.report{border:1px solid var(--line);background:white;border-radius:16px;overflow:hidden}
+.sheet{padding:21px 23px}
+h2{font-size:19px}
+.head span{color:var(--sub);font-size:13px}
+.group{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.group h3{font-size:14px;color:var(--green);margin-bottom:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:var(--sub);min-width:0}
+.input{gap:3px;margin-top:5px;background:#f9faf7;border:1px solid #c5d1c6;border-radius:8px;padding:0 11px 0 0;white-space:nowrap}
+input{padding:9px 3px 9px 11px;margin:0;border:0;width:100%;min-width:0;border-radius:7px;background:transparent;font-weight:630;color:var(--ink);font-size:18px}
+.input:focus-within{border-color:var(--green)}
+.sheet p{font-size:13px;color:var(--sub);margin-top:12px}
+.summary{background:#123e35;color:white;padding:19px 22px;gap:0}
+.summary div{flex:1;min-width:0;padding:0 0 0 17px;border-left:1px solid #437168}
+.summary div:first-child{border:0;padding:0}
+.summary span{display:block;color:#c2dbd2;font-size:13px}
+.summary strong{display:inline-block;font-size:clamp(16px,2.3vw,28px);line-height:1.4;overflow-wrap:anywhere;vertical-align:middle}
+.summary small{font-size:13px;margin-left:4px}
+.choice{padding:19px 22px;gap:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.choice h3{font-size:16px}
+.choice h3 b{font:600 12px/23px ui-monospace,monospace;display:inline-block;width:23px;text-align:center;background:#e5eee8;color:var(--green);border-radius:5px;margin-right:9px}
+.choice p{font-size:14px;color:var(--sub);margin-top:7px;overflow-wrap:anywhere}
+.amount{align-items:flex-end;gap:4px;flex-direction:column;margin-left:auto}
+.amount strong{font-size:21px;line-height:1.3}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:5px;background:#e1f4eb;color:var(--green)}
+.warn .tag,.diff .tag{color:var(--warm);background:#fceacf}
+.warn{background:#fffbf4}
+.warn strong{color:var(--warm);font-size:17px}
+.note{padding:14px 22px;background:#f7f9f6;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+#alert{background:var(--cream);color:var(--warm);padding:23px}
+footer{margin:19px 0 0;color:var(--sub);font-size:13px;flex-wrap:wrap}
+details{max-width:100%}summary{cursor:pointer}
+pre{max-height:230px;overflow:auto;white-space:pre-wrap;font:11px/1.5 monospace}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.title{align-items:flex-start}.summary strong{font-size:22px}.group{margin-top:12px;padding-top:10px}.sheet{padding:17px}.group h3{margin-bottom:5px}.title{margin:16px 0}.sheet p{margin-top:7px}main{max-width:650px}}
+@media(max-width:520px){.summary,.choice,.note{padding:14px}.choice{gap:8px}.summary div{padding-left:9px}.summary strong{font-size:18px}.summary small{font-size:12px}.engine{font-size:11px}.brand{font-size:19px}.amount{align-items:flex-start;margin:0;flex-direction:row;width:100%;justify-content:space-between}.choice h3{font-size:15px}.amount strong{font-size:18px}.presets button{padding:6px 10px}.title p{font-size:13px}footer p{max-width:100%}}
+@media print{body{background:white}main{width:100%;padding:0}.grid{grid-template-columns:32% 1fr;gap:12px}nav,.print,.engine,details,.head span{display:none}.summary,.summary span{background:white;color:var(--ink)}.choice{break-inside:avoid}.sheet,.choice,.summary{padding:12px}.pair{grid-template-columns:1fr}.input{border:0}input{padding:0}.input{margin:0}.title{margin:15px 0}}
+</style>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" width="32" height="34" viewBox="0 0 32 34" fill="none"><path fill="#136850" d="M16 0 31 8 16 16 1 8Z"/><path fill="#17443A" d="M1 10 15 18V34L1 26Z"/><path fill="#27856B" d="M17 18 31 10V26L17 34Z"/><path fill="#F3C46D" d="M7 5 11 3 26 11 26 18 22 20 22 13Z"/></svg>PackLedger</div>
+<div class="engine">MoonBit 本地计算</div>
+</header>
+<div class="title">
+<div><h1>换箱后，应该发多少件？</h1><p>改动任一数字，即可对比三种交付条件下的装箱和备货差额。</p></div>
+<nav class="presets" aria-label="示例"><button data-example="0" aria-pressed="true">换大箱</button><button data-example="1" aria-pressed="false">刚好整箱</button><button data-example="2" aria-pressed="false">换小箱</button></nav>
+</div>
+<div class="grid">
+<section class="sheet" aria-label="订单与箱规">
+<div class="head"><h2>试算单</h2><span>单个商品</span></div>
+<div class="group"><h3>原订单</h3><div class="pair">
+<label>原箱数<span class="input"><input aria-label="原箱数" value="20" inputmode="numeric" autocomplete="off">箱</span></label>
+<label>原每箱件数<span class="input"><input aria-label="原每箱件数" value="10" inputmode="numeric" autocomplete="off">件</span></label>
+</div></div>
+<div class="group"><h3>新包装</h3><div class="pair">
+<label>新每盒件数<span class="input"><input aria-label="新每盒件数" value="3" inputmode="numeric" autocomplete="off">件</span></label>
+<label>新每箱盒数<span class="input"><input aria-label="新每箱盒数" value="4" inputmode="numeric" autocomplete="off">盒</span></label>
+</div></div>
+<div class="group"><h3>仓库备货</h3>
+<label>待发件数<span class="input"><input aria-label="待发件数" value="200" inputmode="numeric" autocomplete="off">件</span></label>
+<p>只比对备货数量。包装、版本和最终发货条件仍需人工确认。</p>
+</div>
+</section>
+<section class="report" aria-label="试算结果" aria-live="polite">
+<div id="alert" role="alert" hidden></div>
+<div id="valid">
+<div class="summary">
+<div><span>原单总量</span><strong id="before"></strong><small>件</small></div>
+<div><span>新箱规</span><strong id="size"></strong><small>件 / 箱</small></div>
+<div><span>仓库待发</span><strong id="staged"></strong><small>件</small></div>
+</div>
+<div id="choices"></div>
+<p class="note">订单变化按应发量减原单量计算。少备或多备按待发量与应发量比较。请先与客户确认采用哪种条件。</p>
+</div>
+</section>
+</div>
+<footer><p>数据仅在当前页面处理，关闭后不留存。试算不会修改原订单。</p><button class="print" id="print">打印试算单</button></footer>
+<footer><details><summary>开源许可与致谢</summary><pre><!-- NOTICES --></pre></details></footer>
+</main>
+<noscript>请在浏览器中启用 JavaScript 进行本地试算。</noscript>
+<script>
+'use strict';
+const core = (function(exports){
+// MOONBIT_CORE
+return exports;
+})({});
+const find = id => document.getElementById(id);
+const inputs = Array.from(document.querySelectorAll('input'));
+const presets = Array.from(document.querySelectorAll('[data-example]'));
+const samples = [[20,10,3,4,200],[18,10,3,4,180],[15,12,2,4,165]];
+const titles = ['保留箱数','保留件数，允许拆包','保留件数，只发整箱'];
+const format = n => n.toLocaleString('zh-CN');
+function element(tag, text, cls){
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function choice(v, i){
+  const row = element('section',undefined,'choice');
+  const left = element('div'), right = element('div',undefined,'amount');
+  const title = element('h3',titles[i]);
+  title.prepend(element('b','ABC'[i]));
+  left.append(title);
+  let note, result, tag;
+  if(v.error || v.remainder !== undefined){
+    row.classList.add('warn');
+    note = v.error || ('余 ' + format(v.remainder) + ' 件，再加 ' + format(v.shortfall) + ' 件才能凑整。');
+    result = v.error ? '超出范围' : '无法整装';
+    tag = v.error ? '请核对箱规' : '待客户确认';
+  }else{
+    const delta = v.delta === 0 ? '件数不变' :
+      '比原单' + (v.delta > 0 ? '多 ' : '少 ') + format(Math.abs(v.delta)) + ' 件';
+    note = v.packed + '　·　' + delta;
+    result = '应发 ' + format(v.after) + ' 件';
+    tag = v.stagedDelta === 0 ? '备货件数相符' :
+      (v.stagedDelta > 0 ? '多备 ' : '少备 ') + format(Math.abs(v.stagedDelta)) + ' 件';
+    if(v.stagedDelta !== 0) row.classList.add('diff');
+  }
+  left.append(element('p', note));
+  right.append(element('strong',result),element('span',tag,'tag'));
+  row.append(left,right);
+  return row;
+}
+function update(){
+  const values = inputs.map(input => input.value);
+  presets.forEach((b,i)=>b.setAttribute('aria-pressed',String(samples[i].every((n,j)=>String(n)===values[j]))));
+  const result = JSON.parse(core.compare(...values));
+  find('choices').replaceChildren();
+  find('alert').hidden = !result.error;
+  find('valid').hidden = Boolean(result.error);
+  find('print').disabled = Boolean(result.error);
+  find('alert').textContent = result.error || '';
+  if(result.error) return;
+  for (const key of ['before','size','staged']) find(key).textContent = format(result[key]);
+  find('choices').append(...[result.cases,result.loose,result.whole].map(choice));
+}
+inputs.forEach(i=>i.addEventListener('input',update));
+presets.forEach((button,i)=>button.addEventListener('click',()=>{
+  inputs.forEach((input,j)=>{input.value = samples[i][j]});
+  update();
+}));
+find('print').addEventListener('click',()=>window.print());
+update();
+</script>
+</html>

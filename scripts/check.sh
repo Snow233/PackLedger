@@ -21,3 +21,5 @@ done
 moon build cmd/batch --target js
 moon build cmd/batch --target native
 node cmd/batch/check.mjs
+node web/build.mjs
+node web/check.mjs

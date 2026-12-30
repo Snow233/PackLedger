@@ -27,6 +27,10 @@ moon test --deny-warn --target all
 
 核心接口为 [plan 和 pieces](convert.mbt)。[黑盒测试](convert_test.mbt) 包括 8,320 组由旧箱规、新箱规和箱数构成的穷举组合，逐组检查两个不同约束、整除判断及来回转换。
 
+## 离线试算与备货对照
+
+运行 `node web/build.mjs`，打开 `_build/offline/PackLedger.html`。输入旧箱规、新箱规、原箱数和仓库待发量后，可以并排比较三种交付条件，打印试算单。[试算器与复核方法](web/README.md) 说明如何区分订单增加 40 件和仓库少备 40 件。页面使用编译到 JavaScript 的 MoonBit 核心库，数据只在本地处理。
+
 ## 试算一单
 
 ```sh
@@ -40,7 +44,7 @@ moon run cmd/main -- 20 10 3 4 pieces whole
 
 - `cases` 保留箱数，`pieces` 保留总件数。
 - `whole` 只按整箱出货，`loose` 允许拆成盒和件。
-- [完整验证脚本](scripts/check.sh) 覆盖格式、严格类型检查、四后端测试以及每个后端的实用命令和退出码。
+- [完整验证脚本](scripts/check.sh) 覆盖格式、严格类型检查、四后端测试以及每个后端的实用命令和退出码，另测批量接口和离线试算器。
 
 ## 比较可用的新箱规
 
