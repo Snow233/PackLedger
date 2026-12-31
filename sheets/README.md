@@ -21,6 +21,14 @@ test "find the row to recount before loading a truck" {
   assert_true(row.code == "short" && row.delta == Some(-12))
   assert_true(row.refs[1].source == "staged" && row.refs[1].line == 2)
   assert_true(report.csv().contains("少备"))
+  // A new physical reading, with the original order held fixed.
+  let recounted = "sku,revision,cases,boxes,pieces\nA,v2,20,0,0"
+  guard @sheets.recheck_order(orders, staged, recounted) is Ok(change) else {
+    fail("invalid recount")
+  }
+  assert_true(change.clear && change.resolved == 1)
+  assert_true(change.rows[0].previous is Some({ actual: Some(228), .. }))
+  assert_true(change.rows[0].current is Some({ actual: Some(240), .. }))
 }
 ```
 

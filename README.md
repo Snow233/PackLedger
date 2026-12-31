@@ -144,7 +144,7 @@ fn main {
 
 调用方负责保存箱规、客户确认结果和出库记录。PackLedger 不读取自然语言订单，不计算重量、体积或运费，也不会扣减库存或执行发货。
 
-[设计约定](docs/design.md) · [逐步核对示例](docs/walkthrough.md) · [公开接口清单](pkg.generated.mbti)
+[版本记录](CHANGELOG.md) · [设计约定](docs/design.md) · [逐步核对示例](docs/walkthrough.md) · [公开接口清单](pkg.generated.mbti)
 
 ## 验证与许可
 
@@ -156,5 +156,7 @@ python3 scripts/check_package.py
 ```
 
 第一条命令检查格式、类型、四个后端的构建和测试，以及命令行、批量输入和工作台计算。第二条命令校验打包内容，在独立项目中编译并运行本页示例、[多版本示例](options/README.md)和[表格核对示例](sheets/README.md)。[补料测试](materials_test.mbt)用独立枚举核对 27,972 组输入，[跨功能测试](lifecycle_test.mbt)覆盖 3,025 种发货拆分。[出库轨迹测试](trace_test.mbt)对照独立模型回放 4,096 种事件序列。
+
+发布后运行 `python3 scripts/check_package.py --registry`，可在全新消费项目中改用 Mooncakes 上的指定版本核对三组示例。
 
 核心库仅依赖 MoonBit 标准库，采用 [MIT 许可证](LICENSE)。项目使用 AI 辅助设计、编码、测试和文档编写。所有示例均为合成数据。
