@@ -151,7 +151,7 @@ pub fn compare(
               packs: requested / p.ship_factor,
               pieces: requested,
               delta: 0,
-              decision: Exact,
+              decision: decide(0, tolerance),
             },
           ],
           overflow_gap: None,

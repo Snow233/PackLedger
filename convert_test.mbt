@@ -239,3 +239,30 @@ test "8,320 base cases: conservation, exactness, bounds and round trip" {
   }
   assert_true(trials == 8320)
 }
+
+///|
+test "operator diagnostics retain the information needed to fix an order" {
+  let examples : Array[(@packledger.Issue, Array[String])] = [
+    (InvalidName("SKU"), ["SKU"]),
+    (DuplicateUnit("pack"), ["重复", "pack"]),
+    (InvalidFactor("crate", -4), ["crate", "-4"]),
+    (UnknownUnit("bundle"), ["bundle"]),
+    (UnknownInstruction, ["确认", "总件数"]),
+    (ConflictingInstructions, ["多条", "唯一"]),
+    (SkuMismatch("blue", "red"), ["blue", "red"]),
+    (RevisionMismatch("v13", "v2"), ["v13", "v2"]),
+    (RevisedInPlace("rev4"), ["rev4", "新版本"]),
+    (EmptyLot, ["缺少", "0 件"]),
+    (NegativeAmount("carton", -3), ["carton", "-3"]),
+    (Overflow("pallet"), ["pallet", "2147483647"]),
+    (InexactSource("case", 17), ["case", "余 17 件"]),
+    (SplitRequired("case", 8, 4), ["case", "余 8 件", "再加 4 件"]),
+  ]
+  for item in examples {
+    let (issue, details) = item
+    let message = issue.explain()
+    for detail in details {
+      assert_true(message.contains(detail))
+    }
+  }
+}

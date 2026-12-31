@@ -43,11 +43,9 @@ pub fn Report::is_clear(self : Report) -> Bool {
 ///|
 /// WholeOnly requires the named physical unit on the manifest. Loose units
 /// must be smaller than the declared shipping level.
-fn compare(change : Change, expected : Plan, lot : Lot) -> Outcome {
-  let target = match scale(change.target) {
-    Err(issue) => return InvalidChange(issue)
-    Ok(s) => s
-  }
+fn compare(ready : Prepared, policy : Policy, lot : Lot) -> Outcome {
+  let expected = ready.plan
+  let target = ready.target
   let actual = match target.sum(lot) {
     Err(issue) => return InvalidShipment(issue)
     Ok(n) => n
@@ -55,11 +53,7 @@ fn compare(change : Change, expected : Plan, lot : Lot) -> Outcome {
   if actual != expected.after {
     return Difference(expected, actual, actual - expected.after)
   }
-  let max_index = match target.index(change.ship_unit) {
-    Some(i) => i
-    None => return InvalidChange(UnknownUnit(change.ship_unit))
-  }
-  match target.incompatible(lot, max_index, change.policy) {
+  match target.incompatible(lot, ready.ship, policy) {
     Some(unit) => WrongPackaging(expected, unit)
     None => Matched(expected)
   }
@@ -91,12 +85,12 @@ fn decide(changes : Array[Change]?, shipments : Array[Lot]?) -> Outcome {
     return DuplicateShipment
   }
   guard changes is Some([change]) else { return UnexpectedShipment }
-  match plan(change) {
+  match prepare(change) {
     Err(issue) => InvalidChange(issue)
-    Ok(p) =>
+    Ok(ready) =>
       match shipments {
-        Some([lot]) => compare(change, p, lot)
-        _ => MissingShipment(p)
+        Some([lot]) => compare(ready, change.policy, lot)
+        _ => MissingShipment(ready.plan)
       }
   }
 }

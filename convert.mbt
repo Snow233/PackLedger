@@ -7,6 +7,7 @@ priv struct Scale {
   sku : String
   revision : String
   factors : Array[Quantity]
+  positions : Map[String, Int32]
 }
 
 ///|
@@ -24,15 +25,14 @@ fn scale(spec : Spec) -> Result[Scale, Issue] {
     return Err(InvalidName("版本"))
   }
   let factors : Array[Quantity] = [{ unit: "piece", count: 1, }]
+  let positions : Map[String, Int32] = { "piece": 0 }
   let mut factor = 1
   for layer in spec.layers {
     if !valid_name(layer.unit) {
       return Err(InvalidName("单位"))
     }
-    for known in factors {
-      if known.unit == layer.unit {
-        return Err(DuplicateUnit(layer.unit))
-      }
+    if positions.contains(layer.unit) {
+      return Err(DuplicateUnit(layer.unit))
     }
     if layer.count <= 0 {
       return Err(InvalidFactor(layer.unit, layer.count))
@@ -41,19 +41,15 @@ fn scale(spec : Spec) -> Result[Scale, Issue] {
       return Err(Overflow(layer.unit))
     }
     factor = factor * layer.count
+    positions[layer.unit] = factors.length()
     factors.push({ unit: layer.unit, count: factor, })
   }
-  Ok({ sku: spec.sku, revision: spec.revision, factors, })
+  Ok({ sku: spec.sku, revision: spec.revision, factors, positions, })
 }
 
 ///|
 fn Scale::index(self : Scale, unit : String) -> Int32? {
-  for i, entry in self.factors {
-    if entry.unit == unit {
-      return Some(i)
-    }
-  }
-  None
+  self.positions.get(unit)
 }
 
 ///|
@@ -114,6 +110,23 @@ fn Scale::pack(self : Scale, start : Int32, count : Int32) -> Lot {
 ///|
 /// Resolve the change, reporting an explicit diagnostic if infeasible.
 pub fn plan(change : Change) -> Result[Plan, Issue] {
+  match prepare(change) {
+    Ok(ready) => Ok(ready.plan)
+    Err(issue) => Err(issue)
+  }
+}
+
+///|
+/// Keep the validated scale with its shipping index. A staged lot and all
+/// dispatches for this change must use the same interpretation of a unit.
+priv struct Prepared {
+  plan : Plan
+  target : Scale
+  ship : Int32
+}
+
+///|
+fn prepare(change : Change) -> Result[Prepared, Issue] {
   if change.previous.sku != change.target.sku {
     return Err(SkuMismatch(change.previous.sku, change.target.sku))
   }
@@ -167,7 +180,7 @@ pub fn plan(change : Change) -> Result[Plan, Issue] {
       SplitRequired(change.ship_unit, remainder, ship_factor - remainder),
     )
   }
-  Ok({
+  let plan : Plan = {
     before,
     after,
     delta: after - before,
@@ -176,5 +189,6 @@ pub fn plan(change : Change) -> Result[Plan, Issue] {
     new_factor,
     ship_factor,
     proposal: next.pack(ship, after),
-  })
+  }
+  Ok({ plan, target: next, ship, })
 }

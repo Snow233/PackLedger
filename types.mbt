@@ -103,7 +103,7 @@ pub fn Issue::explain(self : Issue) -> String {
     SkuMismatch(want, got) => "要求商品 \{want}，收到 \{got}"
     RevisionMismatch(want, got) => "要求版本 \{want}，收到 \{got}"
     RevisedInPlace(v) => "版本 \{v} 对应多种箱规，须创建新版本"
-    EmptyLot => "缺少数量明细，不能推断为零件"
+    EmptyLot => "缺少数量明细，不能按 0 件处理"
     NegativeAmount(u, n) => "\{u} 的数量 \{n} 不能为负数"
     Overflow(u) => "换算 \{u} 时超过 2147483647 件"
     InexactSource(u, rest) =>

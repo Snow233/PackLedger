@@ -41,17 +41,13 @@ pub fn dispatch_progress(
   change : Change,
   events : Array[Dispatch],
 ) -> Result[Progress, DispatchError] {
-  let p = match plan(change) {
-    Ok(p) => p
+  let ready = match prepare(change) {
+    Ok(ready) => ready
     Err(e) => return Err(BadOrder(e))
   }
-  let s = match scale(change.target) {
-    Ok(s) => s
-    Err(e) => return Err(BadOrder(e))
-  }
-  guard s.index(change.ship_unit) is Some(level) else {
-    return Err(BadOrder(UnknownUnit(change.ship_unit)))
-  }
+  let p = ready.plan
+  let s = ready.target
+  let level = ready.ship
   let sent_by_id : Map[String, (Lot, Int32)] = Map([])
   let canceled : Map[String, Bool] = Map([])
   let original_ids : Array[String] = []
