@@ -131,3 +131,36 @@ test "explicit zero is valid and distinct from missing input" {
     },
   )
 }
+
+///|
+test "missing SKU, wrong label type and unsupported policy have row diagnostics" {
+  let (document, status) = batch(
+    (
+      #|[
+      #| {"cases":9},
+      #| {"sku":123},
+      #| {"sku":"004","cases":2,"old":10,"inner":2,"boxes":4,"keep":"pieces","policy":"exact"},
+      #| {"sku":"005","cases":2,"old":10,"inner":2,"boxes":5,"keep":"pieces","policy":"whole"}
+      #|]
+    ),
+  )
+  guard document is { "rows": Array([a, b, c, d]), "blocked": 3, .. } else {
+    fail("expected four rows")
+  }
+  assert_true(status == 1)
+  assert_true(
+    a is { "sku": Null, "error": { "field": "sku", "code": "missing", .. }, .. },
+  )
+  assert_true(
+    b is { "sku": Null, "error": { "field": "sku", "code": "type", .. }, .. },
+  )
+  assert_true(
+    c
+    is {
+      "sku": "004",
+      "error": { "field": "policy", "code": "choice", .. },
+      ..
+    },
+  )
+  assert_true(d is { "sku": "005", "ok": true, .. })
+}

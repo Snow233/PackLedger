@@ -13,6 +13,10 @@ for backend in wasm wasm-gc js native; do
   status=0
   moon run cmd/main --target "$backend" -- 2147483648 10 3 4 cases whole >/dev/null || status=$?
   test "$status" -eq 2
+  status=0
+  result="$(moon run cmd/main --target "$backend" -- 20 10 3 4 pieces maybe)" || status=$?
+  test "$status" -eq 2
+  printf '%s\n' "$result" | grep -Fq 'whole 或 loose'
   printf 'CLI on %s: OK\n' "$backend"
 done
 node cmd/batch/check.mjs
