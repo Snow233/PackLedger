@@ -710,6 +710,16 @@ nav{gap:clamp(12px,1.9vw,28px)}
   .sourceOps .quiet{font-size:11px}
 }
 
+.previewTitle,.previewActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.previewTitle b{font-size:14px;overflow-wrap:anywhere}
+.previewActions{margin-top:17px}
+.previewActions .links{margin-left:auto}
+#outputText{height:clamp(120px,38vh,336px);padding:13px;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;margin:15px 0 10px;resize:vertical;white-space:pre;tab-size:4;background:#f7faff;color:#233d67;display:block}
+@media screen and (max-width:390px){
+  .previewActions .button{font-size:12px;padding-inline:8px}
+  .previewActions .links{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -717,7 +727,7 @@ nav{gap:clamp(12px,1.9vw,28px)}
   <div class="wrap topbar">
     <div class="wordmark" id="brand">PackLedger</div>
     <nav id="views" aria-label="工作台"></nav>
-    <div class="local"><a href="" id="offline" download="PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="核算只在本机进行"><i data-icon="lock"></i>本地计算</span></div>
+    <div class="local"><a href="./PackLedger.zip" id="offline" download="PackLedger.zip" title="下载 ZIP，解压后打开 PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="核算只在本机进行"><i data-icon="lock"></i>本地计算</span></div>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -16706,6 +16716,40 @@ function choose(page) {
   window.scrollTo(0,0);
 }
 
+// Some embedded browsers do not provide a download manager. Let the operator
+// read or copy the exact report without granting the page clipboard read access.
+function previewFile(name,content,type,back=null) {
+  const text=content.replace(/^\ufeff/,'');
+  const shortened=text.length>1_000_000;
+  const tabular=type==='text/csv';
+  showDialog('导出预览',`<section class="filePreview">
+    <div class="previewTitle"><b>${esc(name)}</b><span class="help">UTF-8 · ${fmt(new TextEncoder().encode(content).length)} 字节</span></div>
+    <textarea id="outputText" aria-label="导出内容" readonly wrap="off" spellcheck="false"></textarea>
+    <p class="help" id="previewHelp" role="status">${shortened?'预览只显示开头部分，复制与下载包含全文。':''}${tabular?'CSV 文件带有 UTF-8 标记，复制时只取正文。':'文件含原始编码或输入内容，请妥善保管。'}</p>
+    <div class="previewActions">${back?`<button id="previewBack" class="quiet">${icon('prev',15)}返回</button>`:''}
+      <div class="links"><button id="copyOutput" class="button small">复制全文</button>
+      <button id="downloadOutput" class="button small primary">${icon('save',15)}下载文件</button></div>
+    </div></section>`,true);
+  const box=byId('outputText'), help=byId('previewHelp');
+  box.value=shortened?text.slice(0,5000)+'\n…':text;
+  if(back) bind('previewBack',back);
+  bind('downloadOutput',()=>{
+    saveFile(name,content,type+';charset=utf-8');
+    help.textContent='已请求下载。如果浏览器没有保存文件，请使用「复制全文」。';
+  });
+  bind('copyOutput',async()=>{
+    try {
+      await navigator.clipboard.writeText(text);
+      help.textContent='已复制全部内容。';
+    } catch {
+      box.value=text;
+      box.focus();
+      box.select();
+      help.textContent='已选中全文，按系统复制快捷键或长按选择「复制」。';
+    }
+  });
+}
+
 const samples = [
   ['换大箱，出现散件', ['20','10','3','4','200'], 'loose'],
   ['新箱规刚好整除', ['18','10','3','4','180'], 'whole'],
@@ -17067,7 +17111,7 @@ function compareOptions() {
     byId('factorA'+(rows.length-1)).focus();
   });
   bind('choiceCsv',()=>{
-    if (!report.error) saveFile('PackLedger-整箱比选.csv',csv(choiceSheet(rows,limits,report)),'text/csv;charset=utf-8');
+    if (!report.error) previewFile('PackLedger-整箱比选.csv',csv(choiceSheet(rows,limits,report)),'text/csv',compareOptions);
   });
   ['lessLimit','moreLimit'].forEach((key,i)=>{
     byId(key).oninput=()=>{limits[i]=byId(key).value;paint()};
@@ -17266,7 +17310,7 @@ function workbook(view) {
 }
 function deskExport(view) {
   const desk=getDesk(view), name='PackLedger-'+definition[view].title;
-  showDialog('导出与保存',`<p>包含本轮全部记录。筛选只影响当前视图。${desk.recount?'上轮对比请单独导出，底稿只保留本轮输入。':''}</p>
+  showDialog('导出与保存',`<p>先预览，再复制或下载本轮全部记录。筛选只影响当前视图。${desk.recount?'上轮对比请单独导出，底稿只保留本轮输入。':''}</p>
     ${desk.recount?'<button id="seeExportRepeat" class="quiet blue">查看复点对比与导出</button>':''}
     <div class="options">
     <button id="saveCsv"><span><b>报告 CSV</b><small>用表格软件查看差异、处理意见和来源行</small></span>${icon('save')}</button>
@@ -17274,7 +17318,7 @@ function deskExport(view) {
     <button id="saveDraft"><span><b>保存底稿</b><small>保留输入表格，下次从「导入表格」继续核对</small></span>${icon('save')}</button>
     </div><p class="help">下载的底稿含原始数据，请自行妥善保管。</p>`);
   if(desk.recount) bind('seeExportRepeat',()=>showRecount(view));
-  const save=(file,content,type)=>{saveFile(file,content,type+';charset=utf-8');modal.close();};
+  const save=(file,content,type)=>previewFile(file,content,type,()=>deskExport(view));
   bind('saveCsv',()=>save(name+'.csv',auditRaw(view,desk.data,'csv'),'text/csv'));
   bind('saveJson',()=>save(name+'.json',JSON.stringify(desk.report,null,2),'application/json'));
   bind('saveDraft',()=>save(name+'-底稿.json',workbook(view),'application/json'));
@@ -17745,7 +17789,7 @@ function showRecount(view) {
     </div>`,true);
   bind('repeatCsv',()=>{
     const csv=compareReadings(view,prior.data,data,'csv');
-    saveFile('PackLedger-'+definition[view].title+'-复点对比.csv',csv,'text/csv;charset=utf-8');
+    previewFile('PackLedger-'+definition[view].title+'-复点对比.csv',csv,'text/csv',()=>showRecount(view));
   });
   const size=6;
   let page=0;
@@ -17936,7 +17980,7 @@ bind('export', () => {
   const page = pages.get(current);
   if (page.exportMenu) return page.exportMenu();
   const rows = page.report();
-  if (rows) saveFile('PackLedger-' + page.title + '.csv', csv(rows),'text/csv;charset=utf-8');
+  if (rows) previewFile('PackLedger-' + page.title + '.csv',csv(rows),'text/csv');
 });
 bind('close', () => modal.close());
 modal.addEventListener('click', ev => {
@@ -17948,12 +17992,10 @@ bind('about', () => {
   showDialog('关于 PackLedger', '<p>本工作台使用 MoonBit 编译的计算模块，示例为合成数据。当前页面的输入关闭后即丢失，导出的文件请自行保管。出库数量和包装版本仍需人工核实。</p>');
   byId('dialog-content').append(byId('licenses').content.cloneNode(true));
 });
-const localPage=new URL(location.href);
-localPage.hash='';
-localPage.search='';
-if(localPage.pathname.endsWith('/')) localPage.pathname+='index.html';
-byId('offline').href=localPage.href;
-byId('offline').hidden = !/^https?:$/.test(location.protocol);
+// Only the hosted index has a sibling archive. Opening the self-contained
+// file never exposes a broken link or serialises an operator's current data.
+byId('offline').hidden = !/^https?:$/.test(location.protocol) ||
+  !/\/(index\.html)?$/.test(location.pathname);
 function route() {
   const key = location.hash.slice(1);
   if (modal.open) modal.close();
