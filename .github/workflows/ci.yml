@@ -1,0 +1,48 @@
+name: PackLedger CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packledger-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Check, build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install stable MoonBit
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: latest
+      - name: Check compiler, formatting and types
+        run: |
+          moon version --all
+          moon fmt --check
+          moon check --target all --deny-warn
+      - name: Build wasm, wasm-gc, JavaScript and native
+        run: moon build --target all --deny-warn
+      - name: Test all four backends
+        run: moon test --target all --deny-warn
+      - name: Verify CLI, batch I/O and offline page
+        run: sh scripts/integration.sh
+      - name: Check public APIs and package contents
+        run: |
+          moon info
+          git diff --exit-code -- '*.mbti'
+          moon package --frozen --list
