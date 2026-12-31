@@ -1,6 +1,7 @@
 /.tools/
 /.mooncakes/
 /_build/
+/dist/
 /target/
 *.log
 .DS_Store

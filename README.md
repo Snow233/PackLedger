@@ -1,6 +1,6 @@
 # PackLedger · 包装换算与出库核对
 
-[**在线试用**](https://snow233.github.io/PackLedger/#review) · [离线工作台](web/README.md) · [示例表格与命令行](cmd/audit/README.md) · [Mooncakes API](https://mooncakes.io/docs/Snow233/packledger) · [持续集成](https://github.com/Snow233/PackLedger/actions/workflows/ci.yml) · [MIT](LICENSE)
+[**在线试用**](https://snow233.github.io/PackLedger/#review) · [下载离线 ZIP](https://snow233.github.io/PackLedger/PackLedger.zip) · [工作台说明](web/README.md) · [示例表格与命令行](cmd/audit/README.md) · [Mooncakes API](https://mooncakes.io/docs/Snow233/packledger) · [持续集成](https://github.com/Snow233/PackLedger/actions/workflows/ci.yml) · [MIT](LICENSE)
 
 PackLedger 是一个面向**按箱下单、按件记账**业务的 MoonBit 库。经销商换箱规时，跟单员用它确认交付数量，仓管员用它核对待发实物、分批出库和库存盘点。浏览器工作台与命令行共用计算代码，可以直接处理 UTF-8 CSV 和从表格软件复制的 TSV。
 
@@ -14,7 +14,7 @@ PackLedger 是一个面向**按箱下单、按件记账**业务的 MoonBit 库�
 2. 点「载入样单 → 复点后清单」。六项相符。点「查看变化」，核对橙汁从 19 箱补到 20 箱、苏打从 11 箱减到 10 箱，乌龙茶从 16 个内盒改为 4 个整箱，仍是 32 件。
 3. 试试先载入「异常清单」，再载入「复点后清单」。本轮六种商品都相符，但上轮多出的白桃没有再列出，仍需查明去向。
 
-自己的订单可以通过「导入表格」打开，也可在「录入复点」中固定订单、只换实物清单。数据只在当前页处理，刷新前可下载底稿。右上角「离线版」提供自带合成样单的独立网页。
+自己的订单可以通过「导入表格」打开，也可在「录入复点」中固定订单、只换实物清单。数据只在当前页处理，刷新前可下载底稿。点右上角「离线版」，解压后打开 `PackLedger.html` 即可离线使用。
 
 ## 每箱从 10 罐改成 12 罐，原来的 20 箱怎么发？
 

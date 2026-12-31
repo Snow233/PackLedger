@@ -91,7 +91,7 @@ function workbook(view) {
 }
 function deskExport(view) {
   const desk=getDesk(view), name='PackLedger-'+definition[view].title;
-  showDialog('导出与保存',`<p>包含本轮全部记录。筛选只影响当前视图。${desk.recount?'上轮对比请单独导出，底稿只保留本轮输入。':''}</p>
+  showDialog('导出与保存',`<p>先预览，再复制或下载本轮全部记录。筛选只影响当前视图。${desk.recount?'上轮对比请单独导出，底稿只保留本轮输入。':''}</p>
     ${desk.recount?'<button id="seeExportRepeat" class="quiet blue">查看复点对比与导出</button>':''}
     <div class="options">
     <button id="saveCsv"><span><b>报告 CSV</b><small>用表格软件查看差异、处理意见和来源行</small></span>${icon('save')}</button>
@@ -99,7 +99,7 @@ function deskExport(view) {
     <button id="saveDraft"><span><b>保存底稿</b><small>保留输入表格，下次从「导入表格」继续核对</small></span>${icon('save')}</button>
     </div><p class="help">下载的底稿含原始数据，请自行妥善保管。</p>`);
   if(desk.recount) bind('seeExportRepeat',()=>showRecount(view));
-  const save=(file,content,type)=>{saveFile(file,content,type+';charset=utf-8');modal.close();};
+  const save=(file,content,type)=>previewFile(file,content,type,()=>deskExport(view));
   bind('saveCsv',()=>save(name+'.csv',auditRaw(view,desk.data,'csv'),'text/csv'));
   bind('saveJson',()=>save(name+'.json',JSON.stringify(desk.report,null,2),'application/json'));
   bind('saveDraft',()=>save(name+'-底稿.json',workbook(view),'application/json'));

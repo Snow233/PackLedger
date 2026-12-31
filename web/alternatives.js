@@ -104,7 +104,7 @@ function compareOptions() {
     byId('factorA'+(rows.length-1)).focus();
   });
   bind('choiceCsv',()=>{
-    if (!report.error) saveFile('PackLedger-整箱比选.csv',csv(choiceSheet(rows,limits,report)),'text/csv;charset=utf-8');
+    if (!report.error) previewFile('PackLedger-整箱比选.csv',csv(choiceSheet(rows,limits,report)),'text/csv',compareOptions);
   });
   ['lessLimit','moreLimit'].forEach((key,i)=>{
     byId(key).oninput=()=>{limits[i]=byId(key).value;paint()};

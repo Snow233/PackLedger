@@ -395,3 +395,13 @@ nav{gap:clamp(12px,1.9vw,28px)}
   .sourceOps{margin-left:0;justify-content:flex-end;flex:1}
   .sourceOps .quiet{font-size:11px}
 }
+
+.previewTitle,.previewActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.previewTitle b{font-size:14px;overflow-wrap:anywhere}
+.previewActions{margin-top:17px}
+.previewActions .links{margin-left:auto}
+#outputText{height:clamp(120px,38vh,336px);padding:13px;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;margin:15px 0 10px;resize:vertical;white-space:pre;tab-size:4;background:#f7faff;color:#233d67;display:block}
+@media screen and (max-width:390px){
+  .previewActions .button{font-size:12px;padding-inline:8px}
+  .previewActions .links{gap:5px}
+}

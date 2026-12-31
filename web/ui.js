@@ -107,3 +107,37 @@ function choose(page) {
   byId('views').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   window.scrollTo(0,0);
 }
+
+// Some embedded browsers do not provide a download manager. Let the operator
+// read or copy the exact report without granting the page clipboard read access.
+function previewFile(name,content,type,back=null) {
+  const text=content.replace(/^\ufeff/,'');
+  const shortened=text.length>1_000_000;
+  const tabular=type==='text/csv';
+  showDialog('导出预览',`<section class="filePreview">
+    <div class="previewTitle"><b>${esc(name)}</b><span class="help">UTF-8 · ${fmt(new TextEncoder().encode(content).length)} 字节</span></div>
+    <textarea id="outputText" aria-label="导出内容" readonly wrap="off" spellcheck="false"></textarea>
+    <p class="help" id="previewHelp" role="status">${shortened?'预览只显示开头部分，复制与下载包含全文。':''}${tabular?'CSV 文件带有 UTF-8 标记，复制时只取正文。':'文件含原始编码或输入内容，请妥善保管。'}</p>
+    <div class="previewActions">${back?`<button id="previewBack" class="quiet">${icon('prev',15)}返回</button>`:''}
+      <div class="links"><button id="copyOutput" class="button small">复制全文</button>
+      <button id="downloadOutput" class="button small primary">${icon('save',15)}下载文件</button></div>
+    </div></section>`,true);
+  const box=byId('outputText'), help=byId('previewHelp');
+  box.value=shortened?text.slice(0,5000)+'\n…':text;
+  if(back) bind('previewBack',back);
+  bind('downloadOutput',()=>{
+    saveFile(name,content,type+';charset=utf-8');
+    help.textContent='已请求下载。如果浏览器没有保存文件，请使用「复制全文」。';
+  });
+  bind('copyOutput',async()=>{
+    try {
+      await navigator.clipboard.writeText(text);
+      help.textContent='已复制全部内容。';
+    } catch {
+      box.value=text;
+      box.focus();
+      box.select();
+      help.textContent='已选中全文，按系统复制快捷键或长按选择「复制」。';
+    }
+  });
+}

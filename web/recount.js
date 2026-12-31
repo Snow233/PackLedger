@@ -55,7 +55,7 @@ function showRecount(view) {
     </div>`,true);
   bind('repeatCsv',()=>{
     const csv=compareReadings(view,prior.data,data,'csv');
-    saveFile('PackLedger-'+definition[view].title+'-复点对比.csv',csv,'text/csv;charset=utf-8');
+    previewFile('PackLedger-'+definition[view].title+'-复点对比.csv',csv,'text/csv',()=>showRecount(view));
   });
   const size=6;
   let page=0;
