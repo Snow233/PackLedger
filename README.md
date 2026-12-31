@@ -87,11 +87,11 @@ fn main {
 
 [GitHub Actions](https://github.com/Snow233/PackLedger/actions/workflows/ci.yml) 还会核对公开接口，打包后在临时工作区编译本页的调用方示例和[多版本比较示例](options/README.md)。本地复现这一步需要 Python 3，执行 `python3 scripts/check_package.py`。该步骤不会发布包。
 
-核心接口为 [plan 和 pieces](convert.mbt)。[黑盒测试](convert_test.mbt) 遍历 8,320 组旧箱规、新箱规和箱数的组合，逐组检查两种约束、整除判断和来回转换。[跨功能测试](lifecycle_test.mbt) 核对 3,025 种发货拆分，检查分装、盘点、重复发送、冲销和补发是否一致。
+核心接口为 [plan 和 pieces](convert.mbt)。包材补料接口见 [docs/materials.md](docs/materials.md)。[黑盒测试](convert_test.mbt) 遍历 8,320 组旧箱规、新箱规和箱数的组合，逐组检查两种约束、整除判断和来回转换。[跨功能测试](lifecycle_test.mbt) 核对 3,025 种发货拆分，检查分装、盘点、重复发送、冲销和补发是否一致。
 
 ## 离线试算与备货对照
 
-运行 `node web/build.mjs`，打开 `_build/offline/PackLedger.html`。输入旧箱规、新箱规、原箱数和仓库待发量后，可以并排比较三种交付条件，打印试算单。[试算器与复核方法](web/README.md) 说明如何区分订单增加 40 件和仓库少备 40 件。页面使用编译到 JavaScript 的 MoonBit 核心库，数据只在本地处理。
+运行 `node web/build.mjs`，打开 `_build/offline/PackLedger.html`。这是一个内嵌 MoonBit 核心的单文件工作台，包含换箱试算、包材试配和出库复核三个页面。换箱试算并排比较三种交付条件，包材试配在库存不足时给出只补一种包材的最少方案，出库复核回放两批固定单号并支持整笔冲销。页面可以打印试算单或导出 CSV。[试算器与复核方法](web/README.md) 说明如何区分订单增加 40 件和仓库少备 40 件。页面使用编译到 JavaScript 的 MoonBit 核心库，数据只在本地处理。
 
 ## 自定义订单参数
 

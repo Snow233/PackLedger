@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 
 const js = '../_build/js/release/build/web/web.js';
-const {compare} = createRequire(import.meta.url)(js);
+const {compare, materials, dispatch} = createRequire(import.meta.url)(js);
 const source = readFileSync(new URL(js, import.meta.url), 'utf8');
 const page = readFileSync('_build/offline/PackLedger.html', 'utf8');
 assert.ok(page.includes(source));
@@ -38,3 +38,11 @@ for(const n of ['', -1, '2e2', '3.2', ' 2', '2147483648']) {
   assert.ok(run(20,10,3,4,n).error);
 }
 console.log('Offline comparison verified for ' + tests + ' inputs plus edge cases.');
+const supply = (...values) => JSON.parse(materials(...values.map(String)));
+const shipment = (...values) => JSON.parse(dispatch(...values.map(String)));
+assert.deepEqual(supply(200,3,4,15,4,2,'loose').alternatives.map(x=>[x.unit,x.add]), [['箱',1],['盒',2],['piece',6]]);
+assert.equal(supply(200,3,4,16,0,0,'cases').remaining, 8);
+assert.deepEqual(shipment(20,10,3,4,7,5,'no'), {expected:240,sent:144,remaining:96,excess:0,active:['dispatch-1','dispatch-2'],voided:[],ignored:[]});
+assert.equal(shipment(20,10,3,4,7,5,'yes').sent, 84);
+assert.equal(shipment(20,10,3,4,21,0,'no').excess, 12);
+console.log('Materials and dispatch bridges verified.');

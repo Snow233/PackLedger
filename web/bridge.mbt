@@ -27,15 +27,12 @@ fn decision(change : @packledger.Change, staged : Int32) -> Json {
       { "remainder": @json.to_json(rem), "shortfall": @json.to_json(gap) }
     Err(e) => { "error": @json.to_json(e.explain()) }
     Ok(p) => {
-      let parts : Array[String] = []
-      for q in p.proposal.amounts {
-        let unit = if q.unit == "piece" { "件" } else { q.unit }
-        parts.push("\{q.count} \{unit}")
-      }
+      let pack = packing(p.proposal)
       {
         "after": @json.to_json(p.after),
         "delta": @json.to_json(p.delta),
-        "packed": @json.to_json(parts.join(" + ")),
+        "packed": @json.to_json(pack.label),
+        "pack": @json.to_json(pack),
         "stagedDelta": @json.to_json(staged - p.after),
       }
     }
@@ -72,14 +69,7 @@ pub fn compare(
       revision: "r1",
       layers: [{ unit: "箱", count: values[1], }],
     },
-    target: {
-      sku: "A",
-      revision: "r2",
-      layers: [
-        { unit: "盒", count: values[2], },
-        { unit: "箱", count: values[3], },
-      ],
-    },
+    target: spec_for("A", "r2", values[2], values[3]),
     order: {
       sku: "A",
       revision: "r1",
@@ -108,4 +98,92 @@ pub fn compare(
     "whole": decision(whole, values[4]),
   }
   result.stringify()
+}
+
+///|
+/// Replay two stable shipment IDs and optionally void the second one.
+/// The page uses this to demonstrate idempotent, auditable partial dispatch.
+#export_name("dispatch")
+pub fn dispatch(
+  order : String,
+  old : String,
+  inner : String,
+  per_case : String,
+  first : String,
+  second : String,
+  void_second : String,
+) -> String {
+  let names = [
+    "订单箱数", "原每箱件数", "每盒件数", "每箱盒数", "首批箱数",
+    "次批箱数",
+  ]
+  let values : Array[Int32] = []
+  for i, raw in [order, old, inner, per_case, first, second] {
+    guard decimal(raw) is Some(n) else {
+      return problem(names[i] + "须为 0 到 2147483647 的整数")
+    }
+    if n == 0 && (i == 1 || i == 2 || i == 3) {
+      return problem(names[i] + "必须大于零")
+    }
+    values.push(n)
+  }
+  guard void_second == "yes" || void_second == "no" else {
+    return problem("冲销选项无效")
+  }
+  let change : @packledger.Change = {
+    previous: {
+      sku: "A",
+      revision: "r1",
+      layers: [{ unit: "箱", count: values[1], }],
+    },
+    target: {
+      sku: "A",
+      revision: "r2",
+      layers: [
+        { unit: "盒", count: values[2], },
+        { unit: "箱", count: values[3], },
+      ],
+    },
+    order: {
+      sku: "A",
+      revision: "r1",
+      amounts: [{ unit: "箱", count: values[0], }],
+    },
+    instructions: [KeepCount("箱")],
+    ship_unit: "箱",
+    policy: WholeOnly,
+  }
+  let events : Array[@packledger.Dispatch] = [
+    Send("dispatch-1", {
+      sku: "A",
+      revision: "r2",
+      amounts: [{ unit: "箱", count: values[4], }],
+    }),
+    Send("dispatch-2", {
+      sku: "A",
+      revision: "r2",
+      amounts: [{ unit: "箱", count: values[5], }],
+    }),
+  ]
+  if void_second == "yes" {
+    events.push(Void("dispatch-2"))
+  }
+  match @packledger.dispatch_progress(change, events) {
+    Err(_) =>
+      return problem(
+        "出库日志无效，请检查批次数量和冲销顺序",
+      )
+    Ok(p) => {
+      let result : Json = {
+        "expected": @json.to_json(p.expected.after),
+        "sent": @json.to_json(p.sent),
+        "remaining": @json.to_json(p.remaining),
+        "excess": @json.to_json(p.excess),
+        "active": @json.to_json(p.active),
+        "voided": @json.to_json(p.voided),
+        "ignored": @json.to_json(p.ignored_replays),
+      }
+      return result.stringify()
+    }
+  }
 }

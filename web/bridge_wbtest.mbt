@@ -87,3 +87,87 @@ test "overflowing one policy does not hide an independent feasible policy" {
     },
   )
 }
+
+///|
+test "structured counts carry both the base packing and complete replacement lots" {
+  assert_true(
+    read(compare("20", "10", "3", "4", "200"))
+    is {
+      "loose": { "pack": { "cases": 16, "boxes": 2, "pieces": 2, .. }, .. },
+      ..
+    },
+  )
+  assert_true(
+    read(materials("200", "3", "4", "15", "4", "2", "loose"))
+    is {
+      "assigned": 194,
+      "remaining": 6,
+      "pack": { "cases": 15, "boxes": 4, "pieces": 2, .. },
+      "alternatives": [
+        { "unit": "箱", "add": 1, "limit": 16, "pack": { "boxes": 2, .. }, .. },
+        { "unit": "盒", "add": 2, "limit": 6, .. },
+        { "unit": "piece", "add": 6, "limit": 8, .. },
+      ],
+      ..
+    },
+  )
+}
+
+///|
+test "policy disables tiers, invalid enabled limits and overflowing factors fail" {
+  assert_true(
+    read(materials("200", "3", "4", "16", "", "", "cases"))
+    is { "assigned": 192, "remaining": 8, "alternatives": [], .. },
+  )
+  assert_true(
+    read(materials("204", "3", "4", "16", "0", "", "boxes"))
+    is {
+      "alternatives": [
+        { "unit": "箱", "add": 1, .. },
+        { "unit": "盒", "add": 4, .. },
+      ],
+      ..
+    },
+  )
+  for
+    entry in [
+      materials("200", "3", "4", "16", "", "", "loose"),
+      materials("1", "3", "4", "1", "0", "0", "bad"),
+      materials("4", "0", "4", "1", "1", "2", "loose"),
+      materials("0", "2147483647", "4", "0", "0", "0", "cases"),
+    ] {
+    assert_true(read(entry) is { "error": _, .. })
+  }
+}
+
+///|
+test "dispatch replay reports sent, remaining, and a voided batch" {
+  assert_true(
+    read(dispatch("20", "10", "3", "4", "7", "5", "no"))
+    is {
+      "expected": 240,
+      "sent": 144,
+      "remaining": 96,
+      "excess": 0,
+      "active": ["dispatch-1", "dispatch-2"],
+      "voided": [],
+      ..
+    },
+  )
+  assert_true(
+    read(dispatch("20", "10", "3", "4", "7", "5", "yes"))
+    is {
+      "expected": 240,
+      "sent": 84,
+      "remaining": 156,
+      "excess": 0,
+      "active": ["dispatch-1"],
+      "voided": ["dispatch-2"],
+      ..
+    },
+  )
+  assert_true(
+    read(dispatch("20", "10", "3", "4", "21", "0", "no"))
+    is { "expected": 240, "sent": 252, "remaining": 0, "excess": 12, .. },
+  )
+}
