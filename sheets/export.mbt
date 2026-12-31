@@ -138,3 +138,64 @@ pub fn Journal::csv(self : Journal) -> String {
   ])
   out.to_string()
 }
+
+///|
+fn reading_columns(value : Check?) -> Array[String] {
+  match value {
+    None => ["", "", "", "", "", "", "", "", ""]
+    Some(item) =>
+      [
+        cell(item.revision),
+        cell(item.title),
+        cell(item.code),
+        number(item.expected),
+        number(item.actual),
+        number(item.delta),
+        cell(item.observed),
+        cell(item.detail),
+        cell(item.refs.map(pos => "\{pos.source}#\{pos.line}").join(" ")),
+      ]
+  }
+}
+
+///|
+/// The CSV contains all issue transitions and both sets of source references.
+/// Untouched matching rows are omitted. A missing reading has blank cells.
+pub fn Recount::csv(self : Recount) -> String {
+  let out = StringBuilder()
+  out.write_string("\uFEFF")
+  let header = ["商品编码", "库位", "复点结果", "复点码"]
+  for side in ["上轮", "本轮"] {
+    for
+      field in [
+        "版本", "结论", "结果码", "目标件数", "实物件数", "差额件数",
+        "实物包装", "说明", "来源行",
+      ] {
+      header.push(side + field)
+    }
+  }
+  line(out, header)
+  for row in self.rows {
+    let subject = match (row.current, row.previous) {
+      (Some(item), _) | (_, Some(item)) => item
+      _ => continue
+    }
+    let status = match row.state {
+      "resolved" => "已解决"
+      "introduced" => "新增差异"
+      "pending" => "仍待复核"
+      "removed" => "本轮未列"
+      _ => "待核实"
+    }
+    let fields = [
+      cell(subject.sku),
+      cell(subject.location),
+      cell(status),
+      cell(row.state),
+    ]
+    fields.append(reading_columns(row.previous))
+    fields.append(reading_columns(row.current))
+    line(out, fields)
+  }
+  out.to_string()
+}

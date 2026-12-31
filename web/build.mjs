@@ -10,7 +10,7 @@ const lib = join(process.env.MOON_HOME || join(homedir(), '.moon'), 'lib', 'core
 execFileSync('moon', ['build', 'web', '--release', '--target', 'js', '--deny-warn'], {stdio:'inherit'});
 const js = read('_build/js/release/build/web/web.js');
 const version = read('moon.mod').match(/^version\s*=\s*"([\d.]+)"/m)[1];
-for (const name of ['compare','materials','dispatch','audit','alternatives']) {
+for (const name of ['compare','materials','dispatch','audit','recheck','alternatives']) {
   if (!js.includes('exports.'+name)) throw Error('Missing bridge export '+name);
 }
 const notices = ['PackLedger',read('LICENSE'),'MoonBit Core',read(join(lib,'LICENSE')),read(join(lib,'NOTICE'))].join('\n');

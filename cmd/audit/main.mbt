@@ -4,9 +4,11 @@ fn help() -> String {
     "PackLedger · 表格复核", "moon run cmd/audit --target js -- [--csv] [--text] order 订单表 待发表",
     "moon run cmd/audit --target js -- [--csv] [--text] inventory 规格表 账面表 实盘表",
     "moon run cmd/audit --target js -- [--csv] [--text] dispatch 单行订单表 出库日志",
+    "moon run cmd/audit --target js -- [--csv] [--text] recheck-order 订单表 上轮待发表 本轮待发表",
+    "moon run cmd/audit --target js -- [--csv] [--text] recheck-inventory 规格表 账面表 上轮实盘表 本轮实盘表",
     "JS 后端默认读取 UTF-8 文件，单个 - 代表标准输入。所有后端均可用 --text 直接传入表格内容。",
     "默认输出 JSON。--csv 导出表格，有输入错误时改向标准错误输出 JSON。",
-    "退出码 0 全部相符，1 有差异或未发足，2 输入无效。",
+    "退出码 0 全部相符，1 有差异、未发足或上轮记录本轮未列，2 输入无效。",
   ].join("\n")
 }
 

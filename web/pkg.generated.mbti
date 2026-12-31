@@ -12,6 +12,8 @@ pub fn dispatch(String, String, String, String, String, String, String) -> Strin
 
 pub fn materials(String, String, String, String, String, String, String) -> String
 
+pub fn recheck(String, String, String, String, String, String) -> String
+
 // Errors
 
 // Types and methods

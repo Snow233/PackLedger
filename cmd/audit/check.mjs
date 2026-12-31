@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const js = [process.execPath,'_build/js/debug/build/cmd/audit/audit.js'];
 const native = ['_build/native/debug/build/cmd/audit/audit.exe'];
-const {audit} = createRequire(import.meta.url)('../../_build/js/release/build/web/web.js');
+const {audit,recheck} = createRequire(import.meta.url)('../../_build/js/release/build/web/web.js');
 function call(command, args, exit, input='') {
   const res = spawnSync(command[0],[...command.slice(1),...args],
     {input,encoding:'utf8',maxBuffer:16*1024*1024});
@@ -18,13 +18,20 @@ for (const [mode,files,code] of [
   ['order',['orders/orders','orders/staged'],1],
   ['order',['orders/orders','orders/verified'],0],
   ['order',['orders/orders','orders/exceptions'],1],
+  ['recheck-order',['orders/orders','orders/staged','orders/verified'],0],
+  ['recheck-order',['orders/orders','orders/exceptions','orders/verified'],1],
+  ['recheck-inventory',['inventory/catalog','inventory/book','inventory/counted','inventory/counted'],1],
   ['inventory',['inventory/catalog','inventory/book','inventory/counted'],1],
   ['dispatch',['dispatch/orders','dispatch/events'],1],
 ]) {
   const names = files.map(f=>'examples/'+f+'.csv');
   const data = names.map(text);
   const report = JSON.parse(call(js,[mode,...names],code).stdout);
-  const bridge = format => audit(mode,data[0],data[1],data[2]??'',format);
+  function bridge(format) {
+    if (mode==='recheck-order') return recheck('order',data[0],'',data[1],data[2],format);
+    if (mode==='recheck-inventory') return recheck('inventory',...data,format);
+    return audit(mode,data[0],data[1],data[2]??'',format);
+  }
   assert.deepEqual(JSON.parse(bridge('json')),report);
   assert.deepEqual(JSON.parse(call(native,['--text',mode,...data],code).stdout),report);
   assert.deepEqual(JSON.parse(call(js,[mode,'-',...names.slice(1)],code,data[0]).stdout),report);
@@ -40,6 +47,16 @@ for (const [mode,files,code] of [
   if (mode==='order' && code===0) assert.equal(report.matched,6);
   if (mode==='inventory') assert.deepEqual(report.rows.map(r=>r.code),
     ['short','ok','extra','uncounted','short','ok','unexpected']);
+  if (mode==='recheck-order') {
+    assert.equal(report.current_blocked,0);
+    assert.equal(report.removed,code===0?0:1);
+    assert.equal(report.clear,code===0);
+    if(code===0) assert.equal(report.resolved,3);
+  }
+  if (mode==='recheck-inventory') {
+    assert.equal(report.pending,5);
+    assert.equal(report.resolved,0);
+  }
   if (mode==='dispatch') assert.deepEqual(report.steps.map(t=>t.sent),[84,144,144,84]);
 }
 const file = 'examples/orders/orders.csv';
@@ -53,4 +70,4 @@ const many='sku,revision,cases,boxes,pieces\n'+Array.from({length:4096},(_,i)=>'
 const big=JSON.parse(call(js,['order',file,'-'],1,many).stdout);
 assert.equal(big.rows.length,4102);
 assert.equal(big.rows.at(-1).sku,'K4095');
-console.log('All three audits agree across stand-alone native, Node, pipes and the offline browser bridge.');
+console.log('All audits and recounts agree across stand-alone native, Node, pipes and the offline browser bridge.');

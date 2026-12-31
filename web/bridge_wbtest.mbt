@@ -302,3 +302,28 @@ test "legacy dispatch and comparisons reject malformed quantities" {
     assert_true(read(doc) is { "error": _, .. })
   }
 }
+
+///|
+test "rechecking a clean second manifest still flags disappearing extras" {
+  let request = "sku,from,to,cases,old,inner,boxes,keep,policy\nA,r1,r2,1,10,3,4,cases,whole"
+  let second = "sku,revision,cases,boxes,pieces\nA,r2,1,0,0"
+  let first = second + "\nB,r2,0,1,0"
+  assert_true(
+    read(recheck("order", request, "", first, second, "json"))
+    is { "clear": false, "removed": 1, "current_blocked": 0, .. },
+  )
+  assert_true(
+    read(recheck("order", request, "", "", second, "csv"))
+    is { "errors": [{ "source": "previous_staged", .. }], .. },
+  )
+  let spec = "sku,revision,inner,boxes\nA,r2,3,4"
+  let header = "location,sku,revision,cases,boxes,pieces\n"
+  let book = header + "N,A,r2,1,0,0"
+  assert_true(
+    recheck("inventory", spec, book, header, book, "csv").contains("已解决"),
+  )
+  assert_true(
+    read(recheck("inventory", spec, book, header, book, "json"))
+    is { "clear": true, "resolved": 1, "previous_blocked": 1, .. },
+  )
+}

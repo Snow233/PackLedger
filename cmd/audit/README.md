@@ -64,3 +64,24 @@ moon run cmd/audit --target js -- --csv order examples/orders/orders.csv - < exa
 CSV 报告使用 UTF-8 BOM 和 CRLF。可能被表格软件当成公式的文本会加单引号前缀，负的数量差额仍为数值。导入和导出均不写回原表，也不改动库存。
 
 [在 MoonBit 中调用表格接口](../../sheets/README.md)
+
+## 比较两次复点
+
+保持订单不动，给出两份完整的待发表，或固定规格表与同一时点的账面表，给出两份完整的实盘表。两种复点命令都支持 `--csv`、`--text` 和单个标准输入 `-`。
+
+```sh
+moon run cmd/audit --target js -- recheck-order examples/orders/orders.csv examples/orders/staged.csv examples/orders/verified.csv
+moon run cmd/audit --target js -- recheck-order examples/orders/orders.csv examples/orders/exceptions.csv examples/orders/verified.csv
+moon run cmd/audit --target js -- recheck-inventory examples/inventory/catalog.csv examples/inventory/book.csv examples/inventory/counted.csv examples/inventory/counted.csv
+```
+
+第一条命令的三项差异全部解决，退出码为 `0`。第二条命令中，上轮的白桃没有出现在本轮，不能仅凭删行认定已处理，退出码为 `1`。第三条命令刻意把同一份实盘表读两遍，五项差异仍然存在，退出码为 `1`。
+
+| 复点码 | 结果 | 判断依据 |
+| --- | --- | --- |
+| `resolved` | 已解决 | 上轮有问题，本轮有相符记录。 |
+| `introduced` | 新增差异 | 上轮相符或没有此项，本轮有问题。 |
+| `pending` | 仍待复核 | 两轮都有问题，问题类型可以发生变化。 |
+| `removed` | 本轮未列 | 上轮出现的单外或账外记录本轮未列出，去向还需查明。 |
+
+两个轮次都相符的项目不列入复点报告。`previous_blocked` 和 `current_blocked` 分别统计两轮各自的待查项。只有 `current_blocked` 与 `removed` 同时为零，复点的 `clear` 才为真。每一项的 `previous` 和 `current` 含各自的核对结果及来源行。缺少一侧时不生成该侧记录，CSV 中相应单元格留空。上轮文件格式有误时，诊断来源标为 `previous_staged` 或 `previous_counted`。

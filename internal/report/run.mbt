@@ -30,10 +30,34 @@ fn render(
 }
 
 ///|
+fn render_recount(
+  result : Result[@sheets.Recount, Array[@sheets.Diagnostic]],
+  csv : Bool,
+) -> (String, Int32) {
+  match result {
+    Err(issues) => invalid(issues)
+    Ok(r) =>
+      (
+        if csv {
+          r.csv()
+        } else {
+          @json.to_json(r).stringify()
+        },
+        if r.clear {
+          0
+        } else {
+          1
+        },
+      )
+  }
+}
+
+///|
 pub fn arity(kind : String) -> Int32 {
   match kind {
     "order" | "dispatch" => 2
-    "inventory" => 3
+    "inventory" | "recheck-order" => 3
+    "recheck-inventory" => 4
     _ => 0
   }
 }
@@ -48,6 +72,10 @@ pub fn run(
   match (kind, sources) {
     ("order", [a, b]) => render(@sheets.check_order(a, b), csv)
     ("inventory", [a, b, c]) => render(@sheets.check_inventory(a, b, c), csv)
+    ("recheck-order", [a, b, c]) =>
+      render_recount(@sheets.recheck_order(a, b, c), csv)
+    ("recheck-inventory", [a, b, c, d]) =>
+      render_recount(@sheets.recheck_inventory(a, b, c, d), csv)
     ("dispatch", [a, b]) =>
       match @sheets.check_dispatch(a, b) {
         Err(issues) => invalid(issues)

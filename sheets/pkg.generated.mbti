@@ -12,6 +12,10 @@ pub fn check_inventory(String, String, String) -> Result[Review, Array[Diagnosti
 
 pub fn check_order(String, String) -> Result[Review, Array[Diagnostic]]
 
+pub fn recheck_inventory(String, String, String, String) -> Result[Recount, Array[Diagnostic]]
+
+pub fn recheck_order(String, String, String) -> Result[Recount, Array[Diagnostic]]
+
 // Errors
 
 // Types and methods
@@ -58,6 +62,27 @@ pub(all) struct Journal {
   steps : Array[Ticket]
 }
 pub fn Journal::csv(Self) -> String
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Recount {
+  kind : String
+  clear : Bool
+  previous_blocked : Int32
+  current_blocked : Int32
+  resolved : Int32
+  introduced : Int32
+  pending : Int32
+  removed : Int32
+  rows : Array[RecountRow]
+}
+pub fn Recount::csv(Self) -> String
+
+#derive(Eq, @json.ToJson)
+pub(all) struct RecountRow {
+  state : String
+  previous : Check?
+  current : Check?
+}
 
 #derive(Eq, @json.ToJson)
 pub(all) struct Reference {
