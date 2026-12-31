@@ -330,7 +330,8 @@ nav{gap:clamp(12px,1.9vw,28px)}
 .auditLead>.icon{stroke-width:2.2}
 .auditLead h2{font-size:29px;letter-spacing:-.6px;font-weight:700;color:#17346a}
 .cleared .auditLead,.cleared .heroStats>div:nth-child(3) strong{color:var(--ok)}
-.heroMain p{font-size:13px;color:#506685;margin-top:9px;max-width:320px}
+.heroMain p{font-size:13px;color:#506685;margin-top:9px;max-width:330px;text-wrap:balance;white-space:pre-line;overflow-wrap:anywhere}
+.heroMain p span{white-space:nowrap}
 .heroStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;max-width:330px}
 .heroStats span{font-size:13px;color:#50688a}
 .heroStats strong{display:block;font-size:29px;line-height:1.2;font-weight:680;color:#1a356a;letter-spacing:-.6px}
@@ -412,13 +413,24 @@ nav{gap:clamp(12px,1.9vw,28px)}
 #sheetText,#lineGutter{height:clamp(138px,31dvh,275px);padding:11px;line-height:24px;font-size:13px;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"PingFang SC",monospace;letter-spacing:0;white-space:pre;margin:0;border:0;border-radius:0}
 #sheetText{outline:none;resize:none;overflow:auto;tab-size:12;overscroll-behavior:contain}
 #lineGutter{text-align:right;color:#7990ad;overflow:hidden;user-select:none;border-right:1px solid #e1e7f0;white-space:pre;padding-inline:3px 7px}
-#roleHelp{font-size:12px;line-height:1.65;margin-top:10px}
+#roleHelp{font-size:12px;line-height:1.55;margin-top:10px}
+#roleHelp p{font-size:13px;color:#374d69}
+#roleHelp dl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0}
+#roleHelp dl div{display:flex;gap:6px;align-items:baseline}
+#roleHelp dt{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:#245299;background:#eff4ff;border-radius:4px;padding:0 4px}
+#roleHelp dd{margin:0;color:#52647c}
+@media screen and (max-width:500px){
+  #roleHelp dl{gap:5px 12px}
+  #roleHelp p,#roleHelp dd,#roleHelp dt{font-size:12px}
+  #roleHelp dl div{gap:4px}
+}
 .editFoot{margin-top:17px}
 .editFoot>.help,.importError,.loaded{gap:6px;font-size:12px}
 .problemList,.importError,.loaded{padding:11px 12px;border-radius:10px;margin-top:12px;background:#fff2ef;color:#a1352e;font-size:13px}
 .problemList{max-height:156px;overflow:auto}
 .problemList button{width:100%;text-align:left;gap:8px;padding-block:7px;font-size:12px}
 .problemList button b{white-space:nowrap}
+@media screen and (max-width:500px){.problemList button b{white-space:normal;overflow-wrap:anywhere}}
 .problemList button:hover b{text-decoration:underline}
 .loaded{background:#e5f6ef;color:var(--ok)}
 
@@ -621,8 +633,8 @@ nav{gap:clamp(12px,1.9vw,28px)}
   .traceOp{grid-area:op;justify-self:end}
   .traceTable .num{font-size:16px}
   .traceTable .num:before{font-size:11px;color:var(--muted);display:block;font-weight:450}
-  .traceDelta:before{content:'计入件数'}
-  .traceSent:before{content:'有效已发'}
+  .traceDelta:before{content:'本笔增减'}
+  .traceSent:before{content:'累计已发'}
 }
 @media screen and (max-width:480px){
   .flowBanner{padding:15px;gap:16px}
@@ -727,7 +739,7 @@ nav{gap:clamp(12px,1.9vw,28px)}
   <div class="wrap topbar">
     <div class="wordmark" id="brand">PackLedger</div>
     <nav id="views" aria-label="工作台"></nav>
-    <div class="local"><a href="./PackLedger.zip" id="offline" download="PackLedger.zip" title="下载 ZIP，解压后打开 PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="核算只在本机进行"><i data-icon="lock"></i>本地计算</span></div>
+    <div class="local"><a href="./PackLedger.zip" id="offline" download="PackLedger.zip" title="下载程序和样单。解压后打开 PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="表格留在本机，不会上传"><i data-icon="lock"></i>本地计算</span></div>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -741,11 +753,11 @@ nav{gap:clamp(12px,1.9vw,28px)}
   </div>
   <div id="work"></div>
   <div id="print-audit" hidden></div>
-  <div class="print-note">本单仅供复核，请按实际包装和已确认的交付条件办理。</div>
+  <div class="print-note">本表按录入的数量和包装计算。交接时请对照实物和原单。</div>
 </main>
 <footer class="wrap">
-  <div class="foot"><span>PackLedger <span class="version">v0.3.0</span></span><span>由 MoonBit 计算</span><span>数据仅在当前页面处理，关闭后不留存</span></div>
-  <button class="quiet" id="about">开源许可与说明</button>
+  <div class="foot"><span>PackLedger <span class="version">v0.3.1</span></span><span>MoonBit</span><span>表格不会上传，刷新页面会清空输入</span></div>
+  <button class="quiet" id="about">关于与许可</button>
 </footer>
 <dialog id="modal" aria-labelledby="dialog-title">
   <div class="dialogTop"><h2 id="dialog-title"></h2><button id="close" class="iconBtn" aria-label="关闭"><i data-icon="close"></i></button></div>
@@ -1214,7 +1226,7 @@ the following restrictions:
  3. This notice may not be removed or altered from any source distribution.
 </pre></template>
 <div id="toast" role="status" hidden></div>
-<noscript>请启用 JavaScript 进行本地试算。</noscript>
+<noscript>请在浏览器中启用 JavaScript，再打开工作台。</noscript>
 <script>
 'use strict';
 const core = (function(exports){
@@ -2620,50 +2632,50 @@ var _M0FP37Snow23310packledger6sheets14staged__fields = ["sku", "revision", "cas
 var _M0FP37Snow23310packledger6sheets11bin__fields = ["location", "sku", "revision", "cases", "boxes", "pieces"];
 var _M0FP37Snow23310packledger6sheets15catalog__fields = ["sku", "revision", "inner", "boxes"];
 var _M0FP37Snow23310packledger6sheets13event__fields = ["action", "id", "sku", "revision", "cases", "boxes", "pieces"];
-var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4968 = "unknown";
-var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4969 = "待复核";
-var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4970 = "";
-var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4971 = "";
+var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4981 = "unknown";
+var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4982 = "待复核";
+var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4983 = "";
+var _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4984 = "";
 var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3467 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP37Snow23310packledger3web7packingN6recordS5710 = new _M0TPC16string10StringView(" + ", 0, 3);
+var _M0FP37Snow23310packledger3web7packingN6recordS5729 = new _M0TPC16string10StringView(" + ", 0, 3);
 var _M0FPB4seed = _M0FPB12random__seed();
-var _M0FP27Snow23310packledger11valid__nameN6recordS4357 = new _M0TPC16string10StringView("\t\r\n 　", 0, 5);
-var _M0FP27Snow23310packledger5scaleN6constrS4409 = new _M0DTP27Snow23310packledger5Issue11InvalidName("SKU");
-var _M0FP27Snow23310packledger5scaleN6constrS4410 = new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(_M0FP27Snow23310packledger5scaleN6constrS4409);
-var _M0FP27Snow23310packledger5scaleN6constrS4411 = new _M0DTP27Snow23310packledger5Issue11InvalidName("版本");
-var _M0FP27Snow23310packledger5scaleN6constrS4412 = new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(_M0FP27Snow23310packledger5scaleN6constrS4411);
-var _M0FP27Snow23310packledger5scaleN6recordS4413 = new _M0TP27Snow23310packledger8Quantity("piece", 1);
-var _M0FP27Snow23310packledger5scaleN5tupleS4414 = { _0: "piece", _1: 0 };
-var _M0FP27Snow23310packledger5scaleN7_2abindS4415 = [_M0FP27Snow23310packledger5scaleN5tupleS4414];
-var _M0FP27Snow23310packledger5scaleN6constrS4416 = new _M0DTP27Snow23310packledger5Issue11InvalidName("单位");
-var _M0FP27Snow23310packledger5scaleN6constrS4417 = new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(_M0FP27Snow23310packledger5scaleN6constrS4416);
-var _M0FP37Snow23310packledger3web7compareN6constrS5801 = new _M0DTP27Snow23310packledger9Invariant9KeepCount("箱");
-var _M0FP37Snow23310packledger3web7compareN7_2abindS5802 = "箱";
-var _M0FP37Snow23310packledger3web8dispatchN6constrS5835 = new _M0DTP27Snow23310packledger9Invariant9KeepCount("箱");
-var _M0FP37Snow23310packledger3web8dispatchN6constrS5836 = new _M0DTP27Snow23310packledger8Dispatch4Void("dispatch-2");
-var _M0FP37Snow23310packledger6sheets4lineN6recordS5560 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP27Snow23310packledger11valid__nameN6recordS4363 = new _M0TPC16string10StringView("\t\r\n 　", 0, 5);
+var _M0FP27Snow23310packledger5scaleN6constrS4415 = new _M0DTP27Snow23310packledger5Issue11InvalidName("SKU");
+var _M0FP27Snow23310packledger5scaleN6constrS4416 = new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(_M0FP27Snow23310packledger5scaleN6constrS4415);
+var _M0FP27Snow23310packledger5scaleN6constrS4417 = new _M0DTP27Snow23310packledger5Issue11InvalidName("版本");
+var _M0FP27Snow23310packledger5scaleN6constrS4418 = new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(_M0FP27Snow23310packledger5scaleN6constrS4417);
+var _M0FP27Snow23310packledger5scaleN6recordS4419 = new _M0TP27Snow23310packledger8Quantity("piece", 1);
+var _M0FP27Snow23310packledger5scaleN5tupleS4420 = { _0: "piece", _1: 0 };
+var _M0FP27Snow23310packledger5scaleN7_2abindS4421 = [_M0FP27Snow23310packledger5scaleN5tupleS4420];
+var _M0FP27Snow23310packledger5scaleN6constrS4422 = new _M0DTP27Snow23310packledger5Issue11InvalidName("单位");
+var _M0FP27Snow23310packledger5scaleN6constrS4423 = new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(_M0FP27Snow23310packledger5scaleN6constrS4422);
+var _M0FP37Snow23310packledger3web7compareN6constrS5827 = new _M0DTP27Snow23310packledger9Invariant9KeepCount("箱");
+var _M0FP37Snow23310packledger3web7compareN7_2abindS5828 = "箱";
+var _M0FP37Snow23310packledger3web8dispatchN6constrS5861 = new _M0DTP27Snow23310packledger9Invariant9KeepCount("箱");
+var _M0FP37Snow23310packledger3web8dispatchN6constrS5862 = new _M0DTP27Snow23310packledger8Dispatch4Void("dispatch-2");
+var _M0FP37Snow23310packledger6sheets4lineN6recordS5579 = new _M0TPC16string10StringView(",", 0, 1);
 var _M0MPC16string6String11trim__startN6recordS1640 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
 var _M0MPC16string10StringView4findN6constrS1125 = 0;
-var _M0FP37Snow23310packledger6sheets4cellN6recordS5549 = new _M0TPC16string10StringView("\"", 0, 1);
-var _M0FP37Snow23310packledger6sheets4cellN6recordS5550 = new _M0TPC16string10StringView("\"\"", 0, 2);
-var _M0FP37Snow23310packledger6sheets16reading__columnsN6recordS5584 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FP37Snow23310packledger6sheets4cellN6recordS5568 = new _M0TPC16string10StringView("\"", 0, 1);
+var _M0FP37Snow23310packledger6sheets4cellN6recordS5569 = new _M0TPC16string10StringView("\"\"", 0, 2);
+var _M0FP37Snow23310packledger6sheets16reading__columnsN6recordS5603 = new _M0TPC16string10StringView(" ", 0, 1);
 var _M0MPC16string6String4trimN6recordS1647 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0FP37Snow23310packledger6sheets6changeN6constrS4866 = new _M0DTP27Snow23310packledger9Invariant9KeepCount("箱");
-var _M0FP37Snow23310packledger6sheets6headerN6recordS5030 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5071GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("﻿", 0, 1);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5072GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\r\n", 0, 2);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5073GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5074GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\r", 0, 1);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5075GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5076GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5077GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\t", 0, 1);
-var _M0FP37Snow23310packledger6sheets4readN6recordS5078GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP37Snow23310packledger6sheets8describeN6recordS4885 = new _M0TPC16string10StringView(" + ", 0, 3);
-var _M0MP37Snow23310packledger6sheets6Review3csvN6recordS5563 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FP47Snow23310packledger8internal6report3runN6recordS5643 = new _M0TP37Snow23310packledger6sheets10Diagnostic("input", 1, 1, "", "usage", "请检查核对类型和表格数量");
+var _M0FP37Snow23310packledger6sheets6changeN6constrS4879 = new _M0DTP27Snow23310packledger9Invariant9KeepCount("箱");
+var _M0FP37Snow23310packledger6sheets6headerN6recordS5041 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5082GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("﻿", 0, 1);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5083GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\r\n", 0, 2);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5084GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5085GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\r", 0, 1);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5086GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5087GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5088GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView("\t", 0, 1);
+var _M0FP37Snow23310packledger6sheets4readN6recordS5089GRP27Snow23310packledger3LotE = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP37Snow23310packledger6sheets8describeN6recordS4898 = new _M0TPC16string10StringView(" + ", 0, 3);
+var _M0MP37Snow23310packledger6sheets6Review3csvN6recordS5582 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FP47Snow23310packledger8internal6report3runN6recordS5662 = new _M0TP37Snow23310packledger6sheets10Diagnostic("input", 1, 1, "", "usage", "表格数量或命令名有误，用 --help 查看每条命令需要的表格");
 var _M0FPC28internal7strconv17parse__scientificN8exp__numS3333 = 0n;
-var _M0FP37Snow23310packledger3web12alternativesN7_2abindS5883 = "A";
-var _M0FP37Snow23310packledger3web12alternativesN7_2abindS5884 = "original";
+var _M0FP37Snow23310packledger3web12alternativesN7_2abindS5911 = "A";
+var _M0FP37Snow23310packledger3web12alternativesN7_2abindS5912 = "original";
 function _M0MPC16string10StringView12unsafe__view(self, start, end) {
   return new _M0TPC16string10StringView(self.str, self.start + start | 0, self.start + end | 0);
 }
@@ -12158,27 +12170,27 @@ function _M0MPC14json4Json17stringify_2einner(self, escape_slash, indent, replac
   }
   return buf.val;
 }
-function _M0IP27Snow23310packledger3LotPB2Eq5equal(_x_300, _x_301) {
-  return _x_300.sku === _x_301.sku && _x_300.revision === _x_301.revision && _M0IPC15array5ArrayPB2Eq5equalGRP27Snow23310packledger8QuantityE(_x_300.amounts, _x_301.amounts);
+function _M0IP27Snow23310packledger3LotPB2Eq5equal(_x_304, _x_305) {
+  return _x_304.sku === _x_305.sku && _x_304.revision === _x_305.revision && _M0IPC15array5ArrayPB2Eq5equalGRP27Snow23310packledger8QuantityE(_x_304.amounts, _x_305.amounts);
 }
-function _M0IP27Snow23310packledger8MovementPB2Eq5equal(_x_268, _x_269) {
-  switch (_x_268) {
+function _M0IP27Snow23310packledger8MovementPB2Eq5equal(_x_272, _x_273) {
+  switch (_x_272) {
     case 0: {
-      if (_x_269 === 0) {
+      if (_x_273 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_269 === 1) {
+      if (_x_273 === 1) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_269 === 2) {
+      if (_x_273 === 2) {
         return true;
       } else {
         return false;
@@ -12186,15 +12198,15 @@ function _M0IP27Snow23310packledger8MovementPB2Eq5equal(_x_268, _x_269) {
     }
   }
 }
-function _M0IP27Snow23310packledger6PolicyPB2Eq5equal(_x_264, _x_265) {
-  if (_x_264 === 0) {
-    if (_x_265 === 0) {
+function _M0IP27Snow23310packledger6PolicyPB2Eq5equal(_x_268, _x_269) {
+  if (_x_268 === 0) {
+    if (_x_269 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_265 === 1) {
+    if (_x_269 === 1) {
       return true;
     } else {
       return false;
@@ -12207,152 +12219,210 @@ function _M0MP27Snow23310packledger5Issue7explain(self) {
       const _InvalidName = self;
       const _field = _InvalidName._0;
       const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _field);
-      const _p = "为空或含有首尾空白";
+      const _p = "请填写";
       _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _field);
+      const _p$2 = "，首尾不要留空格";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
       return _string_builder.val;
     }
     case 1: {
       const _DuplicateUnit = self;
-      const _u = _DuplicateUnit._0;
-      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$2 = "重复或保留的单位 ";
-      _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _u);
-      return _string_builder$2.val;
+      const _x = _DuplicateUnit._0;
+      if (_x === "piece") {
+        return "piece 是基础单位。检查包装层级和散件上限是否重复填写";
+      } else {
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "单位「";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _x);
+        const _p$4 = "」重复了，每种单位只填一次";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        return _string_builder$2.val;
+      }
     }
     case 2: {
       const _InvalidFactor = self;
-      const _u$2 = _InvalidFactor._0;
-      const _n = _InvalidFactor._1;
-      const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _u$2);
-      const _p$3 = " 的换算倍率 ";
-      _string_builder$3.val = `${_string_builder$3.val}${_p$3}`;
-      _M0MPB13StringBuilder13write__objectGiE(_string_builder$3, _n);
-      const _p$4 = " 必须为正整数";
-      _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-      return _string_builder$3.val;
+      const _x$2 = _InvalidFactor._0;
+      if (_x$2 === "盒") {
+        const _n = _InvalidFactor._1;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "每盒件数填了 ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _n);
+        const _p$4 = "，至少要填 1";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        return _string_builder$2.val;
+      } else {
+        const _n = _InvalidFactor._1;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "「";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _x$2);
+        const _p$4 = "」的包装倍率填了 ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _n);
+        const _p$5 = "，至少要填 1";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+        return _string_builder$2.val;
+      }
     }
     case 3: {
       const _UnknownUnit = self;
-      const _u$3 = _UnknownUnit._0;
-      const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$5 = "包装规格里没有单位 ";
-      _string_builder$4.val = `${_string_builder$4.val}${_p$5}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _u$3);
-      return _string_builder$4.val;
+      const _u = _UnknownUnit._0;
+      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$3 = "这版包装里找不到「";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _u);
+      const _p$4 = "」，请核对单位名";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+      return _string_builder$2.val;
     }
     case 4: {
-      return "请确认保留总件数或某一包装层级的数量";
+      return "请先确认要保留的是总件数，还是箱、盒等包装的数量";
     }
     case 5: {
-      return "收到多条约束，请确认唯一的保留量";
+      return "这笔订单有多条换算要求。请确认后只留一条";
     }
     case 6: {
       const _SkuMismatch = self;
       const _want = _SkuMismatch._0;
       const _got = _SkuMismatch._1;
-      const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$6 = "要求商品 ";
-      _string_builder$5.val = `${_string_builder$5.val}${_p$6}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _want);
-      const _p$7 = "，收到 ";
-      _string_builder$5.val = `${_string_builder$5.val}${_p$7}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _got);
-      return _string_builder$5.val;
+      const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$5 = "应为商品「";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _want);
+      const _p$6 = "」，表里填的是「";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _got);
+      const _p$7 = "」";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$7}`;
+      return _string_builder$3.val;
     }
     case 7: {
       const _RevisionMismatch = self;
       const _want$2 = _RevisionMismatch._0;
       const _got$2 = _RevisionMismatch._1;
-      const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$8 = "要求版本 ";
-      _string_builder$6.val = `${_string_builder$6.val}${_p$8}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _want$2);
-      const _p$9 = "，收到 ";
-      _string_builder$6.val = `${_string_builder$6.val}${_p$9}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _got$2);
-      return _string_builder$6.val;
+      const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$8 = "应为版本「";
+      _string_builder$4.val = `${_string_builder$4.val}${_p$8}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _want$2);
+      const _p$9 = "」，记录里写的是「";
+      _string_builder$4.val = `${_string_builder$4.val}${_p$9}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _got$2);
+      const _p$10 = "」";
+      _string_builder$4.val = `${_string_builder$4.val}${_p$10}`;
+      return _string_builder$4.val;
     }
     case 8: {
       const _RevisedInPlace = self;
       const _v = _RevisedInPlace._0;
-      const _string_builder$7 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$10 = "版本 ";
-      _string_builder$7.val = `${_string_builder$7.val}${_p$10}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$7, _v);
-      const _p$11 = " 对应多种箱规，须创建新版本";
-      _string_builder$7.val = `${_string_builder$7.val}${_p$11}`;
-      return _string_builder$7.val;
+      const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$11 = "「";
+      _string_builder$5.val = `${_string_builder$5.val}${_p$11}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _v);
+      const _p$12 = "」下有两种箱规。换包装请另建新版本";
+      _string_builder$5.val = `${_string_builder$5.val}${_p$12}`;
+      return _string_builder$5.val;
     }
     case 9: {
-      return "缺少数量明细，不能按 0 件处理";
+      return "缺少数量记录。数量为零时请填 0 件";
     }
     case 10: {
       const _NegativeAmount = self;
-      const _u$4 = _NegativeAmount._0;
-      const _n$2 = _NegativeAmount._1;
-      const _string_builder$8 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$8, _u$4);
-      const _p$12 = " 的数量 ";
-      _string_builder$8.val = `${_string_builder$8.val}${_p$12}`;
-      _M0MPB13StringBuilder13write__objectGiE(_string_builder$8, _n$2);
-      const _p$13 = " 不能为负数";
-      _string_builder$8.val = `${_string_builder$8.val}${_p$13}`;
-      return _string_builder$8.val;
+      const _x$3 = _NegativeAmount._0;
+      if (_x$3 === "piece") {
+        const _n = _NegativeAmount._1;
+        const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$13 = "散件数填了 ";
+        _string_builder$6.val = `${_string_builder$6.val}${_p$13}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$6, _n);
+        const _p$14 = "，不能小于 0";
+        _string_builder$6.val = `${_string_builder$6.val}${_p$14}`;
+        return _string_builder$6.val;
+      } else {
+        const _n = _NegativeAmount._1;
+        const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$13 = "「";
+        _string_builder$6.val = `${_string_builder$6.val}${_p$13}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _x$3);
+        const _p$14 = "」的数量填了 ";
+        _string_builder$6.val = `${_string_builder$6.val}${_p$14}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$6, _n);
+        const _p$15 = "，不能小于 0";
+        _string_builder$6.val = `${_string_builder$6.val}${_p$15}`;
+        return _string_builder$6.val;
+      }
     }
     case 11: {
       const _Overflow = self;
-      const _u$5 = _Overflow._0;
-      const _string_builder$9 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$14 = "换算 ";
-      _string_builder$9.val = `${_string_builder$9.val}${_p$14}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$9, _u$5);
-      const _p$15 = " 时超过 2147483647 件";
-      _string_builder$9.val = `${_string_builder$9.val}${_p$15}`;
-      return _string_builder$9.val;
+      const _u$2 = _Overflow._0;
+      const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$13 = "「";
+      _string_builder$6.val = `${_string_builder$6.val}${_p$13}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _u$2);
+      const _p$14 = "」折算后会超过 2147483647 件，请查数量和包装倍率";
+      _string_builder$6.val = `${_string_builder$6.val}${_p$14}`;
+      return _string_builder$6.val;
     }
     case 12: {
       const _InexactSource = self;
-      const _u$6 = _InexactSource._0;
+      const _u$3 = _InexactSource._0;
       const _rest = _InexactSource._1;
-      const _string_builder$10 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$16 = "原单折成 ";
-      _string_builder$10.val = `${_string_builder$10.val}${_p$16}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$10, _u$6);
-      const _p$17 = " 后余 ";
-      _string_builder$10.val = `${_string_builder$10.val}${_p$17}`;
-      _M0MPB13StringBuilder13write__objectGiE(_string_builder$10, _rest);
-      const _p$18 = " 件，无法确定保留量";
-      _string_builder$10.val = `${_string_builder$10.val}${_p$18}`;
-      return _string_builder$10.val;
+      const _string_builder$7 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$15 = "原单按「";
+      _string_builder$7.val = `${_string_builder$7.val}${_p$15}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$7, _u$3);
+      const _p$16 = "」折算还余 ";
+      _string_builder$7.val = `${_string_builder$7.val}${_p$16}`;
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder$7, _rest);
+      const _p$17 = " 件，先确认余下的货怎么发";
+      _string_builder$7.val = `${_string_builder$7.val}${_p$17}`;
+      return _string_builder$7.val;
     }
     default: {
       const _SplitRequired = self;
-      const _u$7 = _SplitRequired._0;
+      const _u$4 = _SplitRequired._0;
       const _rest$2 = _SplitRequired._1;
       const _gap = _SplitRequired._2;
-      const _string_builder$11 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$19 = "按 ";
-      _string_builder$11.val = `${_string_builder$11.val}${_p$19}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$11, _u$7);
-      const _p$20 = " 出货余 ";
-      _string_builder$11.val = `${_string_builder$11.val}${_p$20}`;
-      _M0MPB13StringBuilder13write__objectGiE(_string_builder$11, _rest$2);
+      let start;
+      switch (_u$4) {
+        case "箱": {
+          start = "只发整箱";
+          break;
+        }
+        case "盒": {
+          start = "只发整盒";
+          break;
+        }
+        default: {
+          const _string_builder$8 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$18 = "按「";
+          _string_builder$8.val = `${_string_builder$8.val}${_p$18}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$8, _u$4);
+          const _p$19 = "」整包发货";
+          _string_builder$8.val = `${_string_builder$8.val}${_p$19}`;
+          start = _string_builder$8.val;
+        }
+      }
+      const _string_builder$9 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$9, start);
+      const _p$20 = "会余 ";
+      _string_builder$9.val = `${_string_builder$9.val}${_p$20}`;
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder$9, _rest$2);
       const _p$21 = " 件，再加 ";
-      _string_builder$11.val = `${_string_builder$11.val}${_p$21}`;
-      _M0MPB13StringBuilder13write__objectGiE(_string_builder$11, _gap);
-      const _p$22 = " 件可凑整，须先确认";
-      _string_builder$11.val = `${_string_builder$11.val}${_p$22}`;
-      return _string_builder$11.val;
+      _string_builder$9.val = `${_string_builder$9.val}${_p$21}`;
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder$9, _gap);
+      const _p$22 = " 件才能装满。请确认能否拆包或换规格";
+      _string_builder$9.val = `${_string_builder$9.val}${_p$22}`;
+      return _string_builder$9.val;
     }
   }
 }
 function _M0FP27Snow23310packledger11valid__name(s) {
   const _p = "";
   if (!(s === _p)) {
-    return _M0MPC16string10StringView9to__owned(_M0MPC16string6String12trim_2einner(s, _M0FP27Snow23310packledger11valid__nameN6recordS4357)) === s;
+    return _M0MPC16string10StringView9to__owned(_M0MPC16string6String12trim_2einner(s, _M0FP27Snow23310packledger11valid__nameN6recordS4363)) === s;
   } else {
     return false;
   }
@@ -12497,13 +12567,13 @@ function _M0FP27Snow23310packledger6assess(location, definition, records, observ
 }
 function _M0FP27Snow23310packledger5scale(spec) {
   if (!_M0FP27Snow23310packledger11valid__name(spec.sku)) {
-    return _M0FP27Snow23310packledger5scaleN6constrS4410;
+    return _M0FP27Snow23310packledger5scaleN6constrS4416;
   }
   if (!_M0FP27Snow23310packledger11valid__name(spec.revision)) {
-    return _M0FP27Snow23310packledger5scaleN6constrS4412;
+    return _M0FP27Snow23310packledger5scaleN6constrS4418;
   }
-  const factors = new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([_M0FP27Snow23310packledger5scaleN6recordS4413], 1);
-  const positions = _M0MPB3Map3MapGsiE(new _M0TPB9ArrayViewGUsiEE(_M0FP27Snow23310packledger5scaleN7_2abindS4415, 0, 1), undefined);
+  const factors = new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([_M0FP27Snow23310packledger5scaleN6recordS4419], 1);
+  const positions = _M0MPB3Map3MapGsiE(new _M0TPB9ArrayViewGUsiEE(_M0FP27Snow23310packledger5scaleN7_2abindS4421, 0, 1), undefined);
   let factor = 1;
   const _bind = spec.layers;
   const _bind$2 = _bind.len;
@@ -12514,7 +12584,7 @@ function _M0FP27Snow23310packledger5scale(spec) {
     if (_ < _bind$2) {
       const layer = _bind$3[_];
       if (!_M0FP27Snow23310packledger11valid__name(layer.unit)) {
-        return _M0FP27Snow23310packledger5scaleN6constrS4417;
+        return _M0FP27Snow23310packledger5scaleN6constrS4423;
       }
       if (_M0MPB3Map8containsGsiE(positions, layer.unit)) {
         return new _M0DTPB6ResultGRP27Snow23310packledger5ScaleRP27Snow23310packledger5IssueE3Err(new _M0DTP27Snow23310packledger5Issue13DuplicateUnit(layer.unit));
@@ -13146,7 +13216,7 @@ function _M0MP27Snow23310packledger13DispatchError7explain(self) {
       const _p = "第 ";
       _string_builder.val = `${_string_builder.val}${_p}`;
       _M0MPB13StringBuilder13write__objectGiE(_string_builder, _i + 1 | 0);
-      const _p$2 = " 条记录缺少有效出库单号";
+      const _p$2 = " 条记录的出库单号为空或两端有空格";
       _string_builder.val = `${_string_builder.val}${_p$2}`;
       return _string_builder.val;
     }
@@ -13157,7 +13227,7 @@ function _M0MP27Snow23310packledger13DispatchError7explain(self) {
       const _p$3 = "单号 ";
       _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
       _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _id);
-      const _p$4 = " 对应不同的发货内容，请核对单号和原记录";
+      const _p$4 = " 已用过，两笔发货的明细不同。更正时请冲销原单，另开新单";
       _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
       return _string_builder$2.val;
     }
@@ -13165,10 +13235,10 @@ function _M0MP27Snow23310packledger13DispatchError7explain(self) {
       const _UnknownRecord = self;
       const _id$2 = _UnknownRecord._0;
       const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$5 = "冲销前找不到单号 ";
+      const _p$5 = "找不到单号 ";
       _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
       _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _id$2);
-      const _p$6 = " 的发货记录";
+      const _p$6 = " 先前的发货记录，请查单号和日志顺序";
       _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
       return _string_builder$3.val;
     }
@@ -13180,7 +13250,7 @@ function _M0MP27Snow23310packledger13DispatchError7explain(self) {
       const _p$7 = "单号 ";
       _string_builder$4.val = `${_string_builder$4.val}${_p$7}`;
       _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _id$3);
-      const _p$8 = " 的货品有误，";
+      const _p$8 = " 有误。";
       _string_builder$4.val = `${_string_builder$4.val}${_p$8}`;
       return `${_string_builder$4.val}${_M0MP27Snow23310packledger5Issue7explain(_e$2)}`;
     }
@@ -13188,29 +13258,32 @@ function _M0MP27Snow23310packledger13DispatchError7explain(self) {
       const _BadUnit = self;
       const _id$4 = _BadUnit._0;
       const _u = _BadUnit._1;
+      const label = _u === "piece" ? "散件" : _u;
       const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
       const _p$9 = "单号 ";
       _string_builder$5.val = `${_string_builder$5.val}${_p$9}`;
       _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _id$4);
-      const _p$10 = " 使用了交付条件不允许的单位 ";
+      const _p$10 = " 记了「";
       _string_builder$5.val = `${_string_builder$5.val}${_p$10}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _u);
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, label);
+      const _p$11 = "」，订单不允许这样发货";
+      _string_builder$5.val = `${_string_builder$5.val}${_p$11}`;
       return _string_builder$5.val;
     }
     default: {
       const _RunningTotalOverflow = self;
       const _id$5 = _RunningTotalOverflow._0;
       const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$11 = "计入单号 ";
-      _string_builder$6.val = `${_string_builder$6.val}${_p$11}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _id$5);
-      const _p$12 = " 后，有效已发超过 2147483647 件";
+      const _p$12 = "计入单号 ";
       _string_builder$6.val = `${_string_builder$6.val}${_p$12}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _id$5);
+      const _p$13 = " 后，累计发货会超过 2147483647 件";
+      _string_builder$6.val = `${_string_builder$6.val}${_p$13}`;
       return _string_builder$6.val;
     }
   }
 }
-function _M0FP27Snow23310packledger6replayN7invalidS4692(i, issue) {
+function _M0FP27Snow23310packledger6replayN7invalidS4699(i, issue) {
   return new _M0TP27Snow23310packledger10TraceError(i, issue);
 }
 function _M0FP27Snow23310packledger6replay(change, events, steps) {
@@ -13253,7 +13326,7 @@ function _M0FP27Snow23310packledger6replay(change, events, steps) {
         id = _id;
       }
       if (!_M0FP27Snow23310packledger11valid__name(id)) {
-        return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4692(i, new _M0DTP27Snow23310packledger13DispatchError9InvalidId(i)));
+        return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4699(i, new _M0DTP27Snow23310packledger13DispatchError9InvalidId(i)));
       }
       let kind;
       let delta;
@@ -13271,17 +13344,17 @@ function _M0FP27Snow23310packledger6replay(change, events, steps) {
             } else {
               const _Err = _bind$7;
               const _issue = _Err._0;
-              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4692(i, new _M0DTP27Snow23310packledger13DispatchError6BadLot(id, _issue)));
+              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4699(i, new _M0DTP27Snow23310packledger13DispatchError6BadLot(id, _issue)));
             }
             const _bind$8 = _M0MP27Snow23310packledger5Scale12incompatible(s, _lot, level, change.policy);
             if (_bind$8 === undefined) {
             } else {
               const _Some = _bind$8;
               const _unit = _Some;
-              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4692(i, new _M0DTP27Snow23310packledger13DispatchError7BadUnit(id, _unit)));
+              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4699(i, new _M0DTP27Snow23310packledger13DispatchError7BadUnit(id, _unit)));
             }
             if (n > (2147483647 - sent | 0)) {
-              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4692(i, new _M0DTP27Snow23310packledger13DispatchError20RunningTotalOverflow(id)));
+              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4699(i, new _M0DTP27Snow23310packledger13DispatchError20RunningTotalOverflow(id)));
             }
             _M0MPB3Map3setGsURP27Snow23310packledger3LotiEE(sent_by_id, id, { _0: _lot, _1: n });
             _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(original_ids, id);
@@ -13293,7 +13366,7 @@ function _M0FP27Snow23310packledger6replay(change, events, steps) {
             const _x = _Some;
             const _previous = _x._0;
             if (_M0IP016_24default__implPB2Eq10not__equalGRP27Snow23310packledger3LotE(_previous, _lot)) {
-              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4692(i, new _M0DTP27Snow23310packledger13DispatchError17ConflictingRecord(id)));
+              return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4699(i, new _M0DTP27Snow23310packledger13DispatchError17ConflictingRecord(id)));
             }
             kind = 2;
             delta = 0;
@@ -13302,7 +13375,7 @@ function _M0FP27Snow23310packledger6replay(change, events, steps) {
         } else {
           const _bind$6 = _M0MPB3Map3getGsURP27Snow23310packledger3LotiEE(sent_by_id, id);
           if (_bind$6 === undefined) {
-            return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4692(i, new _M0DTP27Snow23310packledger13DispatchError13UnknownRecord(id)));
+            return new _M0DTPB6ResultGRP27Snow23310packledger8ProgressRP27Snow23310packledger10TraceErrorE3Err(_M0FP27Snow23310packledger6replayN7invalidS4699(i, new _M0DTP27Snow23310packledger13DispatchError13UnknownRecord(id)));
           } else {
             const _Some = _bind$6;
             const _x = _Some;
@@ -13407,30 +13480,30 @@ function _M0FP27Snow23310packledger4plan(change) {
     return new _M0DTPB6ResultGRP27Snow23310packledger4PlanRP27Snow23310packledger5IssueE3Err(_issue);
   }
 }
-function _M0IP37Snow23310packledger6sheets6ReviewPC14json6ToJson8to__json(_x_362) {
+function _M0IP37Snow23310packledger6sheets6ReviewPC14json6ToJson8to__json(_x_363) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_362.kind;
+  const _p = _x_363.kind;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "kind", new _M0DTPC14json4Json6String(_p));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "clear", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_362.clear));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "matched", _M0IPC13int3IntPC14json6ToJson8to__json(_x_362.matched));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "blocked", _M0IPC13int3IntPC14json6ToJson8to__json(_x_362.blocked));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "rows", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets5CheckE(_x_362.rows));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "clear", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_363.clear));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "matched", _M0IPC13int3IntPC14json6ToJson8to__json(_x_363.matched));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "blocked", _M0IPC13int3IntPC14json6ToJson8to__json(_x_363.blocked));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "rows", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets5CheckE(_x_363.rows));
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets10RecountRowPC14json6ToJson8to__json(_x_353) {
+function _M0IP37Snow23310packledger6sheets10RecountRowPC14json6ToJson8to__json(_x_354) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_353.state;
+  const _p = _x_354.state;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "state", new _M0DTPC14json4Json6String(_p));
-  const _bind$2 = _x_353.previous;
+  const _bind$2 = _x_354.previous;
   if (_bind$2 === undefined) {
   } else {
     const _Some = _bind$2;
     const _$36$inner = _Some;
     _M0MPB3Map3setGsRPC14json4JsonE($36$map, "previous", _M0IP37Snow23310packledger6sheets5CheckPC14json6ToJson8to__json(_$36$inner));
   }
-  const _bind$3 = _x_353.current;
+  const _bind$3 = _x_354.current;
   if (_bind$3 === undefined) {
   } else {
     const _Some = _bind$3;
@@ -13439,130 +13512,130 @@ function _M0IP37Snow23310packledger6sheets10RecountRowPC14json6ToJson8to__json(_
   }
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets5CheckPC14json6ToJson8to__json(_x_342) {
+function _M0IP37Snow23310packledger6sheets5CheckPC14json6ToJson8to__json(_x_343) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_342.sku;
+  const _p = _x_343.sku;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "sku", new _M0DTPC14json4Json6String(_p));
-  const _p$2 = _x_342.revision;
+  const _p$2 = _x_343.revision;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "revision", new _M0DTPC14json4Json6String(_p$2));
-  const _p$3 = _x_342.observed_revision;
+  const _p$3 = _x_343.observed_revision;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "observed_revision", new _M0DTPC14json4Json6String(_p$3));
-  const _p$4 = _x_342.location;
+  const _p$4 = _x_343.location;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "location", new _M0DTPC14json4Json6String(_p$4));
-  const _p$5 = _x_342.code;
+  const _p$5 = _x_343.code;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "code", new _M0DTPC14json4Json6String(_p$5));
-  const _p$6 = _x_342.title;
+  const _p$6 = _x_343.title;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "title", new _M0DTPC14json4Json6String(_p$6));
-  const _p$7 = _x_342.detail;
+  const _p$7 = _x_343.detail;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "detail", new _M0DTPC14json4Json6String(_p$7));
-  const _bind$2 = _x_342.before;
+  const _bind$2 = _x_343.before;
   if (_bind$2 === undefined) {
   } else {
     const _Some = _bind$2;
     const _$36$inner = _Some;
     _M0MPB3Map3setGsRPC14json4JsonE($36$map, "before", _M0IPC13int3IntPC14json6ToJson8to__json(_$36$inner));
   }
-  const _bind$3 = _x_342.expected;
+  const _bind$3 = _x_343.expected;
   if (_bind$3 === undefined) {
   } else {
     const _Some = _bind$3;
     const _$36$inner = _Some;
     _M0MPB3Map3setGsRPC14json4JsonE($36$map, "expected", _M0IPC13int3IntPC14json6ToJson8to__json(_$36$inner));
   }
-  const _bind$4 = _x_342.actual;
+  const _bind$4 = _x_343.actual;
   if (_bind$4 === undefined) {
   } else {
     const _Some = _bind$4;
     const _$36$inner = _Some;
     _M0MPB3Map3setGsRPC14json4JsonE($36$map, "actual", _M0IPC13int3IntPC14json6ToJson8to__json(_$36$inner));
   }
-  const _bind$5 = _x_342.delta;
+  const _bind$5 = _x_343.delta;
   if (_bind$5 === undefined) {
   } else {
     const _Some = _bind$5;
     const _$36$inner = _Some;
     _M0MPB3Map3setGsRPC14json4JsonE($36$map, "delta", _M0IPC13int3IntPC14json6ToJson8to__json(_$36$inner));
   }
-  const _p$8 = _x_342.proposed;
+  const _p$8 = _x_343.proposed;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "proposed", new _M0DTPC14json4Json6String(_p$8));
-  const _p$9 = _x_342.observed;
+  const _p$9 = _x_343.observed;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "observed", new _M0DTPC14json4Json6String(_p$9));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "refs", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets9ReferenceE(_x_342.refs));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "refs", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets9ReferenceE(_x_343.refs));
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets10DiagnosticPC14json6ToJson8to__json(_x_335) {
+function _M0IP37Snow23310packledger6sheets10DiagnosticPC14json6ToJson8to__json(_x_336) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_335.source;
+  const _p = _x_336.source;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "source", new _M0DTPC14json4Json6String(_p));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_335.line));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "column", _M0IPC13int3IntPC14json6ToJson8to__json(_x_335.column));
-  const _p$2 = _x_335.field;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_336.line));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "column", _M0IPC13int3IntPC14json6ToJson8to__json(_x_336.column));
+  const _p$2 = _x_336.field;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "field", new _M0DTPC14json4Json6String(_p$2));
-  const _p$3 = _x_335.code;
+  const _p$3 = _x_336.code;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "code", new _M0DTPC14json4Json6String(_p$3));
-  const _p$4 = _x_335.message;
+  const _p$4 = _x_336.message;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "message", new _M0DTPC14json4Json6String(_p$4));
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets6TicketPC14json6ToJson8to__json(_x_328) {
+function _M0IP37Snow23310packledger6sheets6TicketPC14json6ToJson8to__json(_x_329) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_328.line));
-  const _p = _x_328.id;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_329.line));
+  const _p = _x_329.id;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "id", new _M0DTPC14json4Json6String(_p));
-  const _p$2 = _x_328.action;
+  const _p$2 = _x_329.action;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "action", new _M0DTPC14json4Json6String(_p$2));
-  const _p$3 = _x_328.effect;
+  const _p$3 = _x_329.effect;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "effect", new _M0DTPC14json4Json6String(_p$3));
-  const _p$4 = _x_328.packing;
+  const _p$4 = _x_329.packing;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "packing", new _M0DTPC14json4Json6String(_p$4));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "delta", _M0IPC13int3IntPC14json6ToJson8to__json(_x_328.delta));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "sent", _M0IPC13int3IntPC14json6ToJson8to__json(_x_328.sent));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "delta", _M0IPC13int3IntPC14json6ToJson8to__json(_x_329.delta));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "sent", _M0IPC13int3IntPC14json6ToJson8to__json(_x_329.sent));
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets7RecountPC14json6ToJson8to__json(_x_321) {
+function _M0IP37Snow23310packledger6sheets7RecountPC14json6ToJson8to__json(_x_322) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_321.kind;
+  const _p = _x_322.kind;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "kind", new _M0DTPC14json4Json6String(_p));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "clear", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_321.clear));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "previous_blocked", _M0IPC13int3IntPC14json6ToJson8to__json(_x_321.previous_blocked));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "current_blocked", _M0IPC13int3IntPC14json6ToJson8to__json(_x_321.current_blocked));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "resolved", _M0IPC13int3IntPC14json6ToJson8to__json(_x_321.resolved));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "introduced", _M0IPC13int3IntPC14json6ToJson8to__json(_x_321.introduced));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "pending", _M0IPC13int3IntPC14json6ToJson8to__json(_x_321.pending));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "removed", _M0IPC13int3IntPC14json6ToJson8to__json(_x_321.removed));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "rows", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets10RecountRowE(_x_321.rows));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "clear", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_322.clear));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "previous_blocked", _M0IPC13int3IntPC14json6ToJson8to__json(_x_322.previous_blocked));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "current_blocked", _M0IPC13int3IntPC14json6ToJson8to__json(_x_322.current_blocked));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "resolved", _M0IPC13int3IntPC14json6ToJson8to__json(_x_322.resolved));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "introduced", _M0IPC13int3IntPC14json6ToJson8to__json(_x_322.introduced));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "pending", _M0IPC13int3IntPC14json6ToJson8to__json(_x_322.pending));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "removed", _M0IPC13int3IntPC14json6ToJson8to__json(_x_322.removed));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "rows", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets10RecountRowE(_x_322.rows));
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets9ReferencePC14json6ToJson8to__json(_x_314) {
+function _M0IP37Snow23310packledger6sheets9ReferencePC14json6ToJson8to__json(_x_315) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_314.source;
+  const _p = _x_315.source;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "source", new _M0DTPC14json4Json6String(_p));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_314.line));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_315.line));
   return new _M0DTPC14json4Json6Object($36$map);
 }
-function _M0IP37Snow23310packledger6sheets7JournalPC14json6ToJson8to__json(_x_307) {
+function _M0IP37Snow23310packledger6sheets7JournalPC14json6ToJson8to__json(_x_308) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_307.sku;
+  const _p = _x_308.sku;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "sku", new _M0DTPC14json4Json6String(_p));
-  const _p$2 = _x_307.revision;
+  const _p$2 = _x_308.revision;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "revision", new _M0DTPC14json4Json6String(_p$2));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "clear", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_307.clear));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "expected", _M0IPC13int3IntPC14json6ToJson8to__json(_x_307.expected));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "sent", _M0IPC13int3IntPC14json6ToJson8to__json(_x_307.sent));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "remaining", _M0IPC13int3IntPC14json6ToJson8to__json(_x_307.remaining));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "excess", _M0IPC13int3IntPC14json6ToJson8to__json(_x_307.excess));
-  const _p$3 = _x_307.outstanding;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "clear", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_308.clear));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "expected", _M0IPC13int3IntPC14json6ToJson8to__json(_x_308.expected));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "sent", _M0IPC13int3IntPC14json6ToJson8to__json(_x_308.sent));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "remaining", _M0IPC13int3IntPC14json6ToJson8to__json(_x_308.remaining));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "excess", _M0IPC13int3IntPC14json6ToJson8to__json(_x_308.excess));
+  const _p$3 = _x_308.outstanding;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "outstanding", new _M0DTPC14json4Json6String(_p$3));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "active", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGsE(_x_307.active));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "voided", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGsE(_x_307.voided));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "replays", _M0IPC13int3IntPC14json6ToJson8to__json(_x_307.replays));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "steps", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets6TicketE(_x_307.steps));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "active", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGsE(_x_308.active));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "voided", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGsE(_x_308.voided));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "replays", _M0IPC13int3IntPC14json6ToJson8to__json(_x_308.replays));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "steps", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP37Snow23310packledger6sheets6TicketE(_x_308.steps));
   return new _M0DTPC14json4Json6Object($36$map);
 }
 function _M0MP37Snow23310packledger6sheets6Record7problem(self, field, code, message) {
@@ -13595,7 +13668,7 @@ function _M0MP37Snow23310packledger6sheets6Record4name(self, field) {
     _tmp = (_bind.end - _bind.start | 0) !== text.length;
   }
   if (_tmp) {
-    return new _M0DTPC16result6ResultGsRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "invalid_name", "标识不能为空或含首尾空白"));
+    return new _M0DTPC16result6ResultGsRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "invalid_name", "请填好这一格，并去掉首尾的空白"));
   }
   const _bind = text.length;
   let _tmp$2 = 0;
@@ -13630,7 +13703,7 @@ function _M0MP37Snow23310packledger6sheets6Record4name(self, field) {
         }
       }
       if (_M0MPC14char4Char11is__control(_decoded_char) || (_decoded_char === 65279 || (_decoded_char === 8232 || _decoded_char === 8233))) {
-        return new _M0DTPC16result6ResultGsRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "invalid_name", "标识含有控制字符或隐藏换行"));
+        return new _M0DTPC16result6ResultGsRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "invalid_name", "这一格有隐藏字符或换行，请重新输入"));
       }
       _tmp$2 = _decoded_next_string_index;
       continue;
@@ -13640,10 +13713,37 @@ function _M0MP37Snow23310packledger6sheets6Record4name(self, field) {
   }
   return new _M0DTPC16result6ResultGsRP37Snow23310packledger6sheets7InvalidE2Ok(text);
 }
+function _M0MP37Snow23310packledger6sheets6Record14number_2einnerN13minimum__hintS4858(field, min) {
+  let name;
+  switch (field) {
+    case "old": {
+      name = "原包装每箱件数";
+      break;
+    }
+    case "inner": {
+      name = "每盒件数";
+      break;
+    }
+    case "boxes": {
+      name = "每箱盒数";
+      break;
+    }
+    default: {
+      name = "包装倍率";
+    }
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+  const _p = "至少填 ";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, min);
+  return _string_builder.val;
+}
 function _M0MP37Snow23310packledger6sheets6Record14number_2einner(self, field, min) {
   const text = _M0MP37Snow23310packledger6sheets6Record3raw(self, field);
   if (text === "") {
-    return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "empty_quantity", "数量不能为空，确认为零时请填 0"));
+    const hint = min === 0 ? "数量漏填了。确定为零时请填 0" : _M0MP37Snow23310packledger6sheets6Record14number_2einnerN13minimum__hintS4858(field, min);
+    return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "empty_quantity", hint));
   }
   const _bind = text.length;
   let _tmp = 0;
@@ -13678,7 +13778,7 @@ function _M0MP37Snow23310packledger6sheets6Record14number_2einner(self, field, m
         }
       }
       if (!_M0MPC14char4Char16is__ascii__digit(_decoded_char)) {
-        return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "invalid_integer", "请使用十进制非负整数，不带空格、小数或千位分隔符"));
+        return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "invalid_integer", "只填数字 0 到 9，不带空格、符号、小数点或千位分隔符"));
       }
       _tmp = _decoded_next_string_index;
       continue;
@@ -13701,10 +13801,10 @@ function _M0MP37Snow23310packledger6sheets6Record14number_2einner(self, field, m
       }
       break _L;
     }
-    return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "range", "数量不得大于 2147483647"));
+    return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "range", "数值太大，最多可填 2147483647"));
   }
   if (n < min) {
-    return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "range", "包装倍率必须大于零"));
+    return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(self, field, "range", _M0MP37Snow23310packledger6sheets6Record14number_2einnerN13minimum__hintS4858(field, min)));
   }
   return new _M0DTPC16result6ResultGiRP37Snow23310packledger6sheets7InvalidE2Ok(n);
 }
@@ -13769,7 +13869,7 @@ function _M0FP37Snow23310packledger6sheets6change(row) {
   let keep;
   switch (_bind$8) {
     case "cases": {
-      keep = _M0FP37Snow23310packledger6sheets6changeN6constrS4866;
+      keep = _M0FP37Snow23310packledger6sheets6changeN6constrS4879;
       break;
     }
     case "pieces": {
@@ -13777,7 +13877,7 @@ function _M0FP37Snow23310packledger6sheets6change(row) {
       break;
     }
     default: {
-      return new _M0DTPC16result6ResultGRP27Snow23310packledger6ChangeRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, "keep", "invalid_keep", "保留箱数填 cases，保留件数填 pieces"));
+      return new _M0DTPC16result6ResultGRP27Snow23310packledger6ChangeRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, "keep", "invalid_keep", "箱数不变填 cases，总件数不变填 pieces"));
     }
   }
   const _bind$9 = _M0MP37Snow23310packledger6sheets6Record3raw(row, "policy");
@@ -13792,7 +13892,7 @@ function _M0FP37Snow23310packledger6sheets6change(row) {
       break;
     }
     default: {
-      return new _M0DTPC16result6ResultGRP27Snow23310packledger6ChangeRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, "policy", "invalid_policy", "只发整箱填 whole，允许拆包填 loose"));
+      return new _M0DTPC16result6ResultGRP27Snow23310packledger6ChangeRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, "policy", "invalid_policy", "只收整箱填 whole，可以拆包填 loose"));
     }
   }
   return new _M0DTPC16result6ResultGRP27Snow23310packledger6ChangeRP37Snow23310packledger6sheets7InvalidE2Ok(new _M0TP27Snow23310packledger6Change(new _M0TP27Snow23310packledger4Spec(sku, from, new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", old)], 1)), new _M0TP27Snow23310packledger4Spec(sku, target, new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("盒", inner), new _M0TP27Snow23310packledger8Quantity("箱", outer)], 2)), new _M0TP27Snow23310packledger3Lot(sku, from, new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", count)], 1)), new _M0TPB5ArrayGRP27Snow23310packledger9InvariantE([keep], 1), "箱", policy));
@@ -13865,7 +13965,7 @@ function _M0FP37Snow23310packledger6sheets8describe(lot) {
       break;
     }
   }
-  return parts.len === 0 ? "0 件" : _M0MPC15array5Array4joinGsE(parts, _M0FP37Snow23310packledger6sheets8describeN6recordS4885);
+  return parts.len === 0 ? "0 件" : _M0MPC15array5Array4joinGsE(parts, _M0FP37Snow23310packledger6sheets8describeN6recordS4898);
 }
 function _M0FP37Snow23310packledger6sheets5groupGUssERP27Snow23310packledger4SpecE(rows, key) {
   const _bind = [];
@@ -14023,7 +14123,7 @@ function _M0FP37Snow23310packledger6sheets10check__row(sku, revision, observed_r
   const _bind$2 = undefined;
   const _bind$3 = undefined;
   const _bind$4 = undefined;
-  return new _M0TP37Snow23310packledger6sheets5Check(sku, revision, observed_revision, location, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4968, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4969, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4970, _bind, _bind$2, _bind$3, _bind$4, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4971, observed, refs);
+  return new _M0TP37Snow23310packledger6sheets5Check(sku, revision, observed_revision, location, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4981, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4982, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4983, _bind, _bind$2, _bind$3, _bind$4, _M0FP37Snow23310packledger6sheets10check__rowN7_2abindS4984, observed, refs);
 }
 function _M0MP37Snow23310packledger6sheets5Check7finding(self, code, title, detail) {
   return new _M0TP37Snow23310packledger6sheets5Check(self.sku, self.revision, self.observed_revision, self.location, code, title, detail, self.before, self.expected, self.actual, self.delta, self.proposed, self.observed, self.refs);
@@ -14065,7 +14165,7 @@ function _M0FP37Snow23310packledger6sheets12order__check(item, orders, staged) {
     case 0: {
       const _Matched = _bind$2;
       const _p = _Matched._0;
-      return _M0MP37Snow23310packledger6sheets5Check7finding(_M0MP37Snow23310packledger6sheets5Check10quantities(_M0MP37Snow23310packledger6sheets5Check7planned(base, _p), _p.after, _p.after), "ok", "相符", "数量、版本和包装符合要求");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(_M0MP37Snow23310packledger6sheets5Check10quantities(_M0MP37Snow23310packledger6sheets5Check7planned(base, _p), _p.after, _p.after), "ok", "相符", "待发表上的件数、版本和装法都与订单相符。");
     }
     case 1: {
       const _Difference = _bind$2;
@@ -14075,49 +14175,56 @@ function _M0FP37Snow23310packledger6sheets12order__check(item, orders, staged) {
       const row = _M0MP37Snow23310packledger6sheets5Check10quantities(_M0MP37Snow23310packledger6sheets5Check7planned(base, _p$2), _p$2.after, _actual);
       if (_gap < 0) {
         const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-        const _p$3 = "少备 ";
+        const _p$3 = "应发 ";
         _string_builder.val = `${_string_builder.val}${_p$3}`;
-        _M0MPB13StringBuilder13write__objectGiE(_string_builder, -_gap | 0);
-        const _p$4 = " 件，请按确认的包装补齐";
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _p$2.after);
+        const _p$4 = " 件，待发表少了 ";
         _string_builder.val = `${_string_builder.val}${_p$4}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, -_gap | 0);
+        const _p$5 = " 件。请再点一次，查是否漏装或漏记。";
+        _string_builder.val = `${_string_builder.val}${_p$5}`;
         return _M0MP37Snow23310packledger6sheets5Check7finding(row, "short", "少备", _string_builder.val);
       } else {
         const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-        const _p$3 = "多备 ";
+        const _p$3 = "应发 ";
         _string_builder.val = `${_string_builder.val}${_p$3}`;
-        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _gap);
-        const _p$4 = " 件，请移出多余货品后复核";
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _p$2.after);
+        const _p$4 = " 件，待发表多了 ";
         _string_builder.val = `${_string_builder.val}${_p$4}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _gap);
+        const _p$5 = " 件。请查是否多装或重复登记。";
+        _string_builder.val = `${_string_builder.val}${_p$5}`;
         return _M0MP37Snow23310packledger6sheets5Check7finding(row, "extra", "多备", _string_builder.val);
       }
     }
     case 2: {
       const _WrongPackaging = _bind$2;
       const _p$3 = _WrongPackaging._0;
-      const _unit = _WrongPackaging._1;
-      const unit = _unit === "piece" ? "散件" : _unit;
       const _tmp = _M0MP37Snow23310packledger6sheets5Check10quantities(_M0MP37Snow23310packledger6sheets5Check7planned(base, _p$3), _p$3.after, _p$3.after);
       const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-      const _p$4 = "件数相同，交付条件不允许使用";
+      const _p$4 = "订单要 ";
       _string_builder.val = `${_string_builder.val}${_p$4}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder, unit);
-      const _p$5 = "，请重新分装";
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP37Snow23310packledger6sheets8describe(_p$3.proposal));
+      const _p$5 = "，待发表记的是 ";
       _string_builder.val = `${_string_builder.val}${_p$5}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, observed);
+      const _p$6 = "。件数相同，请确认实物是否已装成整箱。";
+      _string_builder.val = `${_string_builder.val}${_p$6}`;
       return _M0MP37Snow23310packledger6sheets5Check7finding(_tmp, "packaging", "包装不符", _string_builder.val);
     }
     case 5: {
       const _MissingShipment = _bind$2;
-      const _p$6 = _MissingShipment._0;
-      return _M0MP37Snow23310packledger6sheets5Check7finding(_M0MP37Snow23310packledger6sheets5Check7planned(base, _p$6), "missing", "缺少备货", "没有待发记录，请核实实物后补录");
+      const _p$7 = _MissingShipment._0;
+      return _M0MP37Snow23310packledger6sheets5Check7finding(_M0MP37Snow23310packledger6sheets5Check7planned(base, _p$7), "missing", "缺待发记录", "待发表里找不到这个商品。请先点货，再补上这一行。");
     }
     case 6: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "unexpected", "单外商品", "原单中没有这件商品，请核对订单归属");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "unexpected", "单外商品", "订单里没有这个商品。先查它属于哪张单。");
     }
     case 7: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_order", "订单重复", "同一商品有多条订单记录，请先确认是否应当合并");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_order", "订单重复", "订单里同一商品出现了多次。请查原始单据，确认要保留的数量和版本。");
     }
     case 8: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_lot", "备货重复", "同一商品有多条待发记录，请排除重复扫码后再合并");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_lot", "备货重复", "待发表里同一商品占了多行。先查有没有重复扫码，再按实物汇成一行。");
     }
     case 3: {
       const _InvalidChange = _bind$2;
@@ -14140,7 +14247,7 @@ function _M0FP37Snow23310packledger6sheets12order__check(item, orders, staged) {
           code = "invalid_order";
         }
       }
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, code, code === "split" ? "需要拆包" : "订单待核实", _M0MP27Snow23310packledger5Issue7explain(_issue));
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, code, code === "split" ? "凑不成整箱" : "订单待核实", _M0MP27Snow23310packledger5Issue7explain(_issue));
     }
     default: {
       const _InvalidShipment = _bind$2;
@@ -14151,8 +14258,8 @@ function _M0FP37Snow23310packledger6sheets12order__check(item, orders, staged) {
         const _bind$3 = _M0FP27Snow23310packledger4plan(_row.value);
         if (_bind$3.$tag === 1) {
           const _Ok = _bind$3;
-          const _p$7 = _Ok._0;
-          planned = _M0MP37Snow23310packledger6sheets5Check7planned(base, _p$7);
+          const _p$8 = _Ok._0;
+          planned = _M0MP37Snow23310packledger6sheets5Check7planned(base, _p$8);
         } else {
           planned = base;
         }
@@ -14184,10 +14291,10 @@ function _M0FP37Snow23310packledger6sheets6header(fields, required, source, line
     if (i < _bind$2) {
       const name = _bind$3[i];
       if (!_M0MPC15array13ReadOnlyArray8containsGsE(required, name)) {
-        return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE3Err(new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, i + 1 | 0, "", "unknown_header", `不认识的列名，请按模板填写 ${_M0MPC15array13ReadOnlyArray4joinGsE(required, _M0FP37Snow23310packledger6sheets6headerN6recordS5030)}`)));
+        return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE3Err(new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, i + 1 | 0, "", "unknown_header", `列名和模板对不上。这张表需要这些列 ${_M0MPC15array13ReadOnlyArray4joinGsE(required, _M0FP37Snow23310packledger6sheets6headerN6recordS5041)}`)));
       }
       if (_M0MPB3Map8containsGsiE(columns, name)) {
-        return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE3Err(new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, i + 1 | 0, name, "duplicate_header", "同一列名只能出现一次")));
+        return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE3Err(new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, i + 1 | 0, name, "duplicate_header", "这一列重名了，请对照模板改表头")));
       }
       _M0MPB3Map3setGsiE(columns, name, i);
       _tmp = i + 1 | 0;
@@ -14203,7 +14310,7 @@ function _M0FP37Snow23310packledger6sheets6header(fields, required, source, line
     if (_ < _bind$4) {
       const name = required[_];
       if (!_M0MPB3Map8containsGsiE(columns, name)) {
-        return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE3Err(new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, fields.len + 1 | 0, name, "missing_header", `缺少必填列 ${name}`)));
+        return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE3Err(new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, fields.len + 1 | 0, name, "missing_header", `表头少了这一列 ${name}`)));
       }
       _tmp$2 = _ + 1 | 0;
       continue;
@@ -14213,7 +14320,7 @@ function _M0FP37Snow23310packledger6sheets6header(fields, required, source, line
   }
   return new _M0DTPC16result6ResultGRPB3MapGsiERP37Snow23310packledger6sheets7InvalidE2Ok(columns);
 }
-function _M0FP37Snow23310packledger6sheets8tokenizeN3badS5046(source, line, cells, code, message) {
+function _M0FP37Snow23310packledger6sheets8tokenizeN3badS5057(source, line, cells, code, message) {
   return new _M0DTPC15error5Error49Snow233_2fpackledger_2fsheets_2eInvalid_2eProblem(new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, cells.len + 1 | 0, "", code, message));
 }
 function _M0FP37Snow23310packledger6sheets8tokenize(text, delimiter, width, source, line) {
@@ -14266,7 +14373,7 @@ function _M0FP37Snow23310packledger6sheets8tokenize(text, delimiter, width, sour
         if (_decoded_char === delimiter) {
           _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(cells, cell.val);
           if (cells.len >= width) {
-            return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5046(source, line, cells, "extra_column", "列数过多，请核对分隔符和带逗号的字段"));
+            return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5057(source, line, cells, "extra_column", "这一行的列太多。请查多余的分隔符，字段里有分隔符时用双引号括起来"));
           }
           cell.val = "";
           closed = false;
@@ -14280,12 +14387,12 @@ function _M0FP37Snow23310packledger6sheets8tokenize(text, delimiter, width, sour
               if (cell.val === "") {
                 quoted = true;
               } else {
-                return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5046(source, line, cells, "stray_quote", "引号必须从字段开头开始"));
+                return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5057(source, line, cells, "stray_quote", "双引号要放在这一格的开头。内容里的双引号要连写两次"));
               }
             }
           } else {
             if (closed) {
-              return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5046(source, line, cells, "after_quote", "结束引号后只能紧跟分隔符或行尾"));
+              return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5057(source, line, cells, "after_quote", "右引号后多了字符。字段结束后直接分列或换行"));
             } else {
               _M0IPB13StringBuilderPB6Logger11write__char(cell, _decoded_char);
             }
@@ -14299,7 +14406,7 @@ function _M0FP37Snow23310packledger6sheets8tokenize(text, delimiter, width, sour
     }
   }
   if (quoted) {
-    return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5046(source, line, cells, "open_quote", "缺少结束引号，每条记录须在同一行内"));
+    return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE3Err(_M0FP37Snow23310packledger6sheets8tokenizeN3badS5057(source, line, cells, "open_quote", "少了右引号。请把整条记录写在同一行"));
   }
   _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(cells, cell.val);
   return new _M0DTPC16result6ResultGRPB5ArrayGsERP37Snow23310packledger6sheets7InvalidE2Ok(cells);
@@ -14307,18 +14414,18 @@ function _M0FP37Snow23310packledger6sheets8tokenize(text, delimiter, width, sour
 function _M0FP37Snow23310packledger6sheets4readGRP27Snow23310packledger3LotE(text, source, required, decode, issues) {
   const rows = new _M0TPB5ArrayGRP37Snow23310packledger6sheets7LocatedGRP27Snow23310packledger3LotEE([], 0);
   let data;
-  if (_M0MPC16string6String11has__prefix(text, _M0FP37Snow23310packledger6sheets4readN6recordS5071GRP27Snow23310packledger3LotE)) {
+  if (_M0MPC16string6String11has__prefix(text, _M0FP37Snow23310packledger6sheets4readN6recordS5082GRP27Snow23310packledger3LotE)) {
     const _bind = text.length;
     const _bind$2 = _M0MPC16string6String28unsafe__clamp__start__offset(text, 0, _bind, 1);
     data = _M0MPC16string10StringView9to__owned(new _M0TPC16string10StringView(text, _bind$2, _bind));
   } else {
     data = text;
   }
-  const normalized = _M0MPC16string6String12replace__all(_M0MPC16string6String12replace__all(data, _M0FP37Snow23310packledger6sheets4readN6recordS5072GRP27Snow23310packledger3LotE, _M0FP37Snow23310packledger6sheets4readN6recordS5073GRP27Snow23310packledger3LotE), _M0FP37Snow23310packledger6sheets4readN6recordS5074GRP27Snow23310packledger3LotE, _M0FP37Snow23310packledger6sheets4readN6recordS5075GRP27Snow23310packledger3LotE);
+  const normalized = _M0MPC16string6String12replace__all(_M0MPC16string6String12replace__all(data, _M0FP37Snow23310packledger6sheets4readN6recordS5083GRP27Snow23310packledger3LotE, _M0FP37Snow23310packledger6sheets4readN6recordS5084GRP27Snow23310packledger3LotE), _M0FP37Snow23310packledger6sheets4readN6recordS5085GRP27Snow23310packledger3LotE, _M0FP37Snow23310packledger6sheets4readN6recordS5086GRP27Snow23310packledger3LotE);
   let columns = undefined;
   let delimiter = 44;
   let line = 0;
-  const _it = _M0MPC16string6String5split(normalized, _M0FP37Snow23310packledger6sheets4readN6recordS5076GRP27Snow23310packledger3LotE);
+  const _it = _M0MPC16string6String5split(normalized, _M0FP37Snow23310packledger6sheets4readN6recordS5087GRP27Snow23310packledger3LotE);
   while (true) {
     const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
     if (_bind === undefined) {
@@ -14332,7 +14439,7 @@ function _M0FP37Snow23310packledger6sheets4readGRP27Snow23310packledger3LotE(tex
       }
       const _bind$2 = columns;
       if (_bind$2 === undefined) {
-        if (_M0MPC16string10StringView8contains(_content, _M0FP37Snow23310packledger6sheets4readN6recordS5077GRP27Snow23310packledger3LotE)) {
+        if (_M0MPC16string10StringView8contains(_content, _M0FP37Snow23310packledger6sheets4readN6recordS5088GRP27Snow23310packledger3LotE)) {
           delimiter = 9;
         }
       }
@@ -14387,7 +14494,18 @@ function _M0FP37Snow23310packledger6sheets4readGRP27Snow23310packledger3LotE(tex
         const _Some$2 = _bind$3;
         const _cols = _Some$2;
         if (cells.len !== required.length) {
-          _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(issues, new _M0TP37Snow23310packledger6sheets10Diagnostic(source, line, cells.len + 1 | 0, "", "short_row", "缺少列，数量为零时请明确填写 0"));
+          const _tmp = line;
+          const _tmp$2 = cells.len + 1 | 0;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "这一行只有 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, cells.len);
+          const _p$2 = " 列，表头有 ";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, required.length);
+          const _p$3 = " 列。请补齐缺的格子";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(issues, new _M0TP37Snow23310packledger6sheets10Diagnostic(source, _tmp, _tmp$2, "", "short_row", _string_builder.val));
           continue;
         }
         const row = new _M0TP37Snow23310packledger6sheets6Record(source, line, _cols, cells);
@@ -14419,7 +14537,7 @@ function _M0FP37Snow23310packledger6sheets4readGRP27Snow23310packledger3LotE(tex
   }
   const _bind = columns;
   if (_bind === undefined) {
-    _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(issues, new _M0TP37Snow23310packledger6sheets10Diagnostic(source, 1, 1, "", "empty_sheet", `请先提供表头 ${_M0MPC15array13ReadOnlyArray4joinGsE(required, _M0FP37Snow23310packledger6sheets4readN6recordS5078GRP27Snow23310packledger3LotE)}`));
+    _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(issues, new _M0TP37Snow23310packledger6sheets10Diagnostic(source, 1, 1, "", "empty_sheet", `表格为空，请先填表头 ${_M0MPC15array13ReadOnlyArray4joinGsE(required, _M0FP37Snow23310packledger6sheets4readN6recordS5089GRP27Snow23310packledger3LotE)}`));
   }
   return rows;
 }
@@ -14431,7 +14549,7 @@ function _M0FP37Snow23310packledger6sheets12check__order(orders, staged) {
     return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(issues);
   }
   if (requests.len === 0) {
-    return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets10need__rows("orders", "请提供至少一行订单")], 1));
+    return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets10need__rows("orders", "订单表只有表头，请补上第一笔商品。")], 1));
   }
   const by_order = _M0FP37Snow23310packledger6sheets5groupGsRP27Snow23310packledger6ChangeE(requests, (c) => c.previous.sku);
   const by_lot = _M0FP37Snow23310packledger6sheets5groupGsRP27Snow23310packledger3LotE(lots, (lot) => lot.sku);
@@ -14488,7 +14606,7 @@ function _M0FP37Snow23310packledger6sheets12check__order(orders, staged) {
   const rows = _p$8;
   return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE2Ok(_M0FP37Snow23310packledger6sheets6review("order", rows));
 }
-function _M0FP37Snow23310packledger6sheets17compare__readingsN3keyS5330(first, row) {
+function _M0FP37Snow23310packledger6sheets17compare__readingsN3keyS5346(first, row) {
   return first.kind === "inventory" ? { _0: row.sku, _1: row.revision, _2: row.location } : { _0: row.sku, _1: "", _2: "" };
 }
 function _M0FP37Snow23310packledger6sheets17compare__readings(first, second) {
@@ -14505,7 +14623,7 @@ function _M0FP37Snow23310packledger6sheets17compare__readings(first, second) {
     const _ = _tmp;
     if (_ < _bind$4) {
       const row = _bind$5[_];
-      const id = _M0FP37Snow23310packledger6sheets17compare__readingsN3keyS5330(first, row);
+      const id = _M0FP37Snow23310packledger6sheets17compare__readingsN3keyS5346(first, row);
       _M0MPB3Map3setGUsssERP37Snow23310packledger6sheets5CheckE(old, id, row);
       _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(ids, id);
       _tmp = _ + 1 | 0;
@@ -14522,7 +14640,7 @@ function _M0FP37Snow23310packledger6sheets17compare__readings(first, second) {
     const _ = _tmp$2;
     if (_ < _bind$7) {
       const row = _bind$8[_];
-      const id = _M0FP37Snow23310packledger6sheets17compare__readingsN3keyS5330(first, row);
+      const id = _M0FP37Snow23310packledger6sheets17compare__readingsN3keyS5346(first, row);
       _M0MPB3Map3setGUsssERP37Snow23310packledger6sheets5CheckE(new_rows, id, row);
       if (!_M0MPB3Map8containsGUsssERP37Snow23310packledger6sheets5CheckE(old, id)) {
         _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(ids, id);
@@ -14765,7 +14883,14 @@ function _M0FP37Snow23310packledger6sheets16inventory__check(finding, specs, boo
     case 0: {
       const _Balanced = _bind$4;
       const _n = _Balanced._0;
-      return _M0MP37Snow23310packledger6sheets5Check7finding(_M0MP37Snow23310packledger6sheets5Check10quantities(base, _n, _n), "ok", "账实相符", "此库位的账面与实盘件数相同");
+      const _tmp$2 = _M0MP37Snow23310packledger6sheets5Check10quantities(base, _n, _n);
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "账面和实盘都是 ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder, _n);
+      const _p$2 = " 件。";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
+      return _M0MP37Snow23310packledger6sheets5Check7finding(_tmp$2, "ok", "账实相符", _string_builder.val);
     }
     case 1: {
       const _Variance = _bind$4;
@@ -14774,49 +14899,61 @@ function _M0FP37Snow23310packledger6sheets16inventory__check(finding, specs, boo
       const _d = _Variance._2;
       const row = _M0MP37Snow23310packledger6sheets5Check10quantities(base, _a, _b);
       if (_d < 0) {
-        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-        const _p = "实盘少 ";
-        _string_builder.val = `${_string_builder.val}${_p}`;
-        _M0MPB13StringBuilder13write__objectGiE(_string_builder, -_d | 0);
-        const _p$2 = " 件，请复点并核对出入库记录";
-        _string_builder.val = `${_string_builder.val}${_p$2}`;
-        return _M0MP37Snow23310packledger6sheets5Check7finding(row, "short", "盘亏", _string_builder.val);
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "比账上少 ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, -_d | 0);
+        const _p$4 = " 件。请复点这个库位，再查出入库记录。";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        return _M0MP37Snow23310packledger6sheets5Check7finding(row, "short", "盘亏", _string_builder$2.val);
       } else {
-        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-        const _p = "实盘多 ";
-        _string_builder.val = `${_string_builder.val}${_p}`;
-        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _d);
-        const _p$2 = " 件，请核对库位与包装版本";
-        _string_builder.val = `${_string_builder.val}${_p$2}`;
-        return _M0MP37Snow23310packledger6sheets5Check7finding(row, "extra", "盘盈", _string_builder.val);
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "比账上多 ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _d);
+        const _p$4 = " 件。请查库位和包装版本有没有记错。";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        return _M0MP37Snow23310packledger6sheets5Check7finding(row, "extra", "盘盈", _string_builder$2.val);
       }
     }
     case 2: {
       const _Uncounted = _bind$4;
       const _n$2 = _Uncounted._0;
       const row$2 = new _M0TP37Snow23310packledger6sheets5Check(base.sku, base.revision, base.observed_revision, base.location, base.code, base.title, base.detail, base.before, _n$2, base.actual, base.delta, base.proposed, base.observed, base.refs);
-      return _M0MP37Snow23310packledger6sheets5Check7finding(row$2, "uncounted", "未盘点", "缺少实盘记录，不能视为零库存");
+      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$3 = "账上有 ";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _n$2);
+      const _p$4 = " 件，实盘表里缺这一行。请到这个库位补点。";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+      return _M0MP37Snow23310packledger6sheets5Check7finding(row$2, "uncounted", "未盘点", _string_builder$2.val);
     }
     case 3: {
       const _UnexpectedStock = _bind$4;
       const _n$3 = _UnexpectedStock._0;
       const row$3 = new _M0TP37Snow23310packledger6sheets5Check(base.sku, base.revision, base.observed_revision, base.location, base.code, base.title, base.detail, base.before, base.expected, _n$3, base.delta, base.proposed, base.observed, base.refs);
-      return _M0MP37Snow23310packledger6sheets5Check7finding(row$3, "unexpected", "账外记录", "该库位、商品与包装版本的组合没有账面记录");
+      const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$5 = "实盘记了 ";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder$3, _n$3);
+      const _p$6 = " 件，账上查不到这笔货。请核对库位、版本和入库单。";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
+      return _M0MP37Snow23310packledger6sheets5Check7finding(row$3, "unexpected", "账外记录", _string_builder$3.val);
     }
     case 4: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "location", "库位无效", "请填入有效库位");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "location", "库位无效", "请填写库位，首尾不要留空格。");
     }
     case 5: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "no_spec", "缺少箱规", "请在规格表补录该商品与版本");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "no_spec", "缺少箱规", "规格表里缺这个版本。请补上每盒件数和每箱盒数。");
     }
     case 6: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_spec", "箱规重复", "同一商品和版本只能有一种定义，请检查冲突行");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_spec", "箱规重复", "同一商品的这个版本有多条规格。请对照标出的两行，查清后只留一条。");
     }
     case 7: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_book", "账面重复", "同一库位、商品和版本存在多条账面记录");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_book", "账面重复", "这笔货在同一库位记了多次。请查账面表里的重复行。");
     }
     case 8: {
-      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_count", "实盘重复", "同一库位、商品和版本存在多条实盘记录");
+      return _M0MP37Snow23310packledger6sheets5Check7finding(base, "duplicate_count", "实盘重复", "同一库位有多条实盘记录。请查有没有重复点货。");
     }
     case 9: {
       const _InvalidSpec = _bind$4;
@@ -14844,7 +14981,7 @@ function _M0FP37Snow23310packledger6sheets16check__inventory(catalog, book, coun
     return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(issues);
   }
   if (written.len === 0 && seen.len === 0) {
-    return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets10need__rows("book", "账面和实盘不能同时为空")], 1));
+    return new _M0DTPB6ResultGRP37Snow23310packledger6sheets6ReviewRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets10need__rows("book", "账面表和实盘表都只有表头。至少要有一张表填了数据。")], 1));
   }
   const by_spec = _M0FP37Snow23310packledger6sheets5groupGUssERP27Snow23310packledger4SpecE(specs, (s) => ({ _0: s.sku, _1: s.revision }));
   const by_book = _M0FP37Snow23310packledger6sheets5groupGUsssERP27Snow23310packledger3BinE(written, _M0FP37Snow23310packledger6sheets8bin__key);
@@ -14950,7 +15087,7 @@ function _M0FP37Snow23310packledger6sheets5event(row) {
           const key = _M0FP37Snow23310packledger6sheets14staged__fields[_];
           const _p = _M0MP37Snow23310packledger6sheets6Record3raw(row, key);
           if (!(_p === "")) {
-            return new _M0DTPC16result6ResultGRP27Snow23310packledger8DispatchRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, key, "void_payload", "冲销只填写 action 和 id，其他单元格须留空"));
+            return new _M0DTPC16result6ResultGRP27Snow23310packledger8DispatchRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, key, "void_payload", "冲销时只填 void 和原单号，其余格子留空，别填 0"));
           }
           _tmp$2 = _ + 1 | 0;
           continue;
@@ -14961,7 +15098,7 @@ function _M0FP37Snow23310packledger6sheets5event(row) {
       return new _M0DTPC16result6ResultGRP27Snow23310packledger8DispatchRP37Snow23310packledger6sheets7InvalidE2Ok(new _M0DTP27Snow23310packledger8Dispatch4Void(id));
     }
     default: {
-      return new _M0DTPC16result6ResultGRP27Snow23310packledger8DispatchRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, "action", "invalid_action", "发货填 send，整笔冲销填 void"));
+      return new _M0DTPC16result6ResultGRP27Snow23310packledger8DispatchRP37Snow23310packledger6sheets7InvalidE3Err(_M0MP37Snow23310packledger6sheets6Record7problem(row, "action", "invalid_action", "登记发货用 send，冲销整笔用 void"));
     }
   }
 }
@@ -15173,12 +15310,12 @@ function _M0FP37Snow23310packledger6sheets15check__dispatch(orders, events) {
     return new _M0DTPB6ResultGRP37Snow23310packledger6sheets7JournalRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE2Ok(new _M0TP37Snow23310packledger6sheets7Journal(_order.value.target.sku, _order.value.target.revision, p.excess === 0 && p.remaining === 0, p.expected.after, p.sent, p.remaining, p.excess, _M0FP37Snow23310packledger6sheets8describe(p.outstanding), p.active, p.voided, p.ignored_replays.len, steps));
   } else {
     if (requests.len === 0) {
-      return new _M0DTPB6ResultGRP37Snow23310packledger6sheets7JournalRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets10need__rows("orders", "分批出库需要一行订单")], 1));
+      return new _M0DTPB6ResultGRP37Snow23310packledger6sheets7JournalRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets10need__rows("orders", "缺少订单，请在表头下填一行商品和包装信息")], 1));
     }
     if (1 >= requests.len) {
       $panic();
     }
-    return new _M0DTPB6ResultGRP37Snow23310packledger6sheets7JournalRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets6locateGRP27Snow23310packledger8DispatchE(requests.buf[1], "orders", "sku", "multiple_orders", "一个出库日志只对应一行订单")], 1));
+    return new _M0DTPB6ResultGRP37Snow23310packledger6sheets7JournalRPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticEE3Err(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP37Snow23310packledger6sheets6locateGRP27Snow23310packledger8DispatchE(requests.buf[1], "orders", "sku", "multiple_orders", "这份日志只能核对一行订单。请把其他订单和对应的日志分开")], 1));
   }
 }
 function _M0FP37Snow23310packledger6sheets4cell(text) {
@@ -15228,7 +15365,7 @@ function _M0FP37Snow23310packledger6sheets4cell(text) {
       }
     }
   }
-  return `\"${marker}${_M0MPC16string6String12replace__all(text, _M0FP37Snow23310packledger6sheets4cellN6recordS5549, _M0FP37Snow23310packledger6sheets4cellN6recordS5550)}\"`;
+  return `\"${marker}${_M0MPC16string6String12replace__all(text, _M0FP37Snow23310packledger6sheets4cellN6recordS5568, _M0FP37Snow23310packledger6sheets4cellN6recordS5569)}\"`;
 }
 function _M0FP37Snow23310packledger6sheets6number(n) {
   if (n === undefined) {
@@ -15240,7 +15377,7 @@ function _M0FP37Snow23310packledger6sheets6number(n) {
   }
 }
 function _M0FP37Snow23310packledger6sheets4line(out, values) {
-  const _p = _M0MPC15array5Array4joinGsE(values, _M0FP37Snow23310packledger6sheets4lineN6recordS5560);
+  const _p = _M0MPC15array5Array4joinGsE(values, _M0FP37Snow23310packledger6sheets4lineN6recordS5579);
   out.val = `${out.val}${_p}`;
   const _p$2 = "\r\n";
   out.val = `${out.val}${_p$2}`;
@@ -15281,7 +15418,7 @@ function _M0MP37Snow23310packledger6sheets6Review3csv(self) {
           break;
         }
       }
-      const refs = _M0MPC15array5Array4joinGsE(_p$3, _M0MP37Snow23310packledger6sheets6Review3csvN6recordS5563);
+      const refs = _M0MPC15array5Array4joinGsE(_p$3, _M0MP37Snow23310packledger6sheets6Review3csvN6recordS5582);
       _M0FP37Snow23310packledger6sheets4line(out, new _M0TPB5ArrayGsE([_M0FP37Snow23310packledger6sheets4cell(r.sku), _M0FP37Snow23310packledger6sheets4cell(r.revision), _M0FP37Snow23310packledger6sheets4cell(r.observed_revision), _M0FP37Snow23310packledger6sheets4cell(r.location), _M0FP37Snow23310packledger6sheets4cell(r.title), _M0FP37Snow23310packledger6sheets4cell(r.code), _M0FP37Snow23310packledger6sheets6number(r.before), _M0FP37Snow23310packledger6sheets6number(r.expected), _M0FP37Snow23310packledger6sheets6number(r.actual), _M0FP37Snow23310packledger6sheets6number(r.delta), _M0FP37Snow23310packledger6sheets4cell(r.proposed), _M0FP37Snow23310packledger6sheets4cell(r.observed), _M0FP37Snow23310packledger6sheets4cell(r.detail), _M0FP37Snow23310packledger6sheets4cell(refs)], 14));
       _tmp = _ + 1 | 0;
       continue;
@@ -15351,7 +15488,7 @@ function _M0FP37Snow23310packledger6sheets16reading__columns(value) {
         break;
       }
     }
-    return new _M0TPB5ArrayGsE([_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, _M0FP37Snow23310packledger6sheets4cell(_M0MPC15array5Array4joinGsE(_p$2, _M0FP37Snow23310packledger6sheets16reading__columnsN6recordS5584))], 10);
+    return new _M0TPB5ArrayGsE([_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, _M0FP37Snow23310packledger6sheets4cell(_M0MPC15array5Array4joinGsE(_p$2, _M0FP37Snow23310packledger6sheets16reading__columnsN6recordS5603))], 10);
   }
 }
 function _M0MP37Snow23310packledger6sheets7Recount3csv(self) {
@@ -15549,7 +15686,7 @@ function _M0FP47Snow23310packledger8internal6report3run(kind, sources, csv) {
       }
     }
   }
-  return _M0FP47Snow23310packledger8internal6report7invalid(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP47Snow23310packledger8internal6report3runN6recordS5643], 1));
+  return _M0FP47Snow23310packledger8internal6report7invalid(new _M0TPB5ArrayGRP37Snow23310packledger6sheets10DiagnosticE([_M0FP47Snow23310packledger8internal6report3runN6recordS5662], 1));
 }
 function _M0FP37Snow23310packledger7options6decide(delta, tolerance) {
   return delta === 0 ? 0 : delta < (-tolerance.short | 0) || delta > tolerance.extra ? 2 : 1;
@@ -15631,14 +15768,14 @@ function _M0FP37Snow23310packledger7options7compare(previous, order, targets, sh
   }
   return new _M0DTPB6ResultGRP37Snow23310packledger7options10ComparisonRP37Snow23310packledger7options10InputErrorE2Ok(new _M0TP37Snow23310packledger7options10Comparison(previous.sku, requested, ship_unit, versions));
 }
-function _M0IP37Snow23310packledger3web4PackPC14json6ToJson8to__json(_x_124) {
+function _M0IP37Snow23310packledger3web4PackPC14json6ToJson8to__json(_x_129) {
   const _bind = [];
   const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-  const _p = _x_124.label;
+  const _p = _x_129.label;
   _M0MPB3Map3setGsRPC14json4JsonE($36$map, "label", new _M0DTPC14json4Json6String(_p));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "cases", _M0IPC13int3IntPC14json6ToJson8to__json(_x_124.cases));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "boxes", _M0IPC13int3IntPC14json6ToJson8to__json(_x_124.boxes));
-  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "pieces", _M0IPC13int3IntPC14json6ToJson8to__json(_x_124.pieces));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "cases", _M0IPC13int3IntPC14json6ToJson8to__json(_x_129.cases));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "boxes", _M0IPC13int3IntPC14json6ToJson8to__json(_x_129.boxes));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "pieces", _M0IPC13int3IntPC14json6ToJson8to__json(_x_129.pieces));
   return new _M0DTPC14json4Json6Object($36$map);
 }
 function _M0FP37Snow23310packledger3web7packing(lot) {
@@ -15681,7 +15818,7 @@ function _M0FP37Snow23310packledger3web7packing(lot) {
       break;
     }
   }
-  return new _M0TP37Snow23310packledger3web4Pack(_M0MPC15array5Array4joinGsE(parts, _M0FP37Snow23310packledger3web7packingN6recordS5710), cases, boxes, pieces);
+  return new _M0TP37Snow23310packledger3web4Pack(_M0MPC15array5Array4joinGsE(parts, _M0FP37Snow23310packledger3web7packingN6recordS5729), cases, boxes, pieces);
 }
 function _M0FP37Snow23310packledger3web9spec__for(sku, revision, inner, outer) {
   return new _M0TP27Snow23310packledger4Spec(sku, revision, new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("盒", inner), new _M0TP27Snow23310packledger8Quantity("箱", outer)], 2));
@@ -15755,6 +15892,37 @@ function _M0FP37Snow23310packledger3web7decimal(s) {
   }
   return n;
 }
+function _M0FP37Snow23310packledger3web12number__hint(name, text, positive) {
+  const low = positive ? 1 : 0;
+  if (text === "") {
+    if (positive) {
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "请填写";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+      const _p$2 = "，至少填 1";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
+      return _string_builder.val;
+    } else {
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "请填写";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+      const _p$2 = "，数量为零时填 0";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
+      return _string_builder.val;
+    }
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+    const _p = "只能填 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, low);
+    const _p$2 = " 到 2147483647 之间的整数";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    return _string_builder.val;
+  }
+}
 function _M0FP37Snow23310packledger3web7problem(msg) {
   const _bind = [{ _0: "error", _1: _M0FPC14json8to__jsonGsE(msg) }];
   const _p = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 1), undefined);
@@ -15781,7 +15949,7 @@ function _M0FP37Snow23310packledger3web9materials(total, inner, outer, cases, bo
     _tmp = false;
   }
   if (_tmp) {
-    return _M0FP37Snow23310packledger3web7problem("请选择允许的最小包装");
+    return _M0FP37Snow23310packledger3web7problem("请选择是否允许拆到盒或散件");
   }
   let _bind_buf = [total, inner, outer, cases, boxes, singles];
   let _bind_len = 6;
@@ -15814,7 +15982,7 @@ function _M0FP37Snow23310packledger3web9materials(total, inner, outer, cases, bo
           if (i < 0 || i >= names_len) {
             $panic();
           }
-          return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}须为 0 到 2147483647 的整数`);
+          return _M0FP37Snow23310packledger3web7problem(_M0FP37Snow23310packledger3web12number__hint(names_buf[i], raw, i === 1 || i === 2));
         } else {
           const _Some = _bind$3;
           const _n = _Some;
@@ -15822,7 +15990,7 @@ function _M0FP37Snow23310packledger3web9materials(total, inner, outer, cases, bo
             if (i < 0 || i >= names_len) {
               $panic();
             }
-            return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}必须大于零`);
+            return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}至少填 1`);
           }
           _M0MPC15array5Array4pushGiE(values, _n);
         }
@@ -15889,7 +16057,7 @@ function _M0FP37Snow23310packledger3web9materials(total, inner, outer, cases, bo
             break _L$2;
           }
           default: {
-            return _M0FP37Snow23310packledger3web7problem("请重新核对包装上限");
+            return _M0FP37Snow23310packledger3web7problem("现有包装装不完，请检查各项可用数量");
           }
         }
       } else {
@@ -15961,7 +16129,7 @@ function _M0FP37Snow23310packledger3web8decision(change, staged) {
   }
 }
 function _M0FP37Snow23310packledger3web7compare(count, original, inner, per_case, staged) {
-  let names_buf = ["原箱数", "原每箱件数", "新每盒件数", "新每箱盒数", "待发件数"];
+  let names_buf = ["原单箱数", "原来每箱件数", "每盒件数", "每箱盒数", "已备件数"];
   let names_len = 5;
   const values = new _M0TPB5ArrayGiE([], 0);
   let _bind_buf = [count, original, inner, per_case, staged];
@@ -15978,7 +16146,7 @@ function _M0FP37Snow23310packledger3web7compare(count, original, inner, per_case
         if (i < 0 || i >= names_len) {
           $panic();
         }
-        return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}须为 0 到 2147483647 的整数`);
+        return _M0FP37Snow23310packledger3web7problem(_M0FP37Snow23310packledger3web12number__hint(names_buf[i], raw, i >= 1 && i <= 3));
       } else {
         const _Some = _bind$3;
         const _n = _Some;
@@ -15986,7 +16154,7 @@ function _M0FP37Snow23310packledger3web7compare(count, original, inner, per_case
           if (i < 0 || i >= names_len) {
             $panic();
           }
-          return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}必须大于零`);
+          return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}至少填 1`);
         }
         _M0MPC15array5Array4pushGiE(values, _n);
       }
@@ -16013,7 +16181,7 @@ function _M0FP37Snow23310packledger3web7compare(count, original, inner, per_case
   }
   const _bind$5 = new _M0TP27Snow23310packledger3Lot("A", "r1", new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", values.buf[0])], 1));
   const _bind$6 = new _M0TPB5ArrayGRP27Snow23310packledger9InvariantE([_M0DTP27Snow23310packledger9Invariant10KeepPieces__], 1);
-  const change = new _M0TP27Snow23310packledger6Change(_bind$3, _bind$4, _bind$5, _bind$6, _M0FP37Snow23310packledger3web7compareN7_2abindS5802, 1);
+  const change = new _M0TP27Snow23310packledger6Change(_bind$3, _bind$4, _bind$5, _bind$6, _M0FP37Snow23310packledger3web7compareN7_2abindS5828, 1);
   const _bind$7 = _M0FP27Snow23310packledger4plan(change);
   let base;
   if (_bind$7.$tag === 0) {
@@ -16024,8 +16192,8 @@ function _M0FP37Snow23310packledger3web7compare(count, original, inner, per_case
     const _Ok = _bind$7;
     base = _Ok._0;
   }
-  const whole = new _M0TP27Snow23310packledger6Change(_bind$3, _bind$4, _bind$5, _bind$6, _M0FP37Snow23310packledger3web7compareN7_2abindS5802, 0);
-  const cases = new _M0TP27Snow23310packledger6Change(_bind$3, _bind$4, _bind$5, new _M0TPB5ArrayGRP27Snow23310packledger9InvariantE([_M0FP37Snow23310packledger3web7compareN6constrS5801], 1), _M0FP37Snow23310packledger3web7compareN7_2abindS5802, 0);
+  const whole = new _M0TP27Snow23310packledger6Change(_bind$3, _bind$4, _bind$5, _bind$6, _M0FP37Snow23310packledger3web7compareN7_2abindS5828, 0);
+  const cases = new _M0TP27Snow23310packledger6Change(_bind$3, _bind$4, _bind$5, new _M0TPB5ArrayGRP27Snow23310packledger9InvariantE([_M0FP37Snow23310packledger3web7compareN6constrS5827], 1), _M0FP37Snow23310packledger3web7compareN7_2abindS5828, 0);
   const _tmp$3 = { _0: "before", _1: _M0FPC14json8to__jsonGiE(base.before) };
   const _tmp$4 = { _0: "size", _1: _M0FPC14json8to__jsonGiE(base.ship_factor) };
   if (4 >= values.len) {
@@ -16066,7 +16234,7 @@ function _M0FP37Snow23310packledger3web8dispatch(order, old, inner, per_case, fi
         if (i < 0 || i >= names_len) {
           $panic();
         }
-        return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}须为 0 到 2147483647 的整数`);
+        return _M0FP37Snow23310packledger3web7problem(_M0FP37Snow23310packledger3web12number__hint(names_buf[i], raw, i >= 1 && i <= 3));
       } else {
         const _Some = _bind$3;
         const _n = _Some;
@@ -16074,7 +16242,7 @@ function _M0FP37Snow23310packledger3web8dispatch(order, old, inner, per_case, fi
           if (i < 0 || i >= names_len) {
             $panic();
           }
-          return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}必须大于零`);
+          return _M0FP37Snow23310packledger3web7problem(`${names_buf[i]}至少填 1`);
         }
         _M0MPC15array5Array4pushGiE(values, _n);
       }
@@ -16100,7 +16268,7 @@ function _M0FP37Snow23310packledger3web8dispatch(order, old, inner, per_case, fi
     if (0 >= values.len) {
       $panic();
     }
-    const change = new _M0TP27Snow23310packledger6Change(_tmp$2, _tmp$4, new _M0TP27Snow23310packledger3Lot("A", "r1", new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", values.buf[0])], 1)), new _M0TPB5ArrayGRP27Snow23310packledger9InvariantE([_M0FP37Snow23310packledger3web8dispatchN6constrS5835], 1), "箱", 0);
+    const change = new _M0TP27Snow23310packledger6Change(_tmp$2, _tmp$4, new _M0TP27Snow23310packledger3Lot("A", "r1", new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", values.buf[0])], 1)), new _M0TPB5ArrayGRP27Snow23310packledger9InvariantE([_M0FP37Snow23310packledger3web8dispatchN6constrS5861], 1), "箱", 0);
     if (4 >= values.len) {
       $panic();
     }
@@ -16110,11 +16278,13 @@ function _M0FP37Snow23310packledger3web8dispatch(order, old, inner, per_case, fi
     }
     const events = new _M0TPB5ArrayGRP27Snow23310packledger8DispatchE([_tmp$5, new _M0DTP27Snow23310packledger8Dispatch4Send("dispatch-2", new _M0TP27Snow23310packledger3Lot("A", "r2", new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", values.buf[5])], 1)))], 2);
     if (void_second === "yes") {
-      _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(events, _M0FP37Snow23310packledger3web8dispatchN6constrS5836);
+      _M0MPC15array5Array4pushGRP27Snow23310packledger6ReviewE(events, _M0FP37Snow23310packledger3web8dispatchN6constrS5862);
     }
     const _bind$3 = _M0FP27Snow23310packledger18dispatch__progress(change, events);
     if (_bind$3.$tag === 0) {
-      return _M0FP37Snow23310packledger3web7problem("出库日志无效，请检查批次数量和冲销顺序");
+      const _Err = _bind$3;
+      const _e = _Err._0;
+      return _M0FP37Snow23310packledger3web7problem(_M0MP27Snow23310packledger13DispatchError7explain(_e));
     } else {
       const _Ok = _bind$3;
       const _p = _Ok._0;
@@ -16124,7 +16294,7 @@ function _M0FP37Snow23310packledger3web8dispatch(order, old, inner, per_case, fi
       return _M0MPC14json4Json17stringify_2einner(result, false, 0, undefined);
     }
   } else {
-    return _M0FP37Snow23310packledger3web7problem("冲销选项无效");
+    return _M0FP37Snow23310packledger3web7problem("是否冲销第二批请填 yes 或 no");
   }
 }
 function _M0FP37Snow23310packledger3web5audit(kind, a, b, c, format) {
@@ -16224,7 +16394,7 @@ function _M0FP37Snow23310packledger3web12alternatives(count, original, rows, sho
                     }
                     break _L$3;
                   }
-                  return _M0FP37Snow23310packledger3web7problem("无法读取备选箱规");
+                  return _M0FP37Snow23310packledger3web7problem("读不出这组包装规格，请重新填写");
                 }
                 _L$4: {
                   if (doc.$tag === 5) {
@@ -16302,10 +16472,10 @@ function _M0FP37Snow23310packledger3web12alternatives(count, original, rows, sho
                                 break _L$5;
                               }
                               const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                              const _p = "第 ";
+                              const _p = "方案 ";
                               _string_builder.val = `${_string_builder.val}${_p}`;
                               _M0MPB13StringBuilder13write__objectGiE(_string_builder, i + 1 | 0);
-                              const _p$2 = " 种箱规的每盒件数和每箱盒数须为正整数";
+                              const _p$2 = " 的每盒件数和每箱盒数都要填正整数，最大为 2147483647";
                               _string_builder.val = `${_string_builder.val}${_p$2}`;
                               return _M0FP37Snow23310packledger3web7problem(_string_builder.val);
                             }
@@ -16316,8 +16486,8 @@ function _M0FP37Snow23310packledger3web12alternatives(count, original, rows, sho
                           }
                         }
                         const _bind$7 = new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", _old)], 1);
-                        const previous = new _M0TP27Snow23310packledger4Spec(_M0FP37Snow23310packledger3web12alternativesN7_2abindS5883, _M0FP37Snow23310packledger3web12alternativesN7_2abindS5884, _bind$7);
-                        const order = new _M0TP27Snow23310packledger3Lot(_M0FP37Snow23310packledger3web12alternativesN7_2abindS5883, _M0FP37Snow23310packledger3web12alternativesN7_2abindS5884, new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", _cases)], 1));
+                        const previous = new _M0TP27Snow23310packledger4Spec(_M0FP37Snow23310packledger3web12alternativesN7_2abindS5911, _M0FP37Snow23310packledger3web12alternativesN7_2abindS5912, _bind$7);
+                        const order = new _M0TP27Snow23310packledger3Lot(_M0FP37Snow23310packledger3web12alternativesN7_2abindS5911, _M0FP37Snow23310packledger3web12alternativesN7_2abindS5912, new _M0TPB5ArrayGRP27Snow23310packledger8QuantityE([new _M0TP27Snow23310packledger8Quantity("箱", _cases)], 1));
                         const _bind$8 = _M0FP37Snow23310packledger7options7compare(previous, order, targets, "箱", new _M0TP37Snow23310packledger7options9Tolerance(_minus, _plus));
                         let report;
                         if (_bind$8.$tag === 1) {
@@ -16332,10 +16502,10 @@ function _M0FP37Snow23310packledger3web12alternatives(count, original, rows, sho
                               const _i = _BadTarget._0;
                               const _e = _BadTarget._1;
                               const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                              const _p = "第 ";
+                              const _p = "方案 ";
                               _string_builder.val = `${_string_builder.val}${_p}`;
                               _M0MPB13StringBuilder13write__objectGiE(_string_builder, _i + 1 | 0);
-                              const _p$2 = " 种箱规有误，";
+                              const _p$2 = " 算不出结果。";
                               _string_builder.val = `${_string_builder.val}${_p$2}`;
                               return _M0FP37Snow23310packledger3web7problem(`${_string_builder.val}${_M0MP27Snow23310packledger5Issue7explain(_e)}`);
                             }
@@ -16345,7 +16515,7 @@ function _M0FP37Snow23310packledger3web12alternatives(count, original, rows, sho
                               return _M0FP37Snow23310packledger3web7problem(_M0MP27Snow23310packledger5Issue7explain(_e$2));
                             }
                             default: {
-                              return _M0FP37Snow23310packledger3web7problem("请核对箱规和容差");
+                              return _M0FP37Snow23310packledger3web7problem("请检查各方案的箱规和多发、少发上限");
                             }
                           }
                         }
@@ -16409,18 +16579,18 @@ function _M0FP37Snow23310packledger3web12alternatives(count, original, rows, sho
                     break _L$4;
                   }
                 }
-                return _M0FP37Snow23310packledger3web7problem("请提供 1 到 6 种箱规");
+                return _M0FP37Snow23310packledger3web7problem("一次可以比较 1 到 6 种箱规");
               }
             }
           }
-          return _M0FP37Snow23310packledger3web7problem("少发和多发上限须为 0 到 2147483647 的整数");
+          return _M0FP37Snow23310packledger3web7problem("少发和多发上限都填整数，范围是 0 到 2147483647");
         } else {
           break _L;
         }
       }
     }
   }
-  return _M0FP37Snow23310packledger3web7problem("请核对原箱数和原每箱件数");
+  return _M0FP37Snow23310packledger3web7problem("请先填原单箱数和原来每箱的件数");
 }
 exports.materials = _M0FP37Snow23310packledger3web9materials;
 exports.compare = _M0FP37Snow23310packledger3web7compare;
@@ -16671,7 +16841,7 @@ function badge(state, text) {
   return `<span class="badge ${state}">${icon(symbol,15)}${esc(text)}</span>`;
 }
 function problemPanel(message) {
-  return `<div class="errorState" role="alert">${icon('alert',30)}<h2>请核对输入</h2><p>${esc(message)}</p></div>`;
+  return `<div class="errorState" role="alert">${icon('alert',30)}<h2>暂时算不出结果</h2><p>${esc(message)}</p></div>`;
 }
 function resetButton(title) {
   return `<button id="reset" class="quiet" title="${esc(title)}">${icon('reset',15)}重置</button>`;
@@ -16691,7 +16861,7 @@ function plate({label, total, pack, note, status, blocked = false, blank = false
       <div class="heroNote">${esc(note)}</div>
       <div>${status}</div>
     </div>
-    <div class="product">${scene(pack)}<small>${active?'包装示意':'参照原单'}</small></div>
+    <div class="product">${scene(pack)}<small>${active?'分装示意':'按原件数示意'}</small></div>
   </div>`;
 }
 function choose(page) {
@@ -16725,7 +16895,7 @@ function previewFile(name,content,type,back=null) {
   showDialog('导出预览',`<section class="filePreview">
     <div class="previewTitle"><b>${esc(name)}</b><span class="help">UTF-8 · ${fmt(new TextEncoder().encode(content).length)} 字节</span></div>
     <textarea id="outputText" aria-label="导出内容" readonly wrap="off" spellcheck="false"></textarea>
-    <p class="help" id="previewHelp" role="status">${shortened?'预览只显示开头部分，复制与下载包含全文。':''}${tabular?'CSV 文件带有 UTF-8 标记，复制时只取正文。':'文件含原始编码或输入内容，请妥善保管。'}</p>
+    <p class="help" id="previewHelp" role="status">${shortened?'这里只显示开头一段。复制和下载都包含全文。':''}${tabular?'下载的 CSV 带 UTF-8 标记，复制时只取正文。':'文件中有原始记录，转发前请检查内容。'}</p>
     <div class="previewActions">${back?`<button id="previewBack" class="quiet">${icon('prev',15)}返回</button>`:''}
       <div class="links"><button id="copyOutput" class="button small">复制全文</button>
       <button id="downloadOutput" class="button small primary">${icon('save',15)}下载文件</button></div>
@@ -16735,26 +16905,26 @@ function previewFile(name,content,type,back=null) {
   if(back) bind('previewBack',back);
   bind('downloadOutput',()=>{
     saveFile(name,content,type+';charset=utf-8');
-    help.textContent='已请求下载。如果浏览器没有保存文件，请使用「复制全文」。';
+    help.textContent='已交给浏览器下载。没找到文件时，可以点「复制全文」。';
   });
   bind('copyOutput',async()=>{
     try {
       await navigator.clipboard.writeText(text);
-      help.textContent='已复制全部内容。';
+      help.textContent='全文已复制。';
     } catch {
       box.value=text;
       box.focus();
       box.select();
-      help.textContent='已选中全文，按系统复制快捷键或长按选择「复制」。';
+      help.textContent='全文已选中。请按复制快捷键，或长按后选「复制」。';
     }
   });
 }
 
 const samples = [
-  ['换大箱，出现散件', ['20','10','3','4','200'], 'loose'],
-  ['新箱规刚好整除', ['18','10','3','4','180'], 'whole'],
-  ['换小箱，仓库多备', ['15','12','2','4','165'], 'cases'],
-  ['保留箱数，少备一箱', ['20','10','3','4','228'], 'cases'],
+  ['换成大箱后还剩散件', ['20','10','3','4','200'], 'loose'],
+  ['180 件刚好装满 15 箱', ['18','10','3','4','180'], 'whole'],
+  ['改用小箱后多备了 45 件', ['15','12','2','4','165'], 'cases'],
+  ['仍发 20 箱，仓库只备了 19 箱', ['20','10','3','4','228'], 'cases'],
 ];
 const conditions = {
   cases: ['保留箱数','只发整箱'],
@@ -16770,7 +16940,7 @@ function loadTrial(inputs, key) {
 }
 function stockMessage(row) {
   const diff = row.stagedDelta;
-  if (diff === 0) return '备货件数相符';
+  if (diff === 0) return '件数相符';
   return (diff<0 ? '少备 ' : '多备 ') + fmt(Math.abs(diff)) + ' 件';
 }
 function trialRow(key) {
@@ -16779,7 +16949,7 @@ function trialRow(key) {
   const invalid = Boolean(item.error);
   const split = item.remainder !== undefined;
   const title = conditions[key];
-  const info = split ? `余 ${fmt(item.remainder)} 件，差 ${fmt(item.shortfall)} 件凑整` : item.error || item.packed;
+  const info = split ? `余 ${fmt(item.remainder)} 件，还差 ${fmt(item.shortfall)} 件` : item.error || item.packed;
   const status = invalid ? badge('stop','计算超限') : split ? badge('warn','待确认') :
     badge(item.stagedDelta?'warn':'ok',stockMessage(item));
   return `<button type="button" class="comparisonRow" data-policy="${key}" aria-pressed="${chosen}">
@@ -16806,20 +16976,20 @@ function renderTrial() {
   const item = r[trial.key];
   const blocked = item.after === undefined;
   const split = item.remainder !== undefined;
-  const note = split ? `余 ${fmt(item.remainder)} 件，再加 ${fmt(item.shortfall)} 件才能凑整` :
-    item.error || (item.delta ? '比原单' + (item.delta>0?'多 ':'少 ') + fmt(Math.abs(item.delta)) + ' 件' : '与原单件数一致');
+  const note = split ? `剩 ${fmt(item.remainder)} 件装不满一箱，还差 ${fmt(item.shortfall)} 件` :
+    item.error || (item.delta ? '比原单' + (item.delta>0?'多 ':'少 ') + fmt(Math.abs(item.delta)) + ' 件' : '件数与原单相同');
   const view = plate({
     label: conditions[trial.key].join(' · ') + (blocked?'':'　应发'),
     total:item.after, pack:item.pack || r.loose.pack, note, blocked,
-    status: blocked ? badge('warn', split ? '需确认交付条件':'请缩小订单数量') :
+    status: blocked ? badge('warn', split ? '请确认能否拆包':'请查箱数和规格') :
       badge(item.stagedDelta?'warn':'ok',stockMessage(item))
   });
   const focused = document.activeElement?.dataset.policy;
   byId('result').innerHTML = view + `<section class="panel compare">
-    <div class="panelHead"><h2>交付条件对比</h2><button class="quiet blue" id="explain">${icon('measure',16)}查看计算过程</button></div>
-    <div class="comparisonRow comparisonHead" aria-hidden="true"><span>交付条件</span><span>分装明细</span><span>应发量</span><span>较原单</span><span class="alignEnd">备货核对</span></div>
+    <div class="panelHead"><h2>三种发法</h2><button class="quiet blue" id="explain">${icon('measure',16)}查看计算过程</button></div>
+    <div class="comparisonRow comparisonHead" aria-hidden="true"><span>发货要求</span><span>分装明细</span><span>应发量</span><span>较原单</span><span class="alignEnd">备货核对</span></div>
     <div class="comparisonList">${Object.keys(conditions).map(trialRow).join('')}</div>
-    <div class="panelFoot"><span>${icon('info',16)}${blocked?'当前条件不可执行，请先确认。':'只核对件数，出库前还需核对实物包装。'}</span>
+    <div class="panelFoot"><span>${icon('info',16)}${blocked?(split?'点「比选箱规」试试其他箱子。':'件数超出上限，无法创建底稿。'):'这里只比件数。包装请看「装车复核」。'}</span>
     <div class="links"><button id="trySupply" class="button small" ${blocked?'disabled':''}>试配包材 ${icon('arrow',15)}</button><span id="handoff"></span></div></div></section>`;
   for (const row of work.querySelectorAll('button[data-policy]')) {
     row.onclick = () => {
@@ -16843,14 +17013,14 @@ function showMath() {
       ['订单变化',`应发 ${fmt(item.after)} − 原单 ${fmt(r.before)} = ${signed(item.delta)} 件`],
       ['备货差额',`已备 ${fmt(staged)} − 应发 ${fmt(item.after)} = ${signed(item.stagedDelta)} 件`]);
   } else {
-    rows.push(['整箱判断',item.error || `${fmt(r.before)} ÷ ${fmt(r.size)} 余 ${fmt(item.remainder)} 件，差 ${fmt(item.shortfall)} 件凑整。`]);
+    rows.push(['整箱判断',item.error || `${fmt(r.before)} ÷ ${fmt(r.size)} 余 ${fmt(item.remainder)} 件，再加 ${fmt(item.shortfall)} 件能凑一箱。`]);
   }
   showDialog('计算过程',`<p>${conditions[trial.key].join(' · ')}</p><dl class="facts">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <p>订单变化以原单为基准。备货差额以应发量为基准，负数代表还要补货。整箱条件不成立时不会自动改量。</p>`);
+    <p>${item.pack?'订单变化按原单算，备货差额按应发量算。备货差额小于零时还要补货。':item.remainder!==undefined?'只收整箱时，剩下的货怎么发要先和客户商量。':'请检查原单箱数和新包装规格。'}</p>`);
 }
 function showSamples() {
-  showDialog('载入样单',`<p>载入后会替换当前试算参数。</p><div class="options">${samples.map(([name,data],i)=>
-    `<button data-sample="${i}"><span><b>${name}</b><small>原单 ${data[0]} 箱 × ${data[1]} 件　新规 ${data[2]} 件 × ${data[3]} 盒</small></span>${icon('right')}</button>`).join('')}</div>`);
+  showDialog('载入样单',`<p>选一张样单，会替换当前填写的数量和包装规格。</p><div class="options">${samples.map(([name,data],i)=>
+    `<button data-sample="${i}"><span><b>${name}</b><small>原单 ${data[0]} 箱 × ${data[1]} 件　新箱每盒 ${data[2]} 件，共 ${data[3]} 盒</small></span>${icon('right')}</button>`).join('')}</div>`);
   modal.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{
     const [,data,key] = samples[Number(b.dataset.sample)];
     modal.close();
@@ -16858,16 +17028,16 @@ function showSamples() {
   });
 }
 pages.set('conversion',{
-  title:'换箱试算',icon:'convert',subtitle:'对比换规前后的订单数量，核对仓库备货。',
+  title:'换箱试算',icon:'convert',subtitle:'箱数不变和件数不变，分别要备多少货？',
   mount() {
     const [n,old,inner,outer,staged] = trial.inputs;
     byId('actions').innerHTML = `<button id="examples" class="button">${icon('docs',16)}载入样单${icon('down',14)}</button>`;
     bind('examples',showSamples);
     work.innerHTML = `<div class="columns">
       <section class="panel inputs">
-        <div class="panelHead"><h2>订单参数</h2>${resetButton('恢复初始样单')}</div>
+        <div class="panelHead"><h2>订单和备货</h2>${resetButton('恢复初始样单')}</div>
         <div class="fieldGroup"><h3>${icon('docs',17)}原订单</h3>
-          <div class="pair">${labelNumber('count','原箱数',n,'箱')}${labelNumber('original','原每箱件数',old,'件',1)}</div>
+          <div class="pair">${labelNumber('count','原单箱数',n,'箱')}${labelNumber('original','原来每箱件数',old,'件',1)}</div>
           <div class="subtotal"><span>原单合计</span><b id="before"></b></div>
         </div>
         <div class="fieldGroup"><div class="choosePack"><h3>${icon('box',17)}新包装</h3><button id="compareOptions" class="quiet blue">比选箱规 ${icon('right',14)}</button></div>
@@ -16902,7 +17072,7 @@ pages.set('conversion',{
 
 const capIds = ['demand','factor1','factor2','crates','cartons','singles'];
 const initialSupply = ['200','3','4','15','4','2'];
-const supplyModes = {loose:'允许散件',boxes:'最小到盒',cases:'只发整箱'};
+const supplyModes = {loose:'允许散件',boxes:'只发整箱或整盒',cases:'只发整箱'};
 let supply = {inputs:initialSupply.slice(), mode:'loose'};
 let budget;
 let lastSupply;
@@ -16913,11 +17083,23 @@ function useInMaterials(item) {
   };
   lastSupply = null;
   choose('materials');
-  tell('已带入应发量和包装规格，请按现有库存调整上限。');
+  tell('已带入订单数量和包装规格。请填手头还有多少箱子和内盒。');
 }
 function supplyAction(row) {
-  if (row.unit === 'piece') return '散件上限放宽 ' + fmt(row.add) + ' 件';
-  return '增加 ' + fmt(row.add) + ' 个' + (row.unit==='箱'?'整箱':'内盒');
+  if (row.unit === 'piece') return '多带 ' + fmt(row.add) + ' 个散件';
+  return '补 ' + fmt(row.add) + (row.unit==='箱'?' 套整箱包装':' 个内盒');
+}
+function packingHint(mode,total,caseSize,boxSize) {
+  const whole=mode==='cases';
+  const factor=whole?caseSize:boxSize;
+  const unit=whole?'箱':'盒';
+  const rest=total%factor;
+  if(mode!=='loose' && rest) {
+    const filled=Math.floor(total/factor);
+    const fit=filled?`也只能装满 ${fmt(filled)} ${unit}，还剩 ${fmt(rest)} 件`:`连一${unit}也装不满`;
+    return `每${unit}装 ${fmt(factor)} 件。就算${whole?'箱子':'内盒'}够用，${fmt(total)} 件${fit}。请确认能否拆包或换规格。`;
+  }
+  return '单独补一种包装还装不完。请按现有库存调整箱子和内盒的数量。';
 }
 function renderMaterials() {
   supply.inputs = values(capIds);
@@ -16934,27 +17116,27 @@ function renderMaterials() {
     return;
   }
   const missing = Boolean(r.remaining);
-  const status = missing?badge('warn','还剩 ' + fmt(r.remaining) + ' 件未装'):badge('ok','可全部装入');
+  const status = missing?badge('warn','还剩 ' + fmt(r.remaining) + ' 件没装下'):badge('ok','能装完');
   const view = plate({
     label:'当前可装',total:r.assigned,pack:r.pack,
     note:`需求 ${fmt(r.total)} 件 · 每箱 ${fmt(r.size)} 件`,status
   });
   let body;
   if (!missing) {
-    body = `<div class="complete">${icon('good',34)}<h3>现有包装足够</h3>
+    body = `<div class="complete">${icon('good',34)}<h3>现有包装够用</h3>
       <p>${esc(r.pack.label)}，共 ${fmt(r.total)} 件。</p></div>`;
   } else if (!r.alternatives.length) {
-    body = `<div class="complete warnText">${icon('alert',30)}<h3>只补一种包装仍无法装完</h3>
-      <p>请核对可用包装和交付限制。若要放宽最小包装，先和客户确认。</p></div>`;
+    body = `<div class="complete warnText">${icon('alert',30)}<h3>为什么还有货没装下？</h3>
+      <p>${packingHint(supply.mode,r.total,r.size,Number(supply.inputs[1]))}</p></div>`;
   } else {
-    body = `<p class="help">以下方案任选一条即可装完。放宽散件上限需先确认交付条件。</p><div class="options">
+    body = `<p class="help">选一种就能装完。${r.alternatives.some(row=>row.unit==='piece')?'多带散件前，请先问客户能否接收。':''}</p><div class="options">
       ${r.alternatives.map((row,i)=>`<button data-topup="${i}">
-        <span><b>${supplyAction(row)}</b><small>新上限 ${fmt(row.limit)} ${row.unit==='piece'?'件':row.unit}　·　${esc(row.pack.label)}</small></span>
-        <span class="blue">试用${icon('right',16)}</span></button>`).join('')}</div>`;
+        <span><b>${supplyAction(row)}</b><small>${row.unit==='piece'?'散件上限改为':'补到'} ${fmt(row.limit)} ${row.unit==='piece'?'件':row.unit}　·　${esc(row.pack.label)}</small></span>
+        <span class="blue">试算${icon('right',16)}</span></button>`).join('')}</div>`;
   }
   area.innerHTML = view + `<section class="panel remedies">
     <div class="panelHead"><h2>${missing?'补料方案':'分装结果'}</h2>
-    ${lastSupply?`<button id="undo" class="quiet blue">${icon('reset',15)}撤回试用</button>`:''}</div>${body}</section>`;
+    ${lastSupply?`<button id="undo" class="quiet blue">${icon('reset',15)}还原数量</button>`:''}</div>${body}</section>`;
   area.querySelectorAll('[data-topup]').forEach(b=>b.onclick=()=>{
     const row = r.alternatives[Number(b.dataset.topup)];
     lastSupply = supply.inputs.slice();
@@ -16969,13 +17151,13 @@ function renderMaterials() {
   });
 }
 pages.set('materials',{
-  title:'包材试配',icon:'supplies',subtitle:'按可用整箱、独立内盒和散件上限分装，比较最少补料方案。',
+  title:'包材试配',icon:'supplies',subtitle:'填入现有包装数量，看看能装多少，还缺几个箱子或内盒。',
   mount() {
     const [n,a,b,c,d,e] = supply.inputs;
     work.innerHTML = `<div class="columns">
       <section class="panel inputs">
-        <div class="panelHead"><h2>分装参数</h2>${resetButton('恢复缺料样单')}</div>
-        <div class="fieldGroup"><h3>${icon('box',17)}分装需求</h3>
+        <div class="panelHead"><h2>装箱条件</h2>${resetButton('恢复缺料样单')}</div>
+        <div class="fieldGroup"><h3>${icon('box',17)}要装的货</h3>
           ${labelNumber('demand','需求件数',n,'件')}
           <div class="pair">${labelNumber('factor1','每盒件数',a,'件',1)}${labelNumber('factor2','每箱盒数',b,'盒',1)}</div>
         </div>
@@ -16983,7 +17165,7 @@ pages.set('materials',{
           <label class="field"><span>交付限制</span><select id="mode">${Object.entries(supplyModes).map(([k,v])=>`<option value="${k}" ${k===supply.mode?'selected':''}>${v}</option>`).join('')}</select></label>
           <div class="pair">${labelNumber('crates','可用整箱',c,'箱')}${labelNumber('cartons','可用内盒',d,'盒')}</div>
           ${labelNumber('singles','散件上限',e,'件')}
-          <p class="help">整箱包含箱内全套包装。可用内盒仅填整箱之外能单独使用的数量。</p>
+          <p class="help">整箱按一套算，箱内的盒子已经配齐。「可用内盒」只填另外能用的盒子。</p>
         </div>
       </section><div id="result" class="result"></div></div>`;
     const refresh = ()=>{ lastSupply=null; renderMaterials(); };
@@ -17007,7 +17189,7 @@ pages.set('materials',{
 
 // Keep both the tolerances and all choices separate from the actual order.
 const choiceText = {
-  exact:['ok','件数相符'], confirm:['warn','需确认'], outside:['muted','超出容差'],
+  exact:['ok','件数相符'], confirm:['warn','需确认'], outside:['muted','超过上限'],
 };
 function evaluateChoices(inputs, rows, limits) {
   return JSON.parse(core.alternatives(inputs[0],inputs[1],JSON.stringify(rows),...limits));
@@ -17022,7 +17204,7 @@ function choiceSheet(rows, limits, report) {
   report.versions.forEach((version,i)=>{
     const header=[report.requested,...limits.map(Number),i+1,...rows[i].map(Number),version.size];
     for (const c of version.choices) {
-      data.push([...header,c.packs,c.pieces,c.delta,c.decision==='exact'?'件数相符，需确认版本':choiceText[c.decision][1]]);
+      data.push([...header,c.packs,c.pieces,c.delta,c.decision==='exact'?'件数相符，请确认包装版本':choiceText[c.decision][1]]);
     }
     if (version.overflowGap) data.push([...header,'','','','再加 '+version.overflowGap+' 件超出计数上限']);
   });
@@ -17035,9 +17217,9 @@ function versionPreview(v,i) {
       `<button class="button primary small" data-use="${i}" aria-label="试算方案 ${i+1}，${fmt(c.packs)} 箱">带回试算${icon('arrow',14)}</button>`:'';
     return `<div class="caseChoice">
       <span>${fmt(c.packs)} 箱 <b>${fmt(c.pieces)} 件</b></span>
-      ${c.delta?difference(c.delta):''}${badge(tone,label)}${use}</div>`;
+      ${c.delta?difference(c.delta):''}${badge(tone,c.decision==='outside'?(c.delta<0?'少发超限':'多发超限'):label)}${use}</div>`;
   });
-  if (v.overflowGap) results.push(`<p class="help">向上凑整还需 ${fmt(v.overflowGap)} 件，超出计数上限。</p>`);
+  if (v.overflowGap) results.push(`<p class="help">再加 ${fmt(v.overflowGap)} 件能装满下一箱，但会超出计数上限。</p>`);
   return results.join('');
 }
 function compareOptions() {
@@ -17047,10 +17229,10 @@ function compareOptions() {
   const rows=options.rows.map(r=>r.slice()), limits=options.limits.slice();
   if (rows[0][0]!==inner || rows[0][1]!==outer) rows[0]=[inner,outer];
   let report;
-  showDialog('整箱方案比选',`<section class="caseChooser">
-    <div class="limitLine"><div><span class="help">保留原单件数</span><h3>${fmt(calculation.before)} 件</h3></div>
-      ${labelNumber('lessLimit','最多少发',limits[0],'件')}${labelNumber('moreLimit','最多多发',limits[1],'件')}</div>
-    <p class="help">方案 1 是当前箱规，其他方案可编辑。容差内的改量仍需客户确认，只有件数相符的方案能带回试算。</p>
+  showDialog('比较整箱装法',`<section class="caseChooser">
+    <div class="limitLine"><div><span class="help">原单共</span><h3>${fmt(calculation.before)} 件</h3></div>
+      ${labelNumber('lessLimit','少发上限',limits[0],'件')}${labelNumber('moreLimit','多发上限',limits[1],'件')}</div>
+    <p class="help">方案 1 沿用当前箱规。件数刚好的方案可以带回试算。多发或少发都要先征得客户同意。</p>
     <div id="choiceRows"></div>
     <div id="choiceIssue" role="alert"></div>
     <div class="choiceFoot"><button id="moreChoice" class="quiet blue">${icon('add',15)}添加箱规</button>
@@ -17080,7 +17262,7 @@ function compareOptions() {
       trial.key='whole';
       modal.close();
       choose('conversion');
-      tell('已按选定箱规试算，原件数不变。创建底稿前请确认实物版本。');
+      tell('已按所选箱规重算。创建底稿前请确认包装版本。');
     });
   }
   function mountRows() {
@@ -17219,13 +17401,35 @@ function deskScene(inventory) {
 
 // Sheets stay in memory. The only persistent state is an explicit local download.
 const sheetRoles = {
-  orders: ['订单表','sku 填商品编码，from 和 to 填原、新包装版本，cases 填原箱数，old 填原每箱件数。inner 填新每盒件数，boxes 填新每箱盒数。keep 填 cases 保留箱数或 pieces 保留件数，policy 填 whole 只收整箱或 loose 允许拆包。'],
-  staged: ['待发表','按实际版本登记已备货品。cases 是整箱数，boxes 是整箱以外的盒数，pieces 是其余散件。每个商品一行。'],
-  events: ['出库日志','发货写 send 和新单号，再填商品、版本、箱、盒、件。冲销写 void 和原单号，后五列留空。记录按原顺序回放。'],
-  catalog: ['规格表','每个商品和版本一行。inner 填每盒件数，boxes 填每箱盒数。新旧版本可并存。'],
-  book: ['账面表','在同一盘点时点，按库位、商品和版本逐项登记整箱、独立内盒和剩余散件。'],
-  counted: ['实盘表','未盘点的库位不要填行。确认库存为零时，把整箱、独立内盒和散件都填 0。'],
+  orders: ['订单表','每种商品写一行。保留箱数还是件数，按客户确认的要求填。'],
+  staged: ['待发表','填实际点到的数量。箱内的盒和盒里的件都不用再填。'],
+  events: ['出库日志','按时间顺序填。冲销只写 void 和原单号，其他格子留空。'],
+  catalog: ['规格表','同一商品的新旧包装分行写，每个版本只写一次。'],
+  book: ['账面表','填盘点时账上的数量。同一库位的新旧包装分行记。'],
+  counted: ['实盘表','只填点过的货。实物为零时，箱、盒、件都填 0。'],
 };
+const observedFields = [
+  ['sku','商品编码'],['revision','实物版本'],['cases','整箱数'],
+  ['boxes','箱外的盒数'],['pieces','散件数']
+];
+const orderFieldsHelp = [
+  ['sku','商品编码'],['from','旧版本'],['to','新版本'],
+  ['cases','原单箱数'],['old','原来每箱几件'],['inner','每盒件数'],['boxes','每箱盒数'],
+  ['keep','cases 保留箱数，pieces 保留件数'],
+  ['policy','whole 只收整箱，loose 允许拆包']
+];
+const fieldGuide = {
+  orders:orderFieldsHelp, staged:observedFields,
+  events:[['action','send 发货，void 冲销'],['id','出库单号'],...observedFields],
+  catalog:[['sku','商品编码'],['revision','包装版本'],['inner','每盒件数'],['boxes','每箱盒数']],
+  book:[['location','库位'],['sku','商品编码'],['revision','账面版本'],...observedFields.slice(2)],
+  counted:[['location','库位'],...observedFields]
+};
+function sheetHelp(view,key) {
+  const note=view==='dispatch' && key==='orders'?'分批出库只填一行订单。请另开底稿核对其他商品。':sheetRoles[key][1];
+  return `<p>${esc(note)}</p><dl>${fieldGuide[key].map(([field,label])=>
+    `<div><dt>${field}</dt><dd>${label}</dd></div>`).join('')}</dl>`;
+}
 const definition = {
   review:{kind:'order', title:'装车复核', roles:['orders','staged'], folder:'orders'},
   dispatch:{kind:'dispatch',title:'分批出库',roles:['orders','events'],folder:'dispatch'},
@@ -17251,8 +17455,8 @@ function countTable(source) {
 function validateSize(data) {
   for(const [role,text] of Object.entries(data)) {
     if(typeof text!=='string' || text.length>fileLimit || new TextEncoder().encode(text).length>fileLimit)
-      throw Error(roleName(role)+'超过 4 MiB，请拆分后再试。');
-    if(countTable(text)>maxRows) throw Error(roleName(role)+'超过 10,000 行，请按完整订单或盘点区域分批复核。');
+      throw Error(roleName(role)+'大于 4 MiB，请按订单或盘点区域拆分。');
+    if(countTable(text)>maxRows) throw Error(roleName(role)+'超过 10,000 行。请按订单或盘点区域拆分，保留完整的出库日志。');
   }
 }
 function auditRaw(view,data,format='json') {
@@ -17269,11 +17473,11 @@ function getDesk(view) {
     const data=sampleTables(view);
     const report=evaluateDesk(view,data);
     if(report.errors) throw Error('Invalid embedded example');
-    deskData.set(view,{data,report,origin:'合成样单',sample:true,prior:null});
+    deskData.set(view,{data,report,origin:'示例数据',sample:true,prior:null});
   }
   return deskData.get(view);
 }
-function installDesk(view,data,report,origin,sample=false,notice='已按新表格重新核对',compare=false) {
+function installDesk(view,data,report,origin,sample=false,notice='已按新表格更新报告。',compare=false) {
   if(report.errors) throw Error('Cannot apply invalid sheets');
   const {data:old,report:previous,origin:name,sample:wasSample}=getDesk(view);
   const reading=compare?compareReadings(view,old,data):null;
@@ -17290,17 +17494,17 @@ function undoDesk(view) {
   if(!prior) return;
   deskData.set(view,{...prior,prior:null});
   choose(view);
-  tell('已恢复上一次核对的底稿。');
+  tell('已恢复上一份底稿。');
 }
 function restoreSource(view,text) {
   let file;
-  try { file=JSON.parse(text); } catch { throw Error('不是有效的 JSON 底稿。'); }
+  try { file=JSON.parse(text); } catch { throw Error('读不出这份 JSON 文件。请选「保存底稿」时下载的文件。'); }
   const def=definition[view];
   if(file?.format!=='PackLedger/1' || file.workflow!==def.kind || !file.sheets ||
      typeof file.sheets!=='object' || Array.isArray(file.sheets) ||
      Object.keys(file.sheets).length!==def.roles.length ||
      !def.roles.every(k=>Object.hasOwn(file.sheets,k) && typeof file.sheets[k]==='string'))
-    throw Error('请在对应页面载入同类型的 PackLedger 底稿。报告 JSON 不能作为底稿。');
+    throw Error('请在原来的页面打开同类型的底稿。报告 JSON 只含结果，无法还原表格。');
   const tables=Object.fromEntries(def.roles.map(role=>[role,normText(file.sheets[role])]));
   validateSize(tables);
   return tables;
@@ -17310,13 +17514,13 @@ function workbook(view) {
 }
 function deskExport(view) {
   const desk=getDesk(view), name='PackLedger-'+definition[view].title;
-  showDialog('导出与保存',`<p>先预览，再复制或下载本轮全部记录。筛选只影响当前视图。${desk.recount?'上轮对比请单独导出，底稿只保留本轮输入。':''}</p>
-    ${desk.recount?'<button id="seeExportRepeat" class="quiet blue">查看复点对比与导出</button>':''}
+  showDialog('导出与保存',`<p>报告包含本轮所有记录，也包括筛掉的行。${desk.recount?'要保留两轮的变化，请单独导出对比表。':''}</p>
+    ${desk.recount?'<button id="seeExportRepeat" class="quiet blue">查看并导出复点对比</button>':''}
     <div class="options">
-    <button id="saveCsv"><span><b>报告 CSV</b><small>用表格软件查看差异、处理意见和来源行</small></span>${icon('save')}</button>
-    <button id="saveJson"><span><b>报告 JSON</b><small>保留原始编码和结构化结果，供程序读取</small></span>${icon('save')}</button>
-    <button id="saveDraft"><span><b>保存底稿</b><small>保留输入表格，下次从「导入表格」继续核对</small></span>${icon('save')}</button>
-    </div><p class="help">下载的底稿含原始数据，请自行妥善保管。</p>`);
+    <button id="saveCsv"><span><b>报告 CSV</b><small>在表格里看结果和原表行号</small></span>${icon('save')}</button>
+    <button id="saveJson"><span><b>报告 JSON</b><small>供程序读取，保留原始编码</small></span>${icon('save')}</button>
+    <button id="saveDraft"><span><b>保存底稿</b><small>保留本轮原表，下次从「导入表格」继续</small></span>${icon('save')}</button>
+    </div><p class="help">底稿没有加密，转发前请检查原表内容。</p>`);
   if(desk.recount) bind('seeExportRepeat',()=>showRecount(view));
   const save=(file,content,type)=>previewFile(file,content,type,()=>deskExport(view));
   bind('saveCsv',()=>save(name+'.csv',auditRaw(view,desk.data,'csv'),'text/csv'));
@@ -17345,17 +17549,17 @@ function bindSourceBar(view) {
   if(byId('seeRepeat')) bind('seeRepeat',()=>showRecount(view));
   bind('deskSample',()=>{
     const variants=view==='review'?[
-      ['首轮备货','总件数相同，仍有三项要复核','staged'],
-      ['复点后清单','同一订单，逐项核对修正后的实物记录','verified'],
-      ['异常清单','识别版本不符、重复行、漏项和单外商品','exceptions']
-    ]:view==='inventory'?[['新旧箱规并存','三座仓库，核对盘盈、盘亏、账外和未盘记录']]:
-      [['部分发货后冲销','重复上传首单，再冲销第二批，核对有效已发量']];
-    showDialog('载入合成样单',`<p>替换当前底稿，可撤回一次。重要记录请先保存底稿。</p>
+      ['首轮备货','两张表都是 714 件，装车前有三处要查','staged'],
+      ['复点后清单','橙汁补一箱，苏打减一箱，乌龙茶改成整箱','verified'],
+      ['异常清单','柚茶版本不对，苏打写了两遍，漏了橙汁，多了白桃','exceptions']
+    ]:view==='inventory'?[['新旧箱规并存','北仓旧装橙汁少两件，南仓新装多两件']]:
+      [['部分发货后冲销','第一批重传了一次，第二批已冲销，还欠 13 箱']];
+    showDialog('载入样单',`<p>下面都是虚构数据。选中后会换掉当前底稿，可以撤回一次。</p>
       <div class="options">${variants.map(([name,note],i)=>`<button data-load="${i}"><span><b>${name}</b><small>${note}</small></span>${icon('right')}</button>`).join('')}</div>`);
     modal.querySelectorAll('[data-load]').forEach(el=>el.onclick=()=>{
       const [name,,variant]=variants[Number(el.dataset.load)];
       const data=sampleTables(view,variant);
-      installDesk(view,data,evaluateDesk(view,data),'样单 · '+name,true,'已载入合成样单。',getDesk(view).sample && view==='review');
+      installDesk(view,data,evaluateDesk(view,data),'样单 · '+name,true,'已载入「'+name+'」。',getDesk(view).sample && view==='review');
     });
   });
 }
@@ -17369,9 +17573,9 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
   let restored=false, fileEdited=false, pending=false, errors=[];
   if(repeat) draft[active]=headingOf(previous.data[active])+'\n';
   const fixed=view==='review'?'订单表':'规格表与账面表';
-  const editorNote=repeat?'已固定'+fixed+'，请提交完整的本轮'+roleName(active)+'。':
-    fresh?'导入全部表格或恢复已保存的底稿':'仅替换编辑过的表格，其余保留原值';
-  const title=repeat?'录入复点':fresh?'导入表格':seed?'从换箱试算创建订单':'编辑核对底稿';
+  const editorNote=repeat?'沿用上轮'+fixed+'。请填这次完整的'+roleName(active)+'，包括没变的行。':
+    fresh?'依次填好 '+roles.length+' 张表':'点表名切换，其他表会保留';
+  const title=repeat?'录入复点':fresh?'导入表格':seed?(view==='review'?'填写待发清单':'填写出库日志'):'编辑底稿';
   showDialog(title,`<div class="sheetEditor">
     <div class="editorNote"><span>${esc(def.title)} · ${editorNote}</span>
     <button class="quiet blue" id="openDraft" ${repeat?'hidden':''}>${icon('open',16)}载入底稿</button></div>
@@ -17382,8 +17586,8 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
       <span class="metaHint">CSV / TSV · UTF-8</span></div>
     <div class="textGrid" id="dropArea"><pre aria-hidden="true" id="lineGutter"></pre>
       <textarea aria-label="表格内容" id="sheetText" aria-describedby="roleHelp" wrap="off" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea></div>
-    <p class="help" id="roleHelp"></p><div id="sheetErrors" aria-live="polite"></div>
-    <div class="editFoot"><span class="help">${icon('lock',14)} 只在本机核算　·　每表最多 4 MiB，10,000 行</span>
+    <div class="help" id="roleHelp"></div><div id="sheetErrors" aria-live="polite"></div>
+    <div class="editFoot"><span class="help">${icon('lock',14)} 本机处理　·　每表限 4 MiB、10,000 行</span>
       <div class="links"><button id="dismiss" class="button">取消</button>
       <button id="applySheets" class="button primary">核对并应用 ${icon('arrow',16)}</button></div></div>
     </div>`,true);
@@ -17412,12 +17616,12 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
   function switchTo(key,targetLine){
     if(pending || !roles.includes(key)) return;
     active=key;
-    input.placeholder='拖入文件，或从表格软件粘贴带表头的数据\n'+headingOf(headers[key]);
+    input.placeholder='把文件拖到这里，或连表头一起粘贴\n'+headingOf(headers[key]);
     input.value=draft[key];
     input.scrollTop=0;
     input.scrollLeft=0;
     input.setAttribute('aria-label',roleName(key)+'内容');
-    byId('roleHelp').textContent=(view==='dispatch' && key==='orders'?'只能有一行订单。':'')+sheetRoles[key][1];
+    byId('roleHelp').innerHTML=sheetHelp(view,key);
     updateTabs();
     paintLines();
     if(targetLine) {
@@ -17443,9 +17647,9 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
     const first=items[0];
     switchTo(first.source,first.line);
     input.setAttribute('aria-invalid','true');
-    alertBox.innerHTML=`<div class="problemList"><b>请先修正 ${fmt(items.length)} 处输入问题</b>
+    alertBox.innerHTML=`<div class="problemList"><b>有 ${fmt(items.length)} 处要改，点下方提示回到原行</b>
       ${items.slice(0,12).map((e,i)=>`<button data-issue="${i}">${icon('locate',16)}<b>${roleName(e.source)} · 第 ${e.line} 行 第 ${e.column} 列 ${esc(e.field)}</b><span>${esc(e.message)}</span></button>`).join('')}
-      ${items.length>12?'<small>先列出前 12 处，修正后再次核对。</small>':''}</div>`;
+      ${items.length>12?'<small>这里只显示前 12 处。改完后再点「核对并应用」。</small>':''}</div>`;
     alertBox.querySelectorAll('[data-issue]').forEach(el=>el.onclick=()=>{
       const e=items[Number(el.dataset.issue)];
       switchTo(e.source,e.line);
@@ -17462,23 +17666,23 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
     clearErrors();
     setBusy(true);
     try {
-      if(file.size>(archive?32*1024*1024:fileLimit)) throw Error(archive?'底稿超过 32 MiB。':'表格超过 4 MiB，未替换原内容。');
+      if(file.size>(archive?32*1024*1024:fileLimit)) throw Error(archive?'底稿大于 32 MiB，无法打开。':'表格大于 4 MiB，原表已保留。');
       const raw=await file.arrayBuffer();
       if(!input.isConnected || !modal.open) return;
       let text;
       try { text=normText(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw)); }
-      catch { throw Error('无法按 UTF-8 打开，请先另存为 UTF-8 CSV。'); }
+      catch { throw Error('读不出文件编码。请另存为 UTF-8 后重试。'); }
       if(archive) {
         draft=restoreSource(view,text);
         restored=true;
         active=roles[0];
       } else {
-        if(!text) throw Error('文件为空，请至少保留表头。');
+        if(!text) throw Error('文件是空的。还没有数据时也要留一行表头。');
         validateSize({[active]:text});
         draft[active]=text;
         fileEdited=true;
       }
-      alertBox.innerHTML=`<p class="loaded">${icon('good',15)}已读取${archive?'整份底稿':roleName(active)}，核对并应用后才会替换当前结果。</p>`;
+      alertBox.innerHTML=`<p class="loaded">${icon('good',15)}已读取${archive?'整份底稿':roleName(active)}。点「核对并应用」后才会更新报告。</p>`;
     } catch(error) {
       if(input.isConnected && modal.open) reject(error.message);
     } finally {
@@ -17503,7 +17707,7 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
   area.ondragleave=()=>area.classList.remove('dragging');
   area.ondrop=e=>{
     e.preventDefault();area.classList.remove('dragging');
-    if(e.dataTransfer.files.length!==1) return reject('一次请拖入一张 CSV 或 TSV 表格。');
+    if(e.dataTransfer.files.length!==1) return reject('请一次只拖入一个 CSV 或 TSV 文件。');
     loadFile(e.dataTransfer.files[0],false);
   };
   for(const t of tabs) t.onclick=()=>switchTo(t.dataset.sheet);
@@ -17533,7 +17737,7 @@ function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) 
       const sample=!fresh && !seed && !restored && !fileEdited && previous.sample;
       const origin=restored?'已载入底稿':sample?'已编辑样单':seed?'来自换箱试算':fileEdited?'本地表格':'手工录入';
       installDesk(view,draft,report,origin,sample,
-        repeat?'已对比本轮与上轮的复点记录。':'已按新表格重新核对',!fresh && !seed && !restored);
+        repeat?'复点完成，点「查看变化」对照两次记录。':'报告已更新。',!fresh && !seed && !restored);
     } catch(error) { reject(error.message); }
   };
   switchTo(active,line);
@@ -17546,26 +17750,43 @@ function difference(delta) {
   if(!Number.isInteger(delta)) return '<span class="quietNum">—</span>';
   return `<span class="difference ${delta===0?'neutral':delta>0?'plus':'minus'}">${signed(delta)}</span>`;
 }
+// An absent or ambiguous quantity must not turn into a zero in the headline.
+function reviewNote(inventory,r) {
+  const comparable=r.rows.every(row=>Number.isInteger(row.expected) && Number.isInteger(row.actual));
+  const totals=comparable?r.rows.reduce((s,row)=>[s[0]+row.expected,s[1]+row.actual],[0,0]):null;
+  const unit=inventory?'项':'种';
+  if(r.clear) {
+    return inventory?'各库位实盘件数都和账面一致。':
+      '共 '+fmt(totals[0])+' 件，包装版本和装法也都对得上。';
+  }
+  const counts=new Map();
+  for(const row of r.rows) {
+    if(row.code!=='ok') counts.set(row.title,(counts.get(row.title)||0)+1);
+  }
+  const summary=[...counts].slice(0,4).map(([label,n])=>label+' '+fmt(n)+' '+unit);
+  const prefix=totals && totals[0]===totals[1]?'两张表都是 '+fmt(totals[0])+' 件。':'';
+  if(counts.size>4) summary.push('其余问题见明细');
+  return (prefix?prefix+'\n':'')+summary.join('，')+'。';
+}
+function renderNote(note) {
+  return esc(note).replace(/(?:[^，。\s]+\s+)?\d[\d,]* (?:种|项|件)/g,part=>'<span>'+part+'</span>');
+}
 function reviewBanner(view,r,repeat=null) {
   const inventory=view==='inventory';
   const count=r.rows.length;
   const share=count?(r.matched/count*100).toFixed(2):0;
-  const offset=r.rows.every(row=>Number.isInteger(row.delta)) &&
-    r.rows.some(row=>row.delta!==0) && r.rows.reduce((n,row)=>n+row.delta,0)===0;
   let title=r.clear?(inventory?'账实相符':'备货与订单相符'):`${fmt(r.blocked)} 项待复核`;
-  let note=r.clear?(inventory?'所有盘点记录均已逐库位核对。':'商品、版本、件数和包装均符合订单要求。'):
-    offset?'总件数相同，明细仍有差异。请逐项核实。':
-    inventory?'按库位、商品和包装版本逐项核实，未盘点不计为零。':'请核实标记的商品，再检查装车清单。';
+  let note=reviewNote(inventory,r);
   if(repeat?.removed) {
-    title=r.clear?'本轮相符，仍需核实':title;
-    note='上轮另有 '+fmt(repeat.removed)+' 项本轮未列出，请核实去向。';
+    if(r.clear) title=fmt(repeat.removed)+' 项去向待查';
+    note=(r.clear?'本轮都相符。':'')+'上轮有 '+fmt(repeat.removed)+' 项这次没列出，点「查看变化」找原记录。';
   }
   const clear=r.clear && !repeat?.removed;
   return `<section class="auditHero ${clear?'cleared':''}" aria-label="核对概览">
     <div class="heroMain"><div class="auditLead">${icon(clear?'good':'alert',24)}<h2>${title}</h2></div>
-      <p>${note}</p></div>
+      <p>${renderNote(note)}</p></div>
     <div class="heroStats"><div><span>${inventory?'盘点明细':'商品种类'}</span><strong>${fmt(count)}</strong></div>
-      <div><span>已相符</span><strong>${fmt(r.matched)}</strong></div><div><span>待复核</span><strong>${fmt(r.blocked)}</strong></div>
+      <div><span>本轮相符</span><strong>${fmt(r.matched)}</strong></div><div><span>本轮待查</span><strong>${fmt(r.blocked)}</strong></div>
       <div class="share" role="img" aria-label="相符 ${r.matched} 项，待复核 ${r.blocked} 项">
         <i style="width:${share}%"></i></div>
     </div>${deskScene(inventory)}</section>`;
@@ -17582,7 +17803,7 @@ function checkLine(view,row,index,print=false) {
   if(!stock && row.observed_revision && row.observed_revision!==row.revision) {
     versions.push('实物 '+esc(row.observed_revision));
   }
-  const id=`<span class="itemName"><b>${name}</b><small>${versions.filter(Boolean).join(' · ')||'版本待核实'}</small></span>`;
+  const id=`<span class="itemName"><b>${name}</b><small>${versions.filter(Boolean).join(' · ')||'版本不明'}</small></span>`;
   return `<tr class="reviewLine"><td class="identity">${id}</td>
     ${stock?`<td class="place">${esc(row.location)}</td>`:''}
     <td class="num planNum" data-field="${stock?'账面':'应发'}">${showCount(row.expected)}</td>
@@ -17600,21 +17821,21 @@ function showRow(view,index) {
   const info=[];
   if(stock) info.push(['库位',r.location]);
   info.push([stock?'包装版本':'目标版本',r.revision||(r.code==='unexpected'?'无对应订单':'待核实')]);
-  if(!stock) info.push(['实物版本',r.observed_revision||'待核实']);
+  if(!stock) info.push(['实物版本',r.observed_revision||(r.code==='missing'?'缺待发记录':'版本不明')]);
   if(!stock && Number.isInteger(r.before)) info.push(['原单数量',fmt(r.before)+' 件']);
   function quantity(value,pack) {
-    if(!Number.isInteger(value)) return pack?pack+'（暂不折算）':'暂无可核实数量';
+    if(!Number.isInteger(value)) return pack?pack+'（无法换算）':'暂无记录';
     return fmt(value)+' 件'+(pack?'　·　'+pack:'');
   }
   info.push([stock?'账面数量':'应发数量',quantity(r.expected,r.proposed)],
     [stock?'实盘数量':'已备数量',quantity(r.actual,r.observed)]);
   if(Number.isInteger(r.delta)) info.push([stock?'实盘减账面':'已备减应发',signed(r.delta)+' 件']);
   showDialog(r.sku+' · 复核明细',`<div class="detailCallout">${badge(typeTone(r.code),r.title)}<p>${esc(r.detail)}</p></div>
-    ${facts(info)}<h3 class="minorTitle">定位原始记录</h3>
+    ${facts(info)}<h3 class="minorTitle">查看原表</h3>
     <div class="rowLinks">${r.refs.map((ref,i)=>`<button class="button small" data-ref="${i}">${icon('locate',15)}${roleName(ref.source)} · 第 ${ref.line} 行</button>`).join('')}
     ${r.code==='missing'||r.code==='uncounted'||r.code==='no_spec'||r.code==='unexpected'?
       `<button class="button small" id="missingSource">${icon('edit',14)}编辑${r.code==='missing'?'待发表':r.code==='uncounted'?'实盘表':r.code==='no_spec'?'规格表':stock?'账面表':'订单表'}</button>`:''}
-    </div><p class="help">${stock?'请按实际盘点结果修正记录。':'请先复点实物，再修改待发记录。建议包装不代表已备货。'}</p>`);
+    </div><p class="help">${stock?'点行号可以查看和修改这次盘点的记录。':'点行号打开原表。关闭编辑框可放弃修改。'}</p>`);
   modal.querySelectorAll('[data-ref]').forEach(el=>el.onclick=()=>{
     const ref=r.refs[Number(el.dataset.ref)];
     openSheets(view,{role:ref.source,line:ref.line});
@@ -17647,7 +17868,7 @@ function showReview(view) {
       <label class="tableSearch">${icon('search',16)}<input id="search" type="search" aria-label="搜索核对结果" placeholder="${stock?'搜索商品、版本或库位':'搜索商品或版本'}" autocomplete="off"></label>
     </div>
     <div id="checkTable"></div>
-    <div class="tableFoot"><span class="help">${icon('info',15)} 差额 = ${stock?'实盘 − 账面':'已备 − 应发'}　·　— 表示无法核实</span><div class="paging" id="paging"></div></div>
+    <div class="tableFoot"><span class="help">${icon('info',15)} 差额 = ${stock?'实盘 − 账面':'已备 − 应发'}　「—」表示数量无法核实</span><div class="paging" id="paging"></div></div>
     </section></div>`;
   pageActions(view);
   bindSourceBar(view);
@@ -17666,7 +17887,7 @@ function showReview(view) {
     filters.forEach(el=>el.setAttribute('aria-pressed',String(state===el.dataset.filter)));
     byId('checkTable').innerHTML=list.length?`<table class="checkGrid ${stock?'stockGrid':''}" aria-label="${stock?'盘点明细':'备货核对明细'}">
       ${rowHead(stock)}<tbody>${list.map(i=>checkLine(view,report.rows[i],i)).join('')}</tbody></table>`:
-      `<div class="emptyTable">${icon('search',24)}<b>没有符合条件的记录</b><button class="quiet blue" id="clearFilter">显示全部</button></div>`;
+      `<div class="emptyTable">${icon('search',24)}<b>没找到符合条件的记录</b><button class="quiet blue" id="clearFilter">显示全部</button></div>`;
     byId('paging').innerHTML=pager(start,list.length,positions.length);
     work.querySelectorAll('[data-row]').forEach(el=>el.onclick=()=>showRow(view,Number(el.dataset.row)));
     if(byId('clearFilter')) bind('clearFilter',()=>{byId('search').value='';state='all';page=0;update()});
@@ -17688,8 +17909,8 @@ function registerReview(view,iconName,subtitle) {
     }
   });
 }
-registerReview('review','ledger','逐项核对订单与待发实物，检查数量、版本和包装。');
-registerReview('inventory','warehouse','按商品、版本和库位核对账面与实盘记录。');
+registerReview('review','ledger','点「明细」查包装和数量，再点行号看原始记录。');
+registerReview('inventory','warehouse','分库位和包装版本核对。未盘点和实盘为零会分开列出。');
 
 // The conversion form knows an intended order and a total count only.
 // Neither is evidence of how the actual goods have been packed.
@@ -17707,12 +17928,12 @@ function trialSheets(view, inputs, key, sku, from, to) {
 }
 function trialToSheet(item) {
   showDialog('创建核对底稿',`
-    <div class="detailCallout"><b>应发 ${fmt(item.after)} 件 · ${esc(item.packed)}</b><p>${conditions[trial.key].join(' · ')}。只带入订单条件，实物包装和出库记录需要另行登记。</p></div>
+    <div class="detailCallout"><b>应发 ${fmt(item.after)} 件 · ${esc(item.packed)}</b><p>${conditions[trial.key].join(' · ')}。只带入订单，待发表或出库日志留空。</p></div>
     <div class="draftFields"><label class="field"><span>商品编码</span><input id="trialSku" autocomplete="off" value="A" maxlength="120"></label>
     <div class="pair"><label class="field"><span>原包装版本</span><input id="trialFrom" autocomplete="off" value="v1" maxlength="120"></label>
       <label class="field"><span>新包装版本</span><input id="trialTo" autocomplete="off" value="v2" maxlength="120"></label></div></div>
     <div id="trialIssue" role="alert"></div>
-    <p class="help draftTip">下一步先预览表格。核对并应用后才会替换对应页面的底稿。</p>
+    <p class="help draftTip">先选要核对的表。点「核对并应用」后才会替换原底稿。</p>
     <div class="draftOps"><button id="goJournal" class="button">${icon('truck',16)}分批出库</button>
     <button id="goReview" class="button primary">${icon('ledger',16)}装车复核</button></div>`);
   function open(view) {
@@ -17778,10 +17999,10 @@ function recountLine(row) {
 function showRecount(view) {
   const {recount:r,prior,data}=getDesk(view);
   if(!r) return;
-  const same=view==='inventory'?'规格表与账面表相同，按库位、商品和版本对比。':'订单表相同，按商品对比。';
-  const hint=r.removed?'本轮未列出的记录仍需核实去向。':'两轮均相符的项目已省略。';
+  const same=view==='inventory'?'两次盘点用了同一份规格和账面。':'两次点货用的是同一张订单。';
+  const hint=r.removed?'上次多出的货这次没写，请查清去向。':'两次都相符的行已略去。';
   showDialog('复点对比',`<div class="recountDialog">
-    <div id="repeatTop"><h3>待复核　${fmt(r.previous_blocked)} 项 → ${fmt(r.current_blocked)} 项</h3>
+    <div id="repeatTop"><h3>待查项　上轮 ${fmt(r.previous_blocked)} 项，本轮 ${fmt(r.current_blocked)} 项</h3>
       <button id="repeatCsv" class="button small">${icon('save',15)}导出对比表</button></div>
     <p class="help">${same}${hint}</p>
     <div class="readingSummary">${esc(recountNote(r))}</div>
@@ -17796,7 +18017,7 @@ function showRecount(view) {
   function update() {
     const start=page*size, shown=r.rows.slice(start,start+size);
     byId('repeatLines').innerHTML=shown.length?shown.map(recountLine).join(''):
-      '<div class="emptyTable">两轮均未发现差异。</div>';
+      '<div class="emptyTable">两次核对都相符。</div>';
     const control=byId('repeatPager');
     control.innerHTML=pager(start,shown.length,r.rows.length,'项',size,'repeat');
     for(const [action,change] of [['Back',-1],['Next',1]]) {
@@ -17823,7 +18044,7 @@ function appendTicket(text,values) {
   return text+(text.endsWith('\n')?'':'\n')+record+'\n';
 }
 function ticketLabel(ticket) {
-  return ticket.effect==='replay'?'重复忽略':ticket.effect==='reversed'?'已冲销':'已计入';
+  return ticket.effect==='replay'?'重复未计':ticket.effect==='reversed'?'已冲销':'已计入';
 }
 function ticketTone(ticket) {
   return ticket.effect==='replay'?'muted':ticket.effect==='reversed'?'warn':'ok';
@@ -17839,13 +18060,13 @@ function recordDialog(undo=null) {
   const {report:r,data,sample}=getDesk('dispatch');
   const reversing=undo!==null;
   const info=`<b>${esc(r.sku)} · ${esc(r.revision)}</b>
-    <p>${r.remaining?'尚欠 '+fmt(r.remaining)+' 件，建议分装为 '+esc(r.outstanding):r.excess?'已超发 '+fmt(r.excess)+' 件，请核实单号和实际记录。':'当前已按订单发足。'}</p>`;
+    <p>${r.remaining?'还差 '+fmt(r.remaining)+' 件，按现有规格可装成 '+esc(r.outstanding):r.excess?'已超发 '+fmt(r.excess)+' 件，先查出库单号和发货数量。':'已发件数和订单相符。'}</p>`;
   const editor=reversing?
-    `<p>将在日志末尾添加冲销记录，撤销 <b>${esc(undo.id)}</b> 的 ${fmt(undo.delta)} 件。原始记录会保留。</p>`:
+    `<p>冲销 <b>${esc(undo.id)}</b> 后，累计已发会减去 ${fmt(undo.delta)} 件。日志会保留原单，在末尾另记一笔冲销。</p>`:
     `<div class="draftFields"><label class="field"><span>出库单号</span><input id="newTicket" autocomplete="off" value="${nextTicket(r)}" maxlength="120"></label>
       <div class="sendAmounts">${labelNumber('sendCases','整箱','0','箱')}${labelNumber('sendBoxes','独立内盒','0','盒')}${labelNumber('sendPieces','散件','0','件')}</div></div>`;
   showDialog(reversing?'整笔冲销':'登记一笔发货',`<div class="ticketEdit"><div class="detailCallout">${info}</div>${editor}
-    <p class="help">${reversing?'更正发货请使用新单号。':'只登记实际发出的数量，已发整箱内的盒、件不再重复填。'}操作仅更新本地底稿。</p>
+    <p class="help">${reversing?'重新登记请另开单号。':'只填这次实际发出的货。箱内的盒和件不用再填。'}这里只改当前底稿。</p>
     <div id="sendError" role="alert"></div>
     <div class="draftOps"><button id="cancelAdd" class="button">取消</button>
       <button class="button primary" id="addEvent">${reversing?'确认冲销':'登记并核对'}</button></div></div>`);
@@ -17856,8 +18077,8 @@ function recordDialog(undo=null) {
     let record={action:'void',id:undo?.id};
     if(!reversing) {
       const [id,cases,boxes,pieces]=values(['newTicket','sendCases','sendBoxes','sendPieces']);
-      if([...r.active,...r.voided].includes(id)) return reject('这个单号已经登记过。新增发货请使用新单号。');
-      if([cases,boxes,pieces].every(x=>/^0+$/.test(x))) return reject('请填写至少一种实际发出的包装数量。');
+      if([...r.active,...r.voided].includes(id)) return reject('这个单号已用过，请给这批货另开单号。');
+      if([cases,boxes,pieces].every(x=>/^0+$/.test(x))) return reject('箱、盒和散件全是 0，请填这批发出的数量。');
       record={action:'send',id,sku:r.sku,revision:r.revision,cases,boxes,pieces};
       checkFields(modal);
     }
@@ -17865,7 +18086,7 @@ function recordDialog(undo=null) {
     try {
       const report=evaluateDesk('dispatch',proposed);
       if(report.errors) return reject(report.errors[0].message);
-      installDesk('dispatch',proposed,report,sample?'已编辑样单':'本地日志',sample,reversing?'已增加一条冲销记录。':'已登记发货并更新余额。');
+      installDesk('dispatch',proposed,report,sample?'已编辑样单':'本地日志',sample,reversing?'已冲销，原单仍在日志中。':'发货已记入当前底稿。');
     } catch(e) {reject(e.message);}
   });
 }
@@ -17886,8 +18107,8 @@ function flowGraph(r,start,end) {
   const endX=shown.length?478:24;
   const finalValue=shown.at(-1)?.sent??before;
   const allDeltas=shown.map(s=>fmt(s.sent)).join('、');
-  return `<div class="chartTop"><b>有效已发走势</b><span>${start?'第 '+(start+1)+'–'+end+' 笔':'第 1–'+end+' 笔'} · 件</span></div>
-    <svg viewBox="0 0 506 158" class="flowGraph" role="img" aria-label="${esc('本页逐笔有效已发件数 '+allDeltas)}">
+  return `<div class="chartTop"><b>累计发货件数</b><span>${start?'第 '+(start+1)+'–'+end+' 笔':'第 1–'+end+' 笔'} · 件</span></div>
+    <svg viewBox="0 0 506 158" class="flowGraph" role="img" aria-label="${esc('每笔登记后的累计件数 '+allDeltas)}">
       <defs><linearGradient id="flowShade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6597f8" stop-opacity=".34"/><stop offset="1" stop-color="#6597f8" stop-opacity=".04"/></linearGradient></defs>
       <path d="M24 128H478M24 79H478M24 31H478" stroke="#dfe8f5" fill="none"/>
       <path d="M24 ${target}H478" stroke="#179078" stroke-width="1.6" stroke-dasharray="5 5"/>
@@ -17895,12 +18116,12 @@ function flowGraph(r,start,end) {
       <path d="${shape} V128 H24Z" fill="url(#flowShade)"/>
       <path d="${shape}" fill="none" stroke="#2f65db" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="24" cy="${y(before)}" r="3.3" fill="#3161bd"/>${dots}
-      <g font-size="12" fill="#54709c"><text x="24" y="148">期初 ${fmt(before)}</text><text x="${endX}" y="148" text-anchor="end">期末 ${fmt(finalValue)}</text></g>
+      <g font-size="12" fill="#54709c"><text x="24" y="148">起始 ${fmt(before)}</text><text x="${endX}" y="148" text-anchor="end">累计 ${fmt(finalValue)}</text></g>
     </svg>`;
 }
 function ticketHead(print=false) {
-  return `<thead><tr><th>行</th><th>出库单号</th><th>事件</th><th>登记包装</th>
-    <th class="num">计入件数</th><th class="num">有效已发</th><th>处理结果</th>${print?'':'<th>操作</th>'}</tr></thead>`;
+  return `<thead><tr><th>行</th><th>出库单号</th><th>类型</th><th>发货包装</th>
+    <th class="num">本笔增减</th><th class="num">累计已发</th><th>处理结果</th>${print?'':'<th>操作</th>'}</tr></thead>`;
 }
 function ticketLine(ticket,index,active,print=false) {
   const canVoid=ticket.effect==='shipped' && active.has(ticket.id);
@@ -17919,21 +18140,21 @@ function ticketLine(ticket,index,active,print=false) {
 function mountJournal() {
   const {report:r}=getDesk('dispatch'),active=new Set(r.active);
   const tone=r.excess?'stop':r.remaining?'warn':'ok';
-  const verdict=r.excess?'超发 '+fmt(r.excess)+' 件':r.remaining?'尚欠 '+fmt(r.remaining)+' 件':'已按计划发足';
-  const note=r.excess?'核对超出的出库记录，其他商品不能冲抵。':r.remaining?'剩余建议分装　'+r.outstanding:'已发件数等于应发件数。';
+  const verdict=r.excess?'超发 '+fmt(r.excess)+' 件':r.remaining?'尚欠 '+fmt(r.remaining)+' 件':'已发齐';
+  const note=r.excess?'累计已发超过订单数量，请查出库单号和每批件数。':r.remaining?'剩下的货可装成 '+r.outstanding+'。':'已发件数与订单相符。';
   const count=r.steps.length;
   work.innerHTML=`<div class="desk">
     <div class="flowBanner"><div class="dispatchSummary">
       <div class="journalHeader"><h2>${esc(r.sku)} <small>${esc(r.revision)}</small></h2>${badge(tone,verdict)}</div>
-      <div class="flowStats"><span>有效已发 <strong>${fmt(r.sent)}</strong> 件</span><span>应发 <b>${fmt(r.expected)}</b> 件</span></div>
+      <div class="flowStats"><span>累计已发 <strong>${fmt(r.sent)}</strong> 件</span><span>应发 <b>${fmt(r.expected)}</b> 件</span></div>
       <p>${esc(note)}</p>
-      <div class="journalNumbers"><span>有效单号 <b>${fmt(r.active.length)}</b></span><span>已冲销 <b>${fmt(r.voided.length)}</b></span><span>忽略重试 <b>${fmt(r.replays)}</b></span></div>
+      <div class="journalNumbers"><span>有效单号 <b>${fmt(r.active.length)}</b></span><span>已冲销 <b>${fmt(r.voided.length)}</b></span><span>重复记录 <b>${fmt(r.replays)}</b></span></div>
     </div><div id="graph" class="chart"></div></div>
     <section class="panel auditPanel">${sourceBar('dispatch')}
-      <div class="tableTools" id="tableTop"><h2>事件记录 <small>${fmt(count)} 笔</small></h2>
+      <div class="tableTools" id="tableTop"><h2>出库明细 <small>${fmt(count)} 笔</small></h2>
       <button id="newEvent" class="button small primary">${icon('add',16)}登记发货</button></div>
       <div id="journalRows"></div>
-      <div class="tableFoot"><span class="help">${icon('info',15)} 冲销会保留原记录，补发请使用新单号。</span><div class="paging" id="paging"></div></div>
+      <div class="tableFoot"><span class="help">${icon('info',15)} 冲销后原单留在日志里，补发请另开单号。</span><div class="paging" id="paging"></div></div>
     </section></div>`;
   pageActions('dispatch');
   bindSourceBar('dispatch');
@@ -17943,10 +18164,10 @@ function mountJournal() {
     const start=page*pageSize;
     const list=r.steps.slice(start,start+pageSize);
     byId('graph').innerHTML=count?flowGraph(r,start,start+list.length):
-      `<div class="noMoves">${icon('truck',38)}<b>尚无出库记录</b><p>登记首批发货后查看走势。</p></div>`;
+      `<div class="noMoves">${icon('truck',38)}<b>尚无出库记录</b><p>登记第一笔后，这里会显示累计件数。</p></div>`;
     byId('journalRows').innerHTML=count?`<table class="traceTable" aria-label="出库事件日志">${ticketHead()}
       <tbody>${list.map((t,i)=>ticketLine(t,i+start,active)).join('')}</tbody></table>`:
-      '<div class="emptyTable">可以导入出库日志，或直接在这里登记发货。</div>';
+      '<div class="emptyTable">点「登记发货」补第一笔，也可以导入已有日志。</div>';
     work.querySelectorAll('[data-void]').forEach(el=>el.onclick=()=>recordDialog(r.steps[Number(el.dataset.void)]));
     work.querySelectorAll('[data-locate]').forEach(el=>el.onclick=()=>openSheets('dispatch',{role:'events',line:r.steps[Number(el.dataset.locate)].line}));
     byId('paging').innerHTML=pager(start,list.length,count,'笔');
@@ -17955,11 +18176,11 @@ function mountJournal() {
   update();
 }
 pages.set('dispatch',{
-  title:'分批出库',icon:'truck',subtitle:'按单号回放发货与冲销，核对每一步的有效已发量。',
+  title:'分批出库',icon:'truck',subtitle:'每笔发货和冲销都按单号记。同一张单原样重传只算一次。',
   mount:mountJournal,exportMenu:()=>deskExport('dispatch'),
   preparePrint(){
     const desk=getDesk('dispatch'),r=desk.report,active=new Set(r.active);
-    byId('print-audit').innerHTML=`<p>${esc(desk.origin)}　${esc(r.sku)} · ${esc(r.revision)}　应发 ${r.expected} 件　有效已发 ${r.sent} 件　欠发 ${r.remaining} 件　超发 ${r.excess} 件</p>
+    byId('print-audit').innerHTML=`<p>${esc(desk.origin)}　${esc(r.sku)} · ${esc(r.revision)}　应发 ${r.expected} 件　累计已发 ${r.sent} 件　欠发 ${r.remaining} 件　超发 ${r.excess} 件</p>
       <table class="paperGrid">${ticketHead(true)}<tbody>${r.steps.map((step,i)=>ticketLine(step,i,active,true)).join('')}</tbody></table>`;
   }
 });
@@ -17989,7 +18210,7 @@ modal.addEventListener('click', ev => {
   if (ev.clientX < bounds.left || ev.clientX > bounds.right || ev.clientY < bounds.top || ev.clientY > bounds.bottom) modal.close();
 });
 bind('about', () => {
-  showDialog('关于 PackLedger', '<p>本工作台使用 MoonBit 编译的计算模块，示例为合成数据。当前页面的输入关闭后即丢失，导出的文件请自行保管。出库数量和包装版本仍需人工核实。</p>');
+  showDialog('关于 PackLedger', '<p>PackLedger 用 MoonBit 在浏览器里换算包装、核对表格。内置的订单和库存都是虚构的。登记和冲销只改当前底稿，不会向仓库发指令或扣减库存。</p><p>工作台不会自动保存。要接着做，请在刷新或关闭前点「导出报告」，选择「保存底稿」。下载的文件含原表数据。</p>');
   byId('dialog-content').append(byId('licenses').content.cloneNode(true));
 });
 // Only the hosted index has a sibling archive. Opening the self-contained
