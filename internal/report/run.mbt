@@ -101,7 +101,7 @@ pub fn run(
           column: 1,
           field: "",
           code: "usage",
-          message: "请检查核对类型和表格数量",
+          message: "表格数量或命令名有误，用 --help 查看每条命令需要的表格",
         },
       ])
   }

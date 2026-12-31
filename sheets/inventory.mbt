@@ -69,52 +69,58 @@ fn inventory_check(
     Balanced(n) =>
       base
       .quantities(n, n)
-      .finding("ok", "账实相符", "此库位的账面与实盘件数相同")
+      .finding("ok", "账实相符", "账面和实盘都是 \{n} 件。")
     Variance(a, b, d) => {
       let row = base.quantities(a, b)
       if d < 0 {
         row.finding(
           "short",
           "盘亏",
-          "实盘少 \{-d} 件，请复点并核对出入库记录",
+          "比账上少 \{-d} 件。请复点这个库位，再查出入库记录。",
         )
       } else {
         row.finding(
           "extra",
           "盘盈",
-          "实盘多 \{d} 件，请核对库位与包装版本",
+          "比账上多 \{d} 件。请查库位和包装版本有没有记错。",
         )
       }
     }
     Uncounted(n) => {
       let row : Check = { ..base, expected: Some(n), }
       row.finding(
-        "uncounted", "未盘点", "缺少实盘记录，不能视为零库存",
+        "uncounted",
+        "未盘点",
+        "账上有 \{n} 件，实盘表里缺这一行。请到这个库位补点。",
       )
     }
     UnexpectedStock(n) => {
       let row : Check = { ..base, actual: Some(n), }
       row.finding(
-        "unexpected", "账外记录", "该库位、商品与包装版本的组合没有账面记录",
+        "unexpected",
+        "账外记录",
+        "实盘记了 \{n} 件，账上查不到这笔货。请核对库位、版本和入库单。",
       )
     }
     InvalidLocation =>
-      base.finding("location", "库位无效", "请填入有效库位")
+      base.finding(
+        "location", "库位无效", "请填写库位，首尾不要留空格。",
+      )
     MissingSpec =>
       base.finding(
-        "no_spec", "缺少箱规", "请在规格表补录该商品与版本",
+        "no_spec", "缺少箱规", "规格表里缺这个版本。请补上每盒件数和每箱盒数。",
       )
     AmbiguousSpec =>
       base.finding(
-        "duplicate_spec", "箱规重复", "同一商品和版本只能有一种定义，请检查冲突行",
+        "duplicate_spec", "箱规重复", "同一商品的这个版本有多条规格。请对照标出的两行，查清后只留一条。",
       )
     DuplicateBook =>
       base.finding(
-        "duplicate_book", "账面重复", "同一库位、商品和版本存在多条账面记录",
+        "duplicate_book", "账面重复", "这笔货在同一库位记了多次。请查账面表里的重复行。",
       )
     DuplicateCount =>
       base.finding(
-        "duplicate_count", "实盘重复", "同一库位、商品和版本存在多条实盘记录",
+        "duplicate_count", "实盘重复", "同一库位有多条实盘记录。请查有没有重复点货。",
       )
     InvalidSpec(e) => base.finding("invalid_spec", "箱规无效", e.explain())
     BadBook(e) => base.finding("invalid_book", "账面无效", e.explain())
@@ -138,7 +144,11 @@ pub fn check_inventory(
     return Err(issues)
   }
   if written.is_empty() && seen.is_empty() {
-    return Err([need_rows("book", "账面和实盘不能同时为空")])
+    return Err([
+      need_rows(
+        "book", "账面表和实盘表都只有表头。至少要有一张表填了数据。",
+      ),
+    ])
   }
   let by_spec = group(specs, s => (s.sku, s.revision))
   let by_book = group(written, bin_key)

@@ -92,23 +92,38 @@ pub(all) enum Issue {
 /// Compact operator-facing explanation. Match on Issue for automated handling.
 pub fn Issue::explain(self : Issue) -> String {
   match self {
-    InvalidName(field) => "\{field}为空或含有首尾空白"
-    DuplicateUnit(u) => "重复或保留的单位 \{u}"
-    InvalidFactor(u, n) => "\{u} 的换算倍率 \{n} 必须为正整数"
-    UnknownUnit(u) => "包装规格里没有单位 \{u}"
+    InvalidName(field) => "请填写\{field}，首尾不要留空格"
+    DuplicateUnit("piece") =>
+      "piece 是基础单位。检查包装层级和散件上限是否重复填写"
+    DuplicateUnit(u) => "单位「\{u}」重复了，每种单位只填一次"
+    InvalidFactor("盒", n) => "每盒件数填了 \{n}，至少要填 1"
+    InvalidFactor(u, n) =>
+      "「\{u}」的包装倍率填了 \{n}，至少要填 1"
+    UnknownUnit(u) => "这版包装里找不到「\{u}」，请核对单位名"
     UnknownInstruction =>
-      "请确认保留总件数或某一包装层级的数量"
+      "请先确认要保留的是总件数，还是箱、盒等包装的数量"
     ConflictingInstructions =>
-      "收到多条约束，请确认唯一的保留量"
-    SkuMismatch(want, got) => "要求商品 \{want}，收到 \{got}"
-    RevisionMismatch(want, got) => "要求版本 \{want}，收到 \{got}"
-    RevisedInPlace(v) => "版本 \{v} 对应多种箱规，须创建新版本"
-    EmptyLot => "缺少数量明细，不能按 0 件处理"
-    NegativeAmount(u, n) => "\{u} 的数量 \{n} 不能为负数"
-    Overflow(u) => "换算 \{u} 时超过 2147483647 件"
+      "这笔订单有多条换算要求。请确认后只留一条"
+    SkuMismatch(want, got) =>
+      "应为商品「\{want}」，表里填的是「\{got}」"
+    RevisionMismatch(want, got) =>
+      "应为版本「\{want}」，记录里写的是「\{got}」"
+    RevisedInPlace(v) =>
+      "「\{v}」下有两种箱规。换包装请另建新版本"
+    EmptyLot => "缺少数量记录。数量为零时请填 0 件"
+    NegativeAmount("piece", n) => "散件数填了 \{n}，不能小于 0"
+    NegativeAmount(u, n) => "「\{u}」的数量填了 \{n}，不能小于 0"
+    Overflow(u) =>
+      "「\{u}」折算后会超过 2147483647 件，请查数量和包装倍率"
     InexactSource(u, rest) =>
-      "原单折成 \{u} 后余 \{rest} 件，无法确定保留量"
-    SplitRequired(u, rest, gap) =>
-      "按 \{u} 出货余 \{rest} 件，再加 \{gap} 件可凑整，须先确认"
+      "原单按「\{u}」折算还余 \{rest} 件，先确认余下的货怎么发"
+    SplitRequired(u, rest, gap) => {
+      let start = match u {
+        "箱" => "只发整箱"
+        "盒" => "只发整盒"
+        _ => "按「\{u}」整包发货"
+      }
+      "\{start}会余 \{rest} 件，再加 \{gap} 件才能装满。请确认能否拆包或换规格"
+    }
   }
 }

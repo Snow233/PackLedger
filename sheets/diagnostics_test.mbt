@@ -99,3 +99,39 @@ test "distinguish a single shipment overflow from a running ledger overflow" {
     problem.code == "revision_reused",
   )
 }
+
+///|
+test "a blank pack size needs a positive factor, but a measured count can be zero" {
+  for
+    item in [
+      ("A,v1,v2,20,,3,4,cases,whole", "old", "原包装每箱件数"),
+      ("A,v1,v2,20,10,,4,cases,whole", "inner", "每盒件数"),
+      ("A,v1,v2,20,10,3,,cases,whole", "boxes", "每箱盒数"),
+    ] {
+    let (row, field, label) = item
+    guard @sheets.check_order(orders_header + row, staged_header) is Err([d]) else {
+      fail("missing factor")
+    }
+    assert_true(d.code == "empty_quantity" && d.field == field)
+    assert_true(
+      d.message.contains(label + "至少填 1") && !d.message.contains("填 0"),
+    )
+  }
+  guard @sheets.check_order(orders_header + a, staged_header + "A,v2,19,,0")
+    is Err([d]) else {
+    fail("missing loose box count")
+  }
+  assert_true(d.field == "boxes" && d.message.contains("填 0"))
+  guard @sheets.check_order(
+      orders_header + "A,v1,v2,20,10,3,0,cases,whole",
+      staged_header,
+    )
+    is Err([d]) else {
+    fail("zero pack size")
+  }
+  assert_true(
+    d.code == "range" &&
+    d.field == "boxes" &&
+    d.message.contains("每箱盒数至少填 1"),
+  )
+}

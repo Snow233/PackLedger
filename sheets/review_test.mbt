@@ -25,6 +25,11 @@ test "equal totals cannot hide an offsetting shortage, overage or wrong unit" {
     [{ source: "orders", line: 2, }, { source: "staged", line: 4, }],
   )
   assert_true(r.rows[0].proposed == "20 箱" && r.rows[2].observed == "8 盒")
+  assert_true(
+    r.rows[2].detail.contains("2 箱") && r.rows[2].detail.contains("8 盒"),
+  )
+  assert_true(r.rows[0].detail.contains("少了 12 件"))
+  assert_true(r.rows[1].detail.contains("多了 12 件"))
 }
 
 ///|

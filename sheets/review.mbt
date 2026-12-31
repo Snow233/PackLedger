@@ -132,51 +132,51 @@ fn order_check(
       base
       .planned(p)
       .quantities(p.after, p.after)
-      .finding("ok", "相符", "数量、版本和包装符合要求")
+      .finding(
+        "ok", "相符", "待发表上的件数、版本和装法都与订单相符。",
+      )
     Difference(p, actual, gap) => {
       let row = base.planned(p).quantities(p.after, actual)
       if gap < 0 {
         row.finding(
           "short",
           "少备",
-          "少备 \{-gap} 件，请按确认的包装补齐",
+          "应发 \{p.after} 件，待发表少了 \{-gap} 件。请再点一次，查是否漏装或漏记。",
         )
       } else {
         row.finding(
           "extra",
           "多备",
-          "多备 \{gap} 件，请移出多余货品后复核",
+          "应发 \{p.after} 件，待发表多了 \{gap} 件。请查是否多装或重复登记。",
         )
       }
     }
-    WrongPackaging(p, unit) => {
-      let unit = if unit == "piece" { "散件" } else { unit }
+    WrongPackaging(p, _) =>
       base
       .planned(p)
       .quantities(p.after, p.after)
       .finding(
         "packaging",
         "包装不符",
-        "件数相同，交付条件不允许使用\{unit}，请重新分装",
+        "订单要 \{describe(p.proposal)}，待发表记的是 \{observed}。件数相同，请确认实物是否已装成整箱。",
       )
-    }
     MissingShipment(p) =>
       base
       .planned(p)
       .finding(
-        "missing", "缺少备货", "没有待发记录，请核实实物后补录",
+        "missing", "缺待发记录", "待发表里找不到这个商品。请先点货，再补上这一行。",
       )
     UnexpectedShipment =>
       base.finding(
-        "unexpected", "单外商品", "原单中没有这件商品，请核对订单归属",
+        "unexpected", "单外商品", "订单里没有这个商品。先查它属于哪张单。",
       )
     DuplicateChange =>
       base.finding(
-        "duplicate_order", "订单重复", "同一商品有多条订单记录，请先确认是否应当合并",
+        "duplicate_order", "订单重复", "订单里同一商品出现了多次。请查原始单据，确认要保留的数量和版本。",
       )
     DuplicateShipment =>
       base.finding(
-        "duplicate_lot", "备货重复", "同一商品有多条待发记录，请排除重复扫码后再合并",
+        "duplicate_lot", "备货重复", "待发表里同一商品占了多行。先查有没有重复扫码，再按实物汇成一行。",
       )
     InvalidChange(issue) => {
       let code = match issue {
@@ -188,7 +188,7 @@ fn order_check(
       base.finding(
         code,
         if code == "split" {
-          "需要拆包"
+          "凑不成整箱"
         } else {
           "订单待核实"
         },
@@ -231,7 +231,9 @@ pub fn check_order(
     return Err(issues)
   }
   if requests.is_empty() {
-    return Err([need_rows("orders", "请提供至少一行订单")])
+    return Err([
+      need_rows("orders", "订单表只有表头，请补上第一笔商品。"),
+    ])
   }
   let by_order = group(requests, c => c.previous.sku)
   let by_lot = group(lots, lot => lot.sku)

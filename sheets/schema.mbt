@@ -22,7 +22,7 @@ fn change(row : Record) -> @packledger.Change raise Invalid {
     "pieces" => KeepPieces
     _ =>
       raise row.problem(
-        "keep", "invalid_keep", "保留箱数填 cases，保留件数填 pieces",
+        "keep", "invalid_keep", "箱数不变填 cases，总件数不变填 pieces",
       )
   }
   let policy : @packledger.Policy = match row.raw("policy") {
@@ -30,7 +30,7 @@ fn change(row : Record) -> @packledger.Change raise Invalid {
     "loose" => AllowLoose
     _ =>
       raise row.problem(
-        "policy", "invalid_policy", "只发整箱填 whole，允许拆包填 loose",
+        "policy", "invalid_policy", "只收整箱填 whole，可以拆包填 loose",
       )
   }
   {

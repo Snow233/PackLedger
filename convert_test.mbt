@@ -248,7 +248,7 @@ test "operator diagnostics retain the information needed to fix an order" {
     (InvalidFactor("crate", -4), ["crate", "-4"]),
     (UnknownUnit("bundle"), ["bundle"]),
     (UnknownInstruction, ["确认", "总件数"]),
-    (ConflictingInstructions, ["多条", "唯一"]),
+    (ConflictingInstructions, ["多条", "只留一条"]),
     (SkuMismatch("blue", "red"), ["blue", "red"]),
     (RevisionMismatch("v13", "v2"), ["v13", "v2"]),
     (RevisedInPlace("rev4"), ["rev4", "新版本"]),

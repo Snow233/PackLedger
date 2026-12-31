@@ -77,15 +77,19 @@ pub(all) struct TraceError {
 pub fn DispatchError::explain(self : DispatchError) -> String {
   match self {
     BadOrder(e) => e.explain()
-    InvalidId(i) => "第 \{i+1} 条记录缺少有效出库单号"
+    InvalidId(i) =>
+      "第 \{i+1} 条记录的出库单号为空或两端有空格"
     ConflictingRecord(id) =>
-      "单号 \{id} 对应不同的发货内容，请核对单号和原记录"
-    UnknownRecord(id) => "冲销前找不到单号 \{id} 的发货记录"
-    BadLot(id, e) => "单号 \{id} 的货品有误，" + e.explain()
-    BadUnit(id, u) =>
-      "单号 \{id} 使用了交付条件不允许的单位 \{u}"
+      "单号 \{id} 已用过，两笔发货的明细不同。更正时请冲销原单，另开新单"
+    UnknownRecord(id) =>
+      "找不到单号 \{id} 先前的发货记录，请查单号和日志顺序"
+    BadLot(id, e) => "单号 \{id} 有误。" + e.explain()
+    BadUnit(id, u) => {
+      let label = if u == "piece" { "散件" } else { u }
+      "单号 \{id} 记了「\{label}」，订单不允许这样发货"
+    }
     RunningTotalOverflow(id) =>
-      "计入单号 \{id} 后，有效已发超过 2147483647 件"
+      "计入单号 \{id} 后，累计发货会超过 2147483647 件"
   }
 }
 

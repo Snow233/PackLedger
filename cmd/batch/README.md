@@ -1,59 +1,63 @@
-# 批量换规核算
+# 用 JSON 批量试算换箱订单
 
-把导出的多笔整箱订单交给 `cmd/batch`。每一笔独立调用 `@packledger.plan`，按输入顺序返回可执行的装箱方案或首个阻塞原因。相同 SKU 可以出现多次，按行号关联原单。此命令只做核算，不发送或修改订单。
+`cmd/batch` 按数组顺序逐笔调用 `@packledger.plan`。同一商品可以在不同订单里出现多次，靠返回的 `row` 找回原单。若要把订单和仓库的待发表对起来，用 [cmd/audit](../audit/README.md)。
 
-## 运行
+## 试两种输入
 
-从项目根目录执行。Node.js 文件和管道入口需要 `process.getBuiltinModule`，已使用 Node.js 26.6 验证。原生版直接传入一个 JSON 参数。
+进入仓库根目录。原生版可以直接接收一个 JSON 参数。用 Node.js 24 或 26 还可以读文件或管道。
 
 ```sh
 moon run cmd/batch --target native -- '[{"sku":"A","cases":20,"old":10,"inner":3,"boxes":4,"keep":"cases","policy":"whole"}]'
 moon run cmd/batch --target js -- --file cmd/batch/example.json
 ```
 
-第二条命令演示一批四笔订单，预期退出码为 1。第一笔保留 20 箱，从 200 件变为 240 件。第二笔保留 200 件且只准整箱发货，余 8 件，再加 4 件才能凑整。第三笔的箱数误写成字符串。第四笔允许拆包，200 件配成 16 箱、2 盒和 2 件。
+[example.json](example.json) 里有四笔订单。第一笔按原箱数发，要备 240 件。第二笔只要 200 件，又要求整箱，最后 8 件装不满一箱。第三笔把 `20` 写成了字符串 `"20"`。第四笔允许拆包，200 件能装成 16 箱、2 盒和 2 件。
 
-## 输入约定
-
-UTF-8 文档的顶层是非空数组，每一项包含下列七个必填字段。未知字段会被拒绝。数字须用十进制 JSON 整数字面量，禁止小数、指数、数字字符串或自动取整。数值和换算结果不得超过 2147483647。
-
-| 字段 | 含义 | 取值 |
-| --- | --- | --- |
-| `sku` | 商品标识 | 无首尾空格的非空字符串 |
-| `cases` | 原订单箱数 | ≥ 0，显式零箱有效 |
-| `old` | 原每箱件数 | ≥ 1 |
-| `inner` | 新每盒件数 | ≥ 1 |
-| `boxes` | 新每箱盒数 | ≥ 1 |
-| `keep` | 保留量 | `cases` 保箱数，`pieces` 保总件数 |
-| `policy` | 出货约束 | `whole` 只发整箱，`loose` 可拆至盒和件 |
-
-此入口将原箱规与新箱规映射到 `r1` 和 `r2`。混合单位原单、自定义层级和版本号可直接调用模块的 `plan(Change)`。
-
-## 输出与错误处理
-
-标准输出为一份 JSON 文档。退出码 0 表示全部通过，1 表示至少一笔被阻塞。两者均返回 `accepted`、`blocked` 和 `rows`，行号 `row` 从 1 开始，无法读取的 `sku` 为 null。
-
-- `ok=true` 的 `plan` 包含原件数 `before`、应发件数 `after`、带符号差额 `delta`、保留量 `kept`、新每箱件数 `piecesPerCase` 和按大单位优先的 `proposal` 列表。数量对象包含 `unit`（箱、盒或 piece）和 `count`。
-- `ok=false` 返回 `error.code`、字段 `field`（`$` 代表整行）和中文 `reason`。业务系统可按错误码分流，无须解析说明文字。格式校验有 `missing`、`unknown`、`type`、`range`、`choice`，换规校验有 `invalid_sku`、`overflow`、`invalid_change` 和 `split_required`。最后一种额外给出余件数 `remainder` 和凑整缺件数 `shortfall`，供人工确认，程序不会自动补货。
-- 退出码 2 表示整份输入不可处理，返回顶层 `error.code` 和 `error.reason`。参数错误为 `usage`，读取或编码错误为 `input`，语法错误及重复键为 `invalid_json`，非数组或空数组为 `invalid_batch`。
-
-例如第二行的实际返回值如下。
+第二条命令会返回 `1`。两笔算出了装法，另外两笔各有一条错误信息。例如第二笔少 4 件才能再装一箱。
 
 ```json
-{"row":2,"sku":"B","ok":false,"error":{"code":"split_required","field":"policy","reason":"按 箱 出货余 8 件，再加 4 件可凑整，须先确认","remainder":8,"shortfall":4}}
+{"row":2,"sku":"B","ok":false,"error":{"code":"split_required","field":"policy","reason":"只发整箱会余 8 件，再加 4 件才能装满。请确认能否拆包或换规格","remainder":8,"shortfall":4}}
 ```
 
-## 应用集成与回归验证
+## 七个字段
 
-先编译一次，之后调用生成的程序。JS 支持把 `-` 作为参数从标准输入读取，避免命令行长度限制。输入和结果整批驻留内存，大文件请按订单拆为多批。业务程序使用参数数组传值，勿拼接 shell 命令。
+输入用 UTF-8，最外层是一个非空数组。每个对象只填下面七项，不能多也不能少。
+
+| 字段 | 填什么 |
+| --- | --- |
+| `sku` | 商品编码。非空字符串，首尾不留空格 |
+| `cases` | 原订单箱数，可以填 0 |
+| `old` | 原包装每箱件数，至少 1 |
+| `inner` | 新包装每盒件数，至少 1 |
+| `boxes` | 新包装每箱盒数，至少 1 |
+| `keep` | `cases` 保留箱数，`pieces` 保留件数 |
+| `policy` | `whole` 只收整箱，`loose` 允许拆到盒或件 |
+
+数字直接写成十进制整数，不加引号、小数点或指数。数值和换算结果上限均为 2,147,483,647。这里用 `r1` 代表旧包装，`r2` 代表新包装。原单里混有整箱和散件、需要自定包装层级或版本号时，可以[直接调用库](../../docs/design.md)。
+
+## 读返回值
+
+程序向标准输出写一份 JSON。退出码为 `0` 时每行都有装法，为 `1` 时有些行需要处理。两种情况下都能读到成功笔数 `accepted`、失败笔数 `blocked` 和逐笔结果 `rows`。`row` 从 1 开始，读不到商品编码时 `sku` 为 `null`。
+
+`ok=true` 时看 `plan`。`before` 是原单件数，`after` 是应发件数，`delta` 是后者减前者。`kept` 记下保留的数量和单位，`piecesPerCase` 是新包装每箱几件。`proposal` 从大到小列分装数量，每项有 `unit` 和 `count`，其中 `piece` 表示散件。
+
+`ok=false` 时看 `error`。按 `code` 处理，`field` 指出要改的字段，`$` 指整行。`reason` 供人阅读。
+
+- `missing`、`unknown`、`type`、`range`、`choice` 分别表示缺字段、多字段、类型错、数值越界和选项无效。
+- `invalid_sku`、`overflow`、`invalid_change` 分别表示编码无效、换算溢出或包装变更有误。
+- `split_required` 表示整箱装不完。`remainder` 是余件数，`shortfall` 是凑满下一箱还差的件数。
+
+退出码为 `2` 时整批没法处理，读顶层的 `error.code` 和 `error.reason`。`usage` 表示命令参数有误，`input` 表示文件读取或编码有误，`invalid_json` 包括语法错和键名重复，`invalid_batch` 表示数组为空或顶层类型不对。
+
+## 从 Node.js 调用
+
+先编译，再用参数 `-` 从标准输入传订单。程序会把整批输入和输出留在内存中，大文件按订单分批传入。
 
 ```sh
 moon build cmd/batch --target js
 moon build cmd/batch --target native
 node cmd/batch/check.mjs
 ```
-
-[check.mjs](check.mjs) 用 Node 标准库演示如何处理各退出码、读取 JSON、核对两端结果并验证 4096 行管道输出完整性。下列最小调用适合小批次，调用方可按估计的输出大小调整缓冲区。
 
 ```js
 import { spawnSync } from 'node:child_process';
@@ -70,4 +74,4 @@ function planOrders(orders) {
 }
 ```
 
-原生程序可按相同协议调用 `_build/native/debug/build/cmd/batch/batch.exe`，将完整 JSON 作为首个参数。
+这段示例为输出预留了 8 MiB 缓冲区。原生版路径是 `_build/native/debug/build/cmd/batch/batch.exe`，把整个 JSON 作为首个参数传入。[集成测试](check.mjs)比较两种后端的结果，也会检查 4,096 行管道输出的末行。

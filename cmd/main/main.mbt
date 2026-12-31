@@ -17,12 +17,22 @@ fn decide(
   let instructions : Array[@packledger.Invariant] = match invariant {
     "cases" => [KeepCount("箱")]
     "pieces" => [KeepPieces]
-    _ => return Err(Choice("保留量请选择 cases 或 pieces"))
+    _ =>
+      return Err(
+        Choice(
+          "第 5 个参数填 cases 或 pieces，分别保留箱数或件数",
+        ),
+      )
   }
   let mode : @packledger.Policy = match policy {
     "whole" => WholeOnly
     "loose" => AllowLoose
-    _ => return Err(Choice("拆包规则请选择 whole 或 loose"))
+    _ =>
+      return Err(
+        Choice(
+          "第 6 个参数填 whole 或 loose，分别表示只发整箱或允许拆包",
+        ),
+      )
   }
   let target : @packledger.Spec = {
     sku: "A",
@@ -53,7 +63,7 @@ fn decide(
 fn render(result : Result[@packledger.Plan, Problem]) -> (String, Int32) {
   match result {
     Err(Choice(message)) => (message, 2)
-    Err(Order(issue)) => ("待确认  " + issue.explain(), 1)
+    Err(Order(issue)) => (issue.explain(), 1)
     Ok(p) => {
       let qty = p.kept.count
       let label = if p.kept.unit == "piece" { "件" } else { p.kept.unit }
@@ -62,10 +72,17 @@ fn render(result : Result[@packledger.Plan, Problem]) -> (String, Int32) {
         let unit = if item.unit == "piece" { "件" } else { item.unit }
         parts.push("\{item.count} \{unit}")
       }
+      let change = if p.delta > 0 {
+        "比原单多 \{p.delta} 件"
+      } else if p.delta < 0 {
+        "比原单少 \{-p.delta} 件"
+      } else {
+        "件数不变"
+      }
       let text = [
-        "保留 \{qty} \{label}  |  新箱规 \{p.ship_factor} 件/箱",
-        "原单 \{p.before} 件  |  应发 \{p.after} 件  |  变动 \{p.delta} 件",
-        "装箱方案  " + parts.join(" + "),
+        "按 \{qty} \{label}发货，每箱 \{p.ship_factor} 件",
+        "原单 \{p.before} 件，应发 \{p.after} 件，\{change}",
+        "分装  " + parts.join(" + "),
       ].join("\n")
       (text, 0)
     }
@@ -76,8 +93,9 @@ fn render(result : Result[@packledger.Plan, Problem]) -> (String, Int32) {
 fn usage() -> String {
   [
     "moon run cmd/main -- 原箱数 原每箱件数 新每盒件数 新每箱盒数 cases|pieces whole|loose",
-    "cases 保留箱数，pieces 保留件数。whole 只发整箱，loose 允许拆包。",
-    "例如  moon run cmd/main -- 20 10 3 4 pieces loose", "退出码  0 成功  1 订单待确认  2 参数错误",
+    "第 5 个参数决定保留哪个数。cases 按箱数，pieces 按件数。\n第 6 个参数决定怎么装。whole 只发整箱，loose 可以拆包。",
+    "试算 200 件，允许拆包", "  moon run cmd/main -- 20 10 3 4 pieces loose",
+    "退出码  0 算出方案  1 无法按要求装箱  2 参数有误",
   ].join("\n")
 }
 
@@ -89,8 +107,9 @@ fn command(args : Array[String]) -> (String, Int32) {
       let (b, _) = render(decide(20, 10, 3, 4, "pieces", "loose"))
       let (c, _) = render(decide(20, 10, 3, 4, "pieces", "whole"))
       let text = [
-        "样例  A  |  箱数不变", a, "\n样例  B  |  总件数不变，允许拆包",
-        b, "\n样例  C  |  总件数不变，只发整箱", c,
+        "原单 20 箱，每箱 10 件。新包装每盒 3 件，每箱 4 盒。\n",
+        "保留箱数", a, "\n保留件数，允许拆包", b, "\n保留件数，只收整箱",
+        c,
       ].join("\n")
       (text, 0)
     }
@@ -101,7 +120,9 @@ fn command(args : Array[String]) -> (String, Int32) {
       ]
       let values : Array[Int32] = []
       for i, raw in [n, old, inner, boxes] {
-        let message = fields[i] + "须为 0 至 2147483647 的十进制整数"
+        let minimum = if i == 0 { 0 } else { 1 }
+        let message = fields[i] +
+          "请填 \{minimum} 到 2147483647 之间的整数"
         for ch in raw {
           if ch < '0' || ch > '9' {
             return (message, 2)

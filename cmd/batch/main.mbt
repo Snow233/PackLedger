@@ -7,14 +7,14 @@ priv suberror InputError {
 fn required(row : Map[String, Json], key : String) -> Json raise InputError {
   match row.get(key) {
     Some(v) => v
-    None => raise Field(key, "missing", "缺少必填字段")
+    None => raise Field(key, "missing", "请补上字段 \{key}")
   }
 }
 
 ///|
 fn label(row : Map[String, Json], key : String) -> String raise InputError {
   guard required(row, key) is String(s) else {
-    raise Field(key, "type", "字段必须为字符串")
+    raise Field(key, "type", "\{key} 的值要用双引号括起来")
   }
   s
 }
@@ -27,16 +27,21 @@ fn integer(
   minimum : Int32,
 ) -> Int32 raise InputError {
   guard required(row, key) is Number(_, repr=Some(s)) else {
-    raise Field(key, "type", "字段必须为 JSON 整数")
+    raise Field(key, "type", "\{key} 要填整数，数字外不要加引号")
   }
   if s.contains(".") || s.contains("e") || s.contains("E") {
-    raise Field(key, "type", "请使用十进制整数，例如 10")
+    raise Field(
+      key, "type", "请直接写整数，如 10。不要带小数点或指数",
+    )
   }
   let n = @string.parse_int(s, radix=10) catch {
-    _ => raise Field(key, "range", "整数超出 32 位范围")
+    _ =>
+      raise Field(
+        key, "range", "这个数超出 32 位整数范围，最大可填 2147483647",
+      )
   }
   if n < minimum {
-    raise Field(key, "range", "最小允许值为 \{minimum}")
+    raise Field(key, "range", "\{key} 至少要填 \{minimum}")
   }
   n
 }
@@ -46,7 +51,10 @@ fn decode(row : Map[String, Json]) -> @packledger.Change raise InputError {
   for key in row.keys() {
     match key {
       "sku" | "cases" | "old" | "inner" | "boxes" | "keep" | "policy" => ()
-      _ => raise Field(key, "unknown", "不支持此字段，请核对列名")
+      _ =>
+        raise Field(
+          key, "unknown", "请检查字段名的拼写，删去模板以外的字段",
+        )
     }
   }
   let sku = label(row, "sku")
@@ -57,12 +65,18 @@ fn decode(row : Map[String, Json]) -> @packledger.Change raise InputError {
   let keep : @packledger.Invariant = match label(row, "keep") {
     "cases" => KeepCount("箱")
     "pieces" => KeepPieces
-    _ => raise Field("keep", "choice", "请选择 cases 或 pieces")
+    _ =>
+      raise Field(
+        "keep", "choice", "保留箱数填 cases，保留件数填 pieces",
+      )
   }
   let policy : @packledger.Policy = match label(row, "policy") {
     "whole" => WholeOnly
     "loose" => AllowLoose
-    _ => raise Field("policy", "choice", "请选择 whole 或 loose")
+    _ =>
+      raise Field(
+        "policy", "choice", "只发整箱填 whole，允许拆包填 loose",
+      )
   }
   {
     previous: { sku, revision: "r1", layers: [{ unit: "箱", count: old, }], },
@@ -89,7 +103,7 @@ fn evaluate(item : Json) -> Result[Json, Json] {
     return Err({
       "code": "type",
       "field": "$",
-      "reason": "每行必须为一个对象",
+      "reason": "数组里的每一项都要写成一个订单对象",
     })
   }
   let change = decode(row) catch {
@@ -151,7 +165,9 @@ fn batch(input : String) -> (Json, Int32) {
     e => return failure("invalid_json", e.to_string())
   }
   guard doc is Array(items) && !items.is_empty() else {
-    return failure("invalid_batch", "请提供非空的订单数组")
+    return failure(
+      "invalid_batch", "请用 JSON 数组传入至少一笔订单",
+    )
   }
   let rows : Array[Json] = []
   let mut blocked = 0
@@ -221,7 +237,9 @@ fn run(args : Array[String]) -> (Json, Int32) {
     [_, _, "-"] | [_, _, "--file", _] => {
       let input = read_input(args[args.length() - 1])
       if input == "\u0000" {
-        failure("input", "请检查输入路径、读取权限与 UTF-8 编码")
+        failure(
+          "input", "读不到订单。请检查路径、读取权限和 UTF-8 编码",
+        )
       } else {
         batch(input)
       }
@@ -229,7 +247,7 @@ fn run(args : Array[String]) -> (Json, Int32) {
     [_, _, input] => batch(input)
     _ =>
       failure(
-        "usage", "请传入一个 JSON 参数、- 或 --file 文件路径",
+        "usage", "直接传 JSON 数组，用 - 读标准输入，或用 --file 指定文件路径",
       )
   }
 }
@@ -239,7 +257,10 @@ fn run(args : Array[String]) -> (Json, Int32) {
 fn run(args : Array[String]) -> (Json, Int32) {
   match args {
     [_, input] => batch(input)
-    _ => failure("usage", "请传入一个 JSON 数组参数")
+    _ =>
+      failure(
+        "usage", "请把整批订单写成一个 JSON 数组，作为唯一参数传入",
+      )
   }
 }
 

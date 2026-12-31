@@ -45,7 +45,7 @@ fn event(row : Record) -> @packledger.Dispatch raise Invalid {
       for key in staged_fields {
         if !row.raw(key).is_empty() {
           raise row.problem(
-            key, "void_payload", "冲销只填写 action 和 id，其他单元格须留空",
+            key, "void_payload", "冲销时只填 void 和原单号，其余格子留空，别填 0",
           )
         }
       }
@@ -53,7 +53,7 @@ fn event(row : Record) -> @packledger.Dispatch raise Invalid {
     }
     _ =>
       raise row.problem(
-        "action", "invalid_action", "发货填 send，整笔冲销填 void",
+        "action", "invalid_action", "登记发货用 send，冲销整笔用 void",
       )
   }
 }
@@ -116,7 +116,11 @@ pub fn check_dispatch(
   }
   guard requests is [order] else {
     if requests.is_empty() {
-      return Err([need_rows("orders", "分批出库需要一行订单")])
+      return Err([
+        need_rows(
+          "orders", "缺少订单，请在表头下填一行商品和包装信息",
+        ),
+      ])
     }
     return Err([
       locate(
@@ -124,7 +128,7 @@ pub fn check_dispatch(
         "orders",
         "sku",
         "multiple_orders",
-        "一个出库日志只对应一行订单",
+        "这份日志只能核对一行订单。请把其他订单和对应的日志分开",
       ),
     ])
   }

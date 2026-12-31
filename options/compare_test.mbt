@@ -64,9 +64,11 @@ test "a mixed order compared with two new revisions stays unchanged" {
   assert_true(req.amounts[0].count == 19 && req.amounts[1].count == 10)
   assert_true(versions[0].layers[1].count == 4)
   let summary = c.summary()
-  assert_true(summary.contains("少 8 件，超出容差"))
-  assert_true(summary.contains("多 4 件，容差内，需客户确认"))
-  assert_true(summary.contains("无差额，件数相符，需确认版本"))
+  assert_true(summary.contains("少 8 件，超出允许范围"))
+  assert_true(
+    summary.contains("多 4 件，在允许范围内，须先问客户"),
+  )
+  assert_true(summary.contains("件数正好，请确认包装版本"))
 }
 
 ///|

@@ -88,7 +88,7 @@ fn tokenize(
       cells.push(cell.to_string())
       if cells.length() >= width {
         raise bad(
-          "extra_column", "列数过多，请核对分隔符和带逗号的字段",
+          "extra_column", "这一行的列太多。请查多余的分隔符，字段里有分隔符时用双引号括起来",
         )
       }
       cell.reset()
@@ -101,17 +101,21 @@ fn tokenize(
       } else if cell.is_empty() {
         quoted = true
       } else {
-        raise bad("stray_quote", "引号必须从字段开头开始")
+        raise bad(
+          "stray_quote", "双引号要放在这一格的开头。内容里的双引号要连写两次",
+        )
       }
     } else if closed {
-      raise bad("after_quote", "结束引号后只能紧跟分隔符或行尾")
+      raise bad(
+        "after_quote", "右引号后多了字符。字段结束后直接分列或换行",
+      )
     } else {
       cell.write_char(c)
     }
   }
   if quoted {
     raise bad(
-      "open_quote", "缺少结束引号，每条记录须在同一行内",
+      "open_quote", "少了右引号。请把整条记录写在同一行",
     )
   }
   cells.push(cell.to_string())
@@ -134,7 +138,7 @@ fn header(
         column: i + 1,
         field: "",
         code: "unknown_header",
-        message: "不认识的列名，请按模板填写 " +
+        message: "列名和模板对不上。这张表需要这些列 " +
         required.join(", "),
       })
     }
@@ -145,7 +149,7 @@ fn header(
         column: i + 1,
         field: name,
         code: "duplicate_header",
-        message: "同一列名只能出现一次",
+        message: "这一列重名了，请对照模板改表头",
       })
     }
     columns[name] = i
@@ -158,7 +162,7 @@ fn header(
         column: fields.length() + 1,
         field: name,
         code: "missing_header",
-        message: "缺少必填列 " + name,
+        message: "表头少了这一列 " + name,
       })
     }
   }
@@ -218,7 +222,7 @@ fn[T] read(
             column: cells.length() + 1,
             field: "",
             code: "short_row",
-            message: "缺少列，数量为零时请明确填写 0",
+            message: "这一行只有 \{cells.length()} 列，表头有 \{required.length()} 列。请补齐缺的格子",
           })
           continue
         }
@@ -240,7 +244,7 @@ fn[T] read(
       column: 1,
       field: "",
       code: "empty_sheet",
-      message: "请先提供表头 " + required.join(","),
+      message: "表格为空，请先填表头 " + required.join(","),
     })
   }
   rows
@@ -258,13 +262,13 @@ fn Record::name(self : Record, field : String) -> String raise Invalid {
   let text = self.raw(field)
   if text.is_empty() || text.trim().length() != text.length() {
     raise self.problem(
-      field, "invalid_name", "标识不能为空或含首尾空白",
+      field, "invalid_name", "请填好这一格，并去掉首尾的空白",
     )
   }
   for c in text {
     if c.is_control() || c == '\uFEFF' || c == '\u2028' || c == '\u2029' {
       raise self.problem(
-        field, "invalid_name", "标识含有控制字符或隐藏换行",
+        field, "invalid_name", "这一格有隐藏字符或换行，请重新输入",
       )
     }
   }
@@ -278,23 +282,38 @@ fn Record::number(
   min~ : Int32 = 0,
 ) -> Int32 raise Invalid {
   let text = self.raw(field)
+  fn minimum_hint() -> String {
+    let name = match field {
+      "old" => "原包装每箱件数"
+      "inner" => "每盒件数"
+      "boxes" => "每箱盒数"
+      _ => "包装倍率"
+    }
+    "\{name}至少填 \{min}"
+  }
   if text.is_empty() {
-    raise self.problem(
-      field, "empty_quantity", "数量不能为空，确认为零时请填 0",
-    )
+    let hint = if min == 0 {
+      "数量漏填了。确定为零时请填 0"
+    } else {
+      minimum_hint()
+    }
+    raise self.problem(field, "empty_quantity", hint)
   }
   for c in text {
     if !c.is_ascii_digit() {
       raise self.problem(
-        field, "invalid_integer", "请使用十进制非负整数，不带空格、小数或千位分隔符",
+        field, "invalid_integer", "只填数字 0 到 9，不带空格、符号、小数点或千位分隔符",
       )
     }
   }
   let n = @string.parse_int(text, radix=10) catch {
-    _ => raise self.problem(field, "range", "数量不得大于 2147483647")
+    _ =>
+      raise self.problem(
+        field, "range", "数值太大，最多可填 2147483647",
+      )
   }
   if n < min {
-    raise self.problem(field, "range", "包装倍率必须大于零")
+    raise self.problem(field, "range", minimum_hint())
   }
   n
 }

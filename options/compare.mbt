@@ -173,31 +173,29 @@ pub fn compare(
 /// Human-readable notes for a review conversation. Never triggers a dispatch.
 pub fn Comparison::summary(self : Comparison) -> String {
   let unit = self.ship_unit
-  let lines = [
-    "商品 \{self.sku}，原单 \{self.requested} 件。以下方案仅供复核。",
-  ]
+  let lines = ["\{self.sku}  原单 \{self.requested} 件"]
   for v in self.versions {
-    lines.push("版本 \{v.revision}，每\{unit} \{v.pack_size} 件")
+    lines.push("\{v.revision}  每\{unit} \{v.pack_size} 件")
     for c in v.choices {
       let status = match c.decision {
-        Exact => "件数相符，需确认版本"
-        Confirm => "容差内，需客户确认"
-        OutsideTolerance => "超出容差，不可采用"
+        Exact => "请确认包装版本"
+        Confirm => "在允许范围内，须先问客户"
+        OutsideTolerance => "超出允许范围"
       }
       let delta = if c.delta < 0 {
         "少 \{-c.delta} 件"
       } else if c.delta > 0 {
         "多 \{c.delta} 件"
       } else {
-        "无差额"
+        "件数正好"
       }
       lines.push(
-        "  \{c.packs} \{unit}共 \{c.pieces} 件，\{delta}，\{status}",
+        "  \{c.packs} \{unit}，共 \{c.pieces} 件，\{delta}，\{status}",
       )
     }
     if v.overflow_gap is Some(gap) {
       lines.push(
-        "  再加 \{gap} 件会超出计数上限，已排除向上方案",
+        "  再加 \{gap} 件会超出计数上限，无法再凑一整包",
       )
     }
   }

@@ -1,6 +1,8 @@
-# 从表格文本生成核对报告
+# 在 MoonBit 里读两张表
 
-在调用方用 `moon add Snow233/packledger` 安装主模块。将下面的配置和测试保存到同一测试目录（例如 `loading`）下的 `moon.pkg` 与 `example_test.mbt`，运行 `moon test .`。示例用一个商品演示怎样定位少备的 12 件。
+下面的订单要 20 箱，仓库备了 19 箱。包 `@sheets` 接收两段 CSV 或 TSV 文本。先看报告里差了几件，再按 `refs` 找回原表中的那一行。
+
+在调用方运行 `moon add Snow233/packledger`，新建 `loading` 目录。把下面两段分别存成 `moon.pkg` 和 `example_test.mbt`，进入该目录运行 `moon test .`。
 
 ```moonbit-package
 import {
@@ -21,7 +23,7 @@ test "find the row to recount before loading a truck" {
   assert_true(row.code == "short" && row.delta == Some(-12))
   assert_true(row.refs[1].source == "staged" && row.refs[1].line == 2)
   assert_true(report.csv().contains("少备"))
-  // A new physical reading, with the original order held fixed.
+  // 第二次点到 20 箱，仍用原先那张订单。
   let recounted = "sku,revision,cases,boxes,pieces\nA,v2,20,0,0"
   guard @sheets.recheck_order(orders, staged, recounted) is Ok(change) else {
     fail("invalid recount")
@@ -32,10 +34,26 @@ test "find the row to recount before loading a truck" {
 }
 ```
 
-`check_order(orders, staged)` 和 `check_inventory(catalog, book, counted)` 返回 `Result[Review, Array[Diagnostic]]`。`check_dispatch(orders, events)` 返回 `Result[Journal, Array[Diagnostic]]`。三个函数只接收字符串，不访问文件系统。`Ok` 表示获得报告，调用方还需读取 `clear`。报告可调用 `csv()`，也能使用 MoonBit 标准库的 `@json.to_json` 转换。
+## 看报告还是看错误
 
-装车报告的 `revision` 是可唯一确定的订单目标版本，`observed_revision` 是实际备货版本。无法确定的版本保留空串。盘点报告的 `revision` 来自库位、商品和版本的组合键。缺少实物记录时不会填充 `observed_revision`。
+| 调用 | 成功时拿到的类型 | 先看哪一项 |
+| --- | --- | --- |
+| `check_order(orders, staged)` | `Review` | `rows` 按商品列出备货结果 |
+| `check_inventory(catalog, book, counted)` | `Review` | 同一商品要分版本和库位看 |
+| `check_dispatch(orders, events)` | `Journal` | `steps` 逐笔列出增减和累计件数 |
+| `recheck_order(orders, previous, current)` | `Recount` | 对照两次备货 |
+| `recheck_inventory(catalog, book, previous, current)` | `Recount` | 对照同一盘点时点的两份实盘表 |
 
-复点使用 `recheck_order(orders, previous, current)` 或 `recheck_inventory(catalog, book, previous, current)`，返回 `Result[Recount, Array[Diagnostic]]`。两次核对共用同一份基准，`rows` 只列出至少一轮有问题的项目。上轮问题数等于 `resolved + pending + removed`，本轮问题数等于 `introduced + pending`。本轮无差异且没有上轮未再列出的项目，复点报告才通过。可用 `csv()` 导出两轮结果。
+这五个函数只读传入的字符串。拿到 `Ok(report)` 后再查 `report.clear`。上例第一次读表能出报告，`clear` 为假，`delta` 是 `Some(-12)`。缺少整行记录时，差额无从计算，`delta` 是 `None`。
 
-[表头、退出码与示例文件](../cmd/audit/README.md) · [完整公开类型](pkg.generated.mbti)
+读不到完整报告时返回 `Err(Array[Diagnostic])`。每条诊断的 `source` 是表名，`line` 和 `column` 从 1 开始。上轮待发表或实盘表报错时，表名分别是 `previous_staged`、`previous_counted`。三种报告都能调用 `csv()`，也能用 `@json.to_json` 转换。
+
+## 版本和复点
+
+装车时，`revision` 取订单要求的版本，`observed_revision` 取实物版本。哪一侧不能唯一确定，那一侧就留空串。盘点时，`revision` 和商品、库位一起定位一行。没找到实物记录，`observed_revision` 留空。
+
+复点的两轮共用一份订单或一套规格和账面。两轮都相符的行会略过。看 `previous` 和 `current` 可以分别取回两轮的结果和原始行号。
+
+上轮问题数是 `resolved + pending + removed`，本轮问题数是 `introduced + pending`。上轮多出一件单外商品，本轮整行消失时，`removed` 加一。即使本轮各行都对，也得先查清那件货的去向。只有本轮相符且 `removed == 0`，复点报告的 `clear` 才为真。
+
+[表头和样单](../cmd/audit/README.md) · [接口类型](pkg.generated.mbti)
