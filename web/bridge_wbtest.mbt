@@ -245,3 +245,60 @@ test "reject bad candidate rows, unsafe factors, negative tolerance and overflow
     },
   )
 }
+
+///|
+test "typed bridge returns a complete journal or diagnostics, including CSV mode" {
+  let orders = "sku,from,to,cases,old,inner,boxes,keep,policy\nA,v1,v2,1,10,3,4,cases,whole"
+  let log = "action,id,sku,revision,cases,boxes,pieces\n"
+  let event = log + "send,t1,A,v2,1,0,0"
+  assert_true(
+    read(audit("dispatch", orders, log, "", "json"))
+    is { "clear": false, "remaining": 12, .. },
+  )
+  assert_true(
+    read(audit("dispatch", orders, event, "", "json"))
+    is { "clear": true, "remaining": 0, .. },
+  )
+  assert_true(audit("dispatch", orders, event, "", "csv").contains("已发足"))
+  assert_true(
+    read(audit("dispatch", orders, event, "unexpected", "json"))
+    is { "errors": [{ "code": "usage", .. }], .. },
+  )
+  assert_true(
+    read(audit("dispatch", orders, log + "void,none,,,,,", "", "csv"))
+    is { "errors": [{ "code": "unknown_record", .. }], .. },
+  )
+}
+
+///|
+test "inventory passes exactly three sheets and preserves an explicit zero" {
+  let spec = "sku,revision,inner,boxes\nX,02,2,6"
+  let head = "location,sku,revision,cases,boxes,pieces\n"
+  let seen = head + "N,X,02,0,0,0"
+  assert_true(
+    read(audit("inventory", spec, seen, seen, "json"))
+    is { "rows": [{ "code": "ok", "actual": 0, .. }], .. },
+  )
+  assert_true(
+    read(audit("inventory", spec, seen, head, "json"))
+    is { "rows": [{ "code": "uncounted", .. }], .. },
+  )
+  assert_true(
+    read(audit("inventory", spec, seen, "", "json"))
+    is { "errors": [{ "source": "counted", .. }], .. },
+  )
+}
+
+///|
+test "legacy dispatch and comparisons reject malformed quantities" {
+  for
+    doc in [
+      dispatch("20", "10", "3", "4", "", "0", "no"),
+      dispatch("20", "10", "0", "4", "7", "5", "no"),
+      dispatch("20", "10", "3", "4", "7", "5", "maybe"),
+      dispatch("20", "10", "3", "4", "2147483647", "0", "no"),
+      alternatives("1", "0", "[]", "0", "0"),
+    ] {
+    assert_true(read(doc) is { "error": _, .. })
+  }
+}
