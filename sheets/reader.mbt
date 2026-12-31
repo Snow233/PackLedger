@@ -1,7 +1,6 @@
 ///|
-/// Physical line and field column start at 1. A syntax error has no field name.
-/// The source is a role (orders, staged, catalog, book, counted or events),
-/// never a local path. Diagnostics do not echo cell values.
+/// `source` 是表名，`line` 是原文行号，`column` 是这一行的列序号，两者都从 1 开始。
+/// 解析引号或分隔符时可能还不知道字段名，此时 `field` 留空。用 `code` 区分错误，`message` 供人阅读。
 #derive(Eq, ToJson)
 pub(all) struct Diagnostic {
   source : String

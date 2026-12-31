@@ -1,5 +1,5 @@
 ///|
-/// A bin snapshot holds a single SKU and a single revision at one location.
+/// 一次盘点中某个库位的一种商品、一个版本。账面和实盘都用这个类型。
 #derive(Eq)
 pub(all) struct Bin {
   location : String
@@ -7,8 +7,8 @@ pub(all) struct Bin {
 }
 
 ///|
-/// Variance = counted minus book. Missing data differs from explicit zero.
-/// No cross-bin, cross-product or cross-revision compensation is performed.
+/// `Variance(book, counted, delta)` 里的差额等于实盘减账面。
+/// 缺少实盘记录时返回 `Uncounted(book)`，明确填了 0 则按零库存计算。
 #derive(Eq)
 pub(all) enum Finding {
   Balanced(Int32)
@@ -26,6 +26,7 @@ pub(all) enum Finding {
 }
 
 ///|
+/// 按商品、版本和库位定位的盘点结果。不同库位的盈亏分开列出。
 #derive(Eq)
 pub(all) struct StockRow {
   sku : String
@@ -81,8 +82,8 @@ fn assess(
 }
 
 ///|
-/// Returns rows in ledger order followed by unlisted observations in first-seen
-/// order. Each identity is a tuple, so separators in caller IDs do not collide.
+/// 比较同一时点的账面与实盘。按账面顺序输出，账外记录按出现顺序附在最后。
+/// 只检查两份记录中出现的组合。同一商品、版本在规格表中重复出现会得到 `AmbiguousSpec`。
 pub fn stocktake(
   specs : Array[Spec],
   book : Array[Bin],

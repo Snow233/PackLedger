@@ -1,6 +1,6 @@
 ///|
-/// Partial fits are errors. The diagnostic lists the best available allocation
-/// and the count still unassigned, never a rounded shipment.
+/// `InvalidGoods` 指向货品或箱规，`InvalidLimits` 指向可用包装数量。
+/// `Unassigned(packed, rest)` 保留尽可能多装货后的明细和未装件数。
 #derive(Eq)
 pub(all) enum FitError {
   InvalidGoods(Issue)
@@ -9,8 +9,8 @@ pub(all) enum FitError {
 }
 
 ///|
-/// One independent alternative, never a shopping list to combine.
-/// The increment is in packages of this unit. The replacement lot fits exactly.
+/// 单独补一种包装就能装完的方案。`extra` 是最少补几个，`new_limit` 是补完的上限，
+/// `replacement` 是整批货按新上限重新分装的结果。
 #derive(Eq)
 pub(all) struct TopUp {
   extra : Quantity
@@ -19,8 +19,8 @@ pub(all) struct TopUp {
 }
 
 ///|
-/// A materials estimate is NOT a shipping instruction. A nonzero remainder
-/// means the current allocation is incomplete, even when remedies exist.
+/// `allocated` 是手头的包装能装下的部分。只有 `unassigned == 0` 才表示当下够用。
+/// `alternatives` 里的每一条都能单独装完，任选其一即可。
 #derive(Eq)
 pub(all) struct MaterialPlan {
   requested : Int32
@@ -97,10 +97,8 @@ fn Budget::allocate(self : Budget, substitute : Quantity?) -> (Lot, Int32) {
 }
 
 ///|
-/// Repack mixed quantities within one revision, respecting a per-unit budget.
-/// Each entry of limits is a maximum number of packages, not a piece total.
-/// Omitted units cannot be used; specify piece explicitly to allow loose pieces.
-/// Larger units have priority, independent of the order of the budget rows.
+/// 在同一包装版本内从大到小分装，装不完时返回 `Err(Unassigned(...))`。
+/// `limits` 逐项写最多能用几个包。省略某个单位就禁用它，允许散件时要列出 `piece`。
 pub fn repack(spec : Spec, goods : Lot, limits : Lot) -> Result[Lot, FitError] {
   let b = match budget(spec, goods, limits) {
     Err(e) => return Err(e)
@@ -115,9 +113,8 @@ pub fn repack(spec : Spec, goods : Lot, limits : Lot) -> Result[Lot, FitError] {
 }
 
 ///|
-/// Compute the smallest increase to each individual, explicitly enabled limit
-/// that would fit all goods. Zero enables a tier with no stock. Omission forbids it.
-/// See docs/materials.md for the lower bound and the divisibility argument.
+/// 先算现有包装能装几件，再逐项试算仅补一种包装时最少要补几个。
+/// 上限填 0 仍可补货，省略该级就不会建议补它。计算依据见仓库里的 `docs/materials.md`。
 pub fn material_plan(
   spec : Spec,
   goods : Lot,

@@ -28,8 +28,8 @@ fn line(out : StringBuilder, values : Array[String]) -> Unit {
 }
 
 ///|
-/// A UTF-8 spreadsheet report with a BOM and CRLF. Missing quantities are blank.
-/// This export is a report, not a replacement for a verified input manifest.
+/// 将装车或盘点报告写成带 BOM 的 UTF-8 CSV，用 CRLF 换行。无法换算的件数留空。
+/// 可能被表格软件当成公式的文本会加单引号，原始编码可从结构化报告中读取。
 pub fn Review::csv(self : Review) -> String {
   let out = StringBuilder()
   let inventory = self.kind == "inventory"
@@ -93,9 +93,7 @@ pub fn Review::csv(self : Review) -> String {
 }
 
 ///|
-/// All event rows are included, followed by one explicit closing balance.
-/// A header-only event log still has a balance; excess and shortage never share
-/// one unsigned column.
+/// 按日志顺序导出逐笔记录，末行单列结余。即使日志只有表头，也会写出应发、欠发和超发件数。
 pub fn Journal::csv(self : Journal) -> String {
   let out = StringBuilder()
   out.write_string("\uFEFF")
@@ -166,8 +164,7 @@ fn reading_columns(value : Check?) -> Array[String] {
 }
 
 ///|
-/// The CSV contains all issue transitions and both sets of source references.
-/// Untouched matching rows are omitted. A missing reading has blank cells.
+/// 并排列出两轮结论、数量和原表行号。缺记录的一侧留空，两轮都相符的项目略过。
 pub fn Recount::csv(self : Recount) -> String {
   let out = StringBuilder()
   out.write_string("\uFEFF")

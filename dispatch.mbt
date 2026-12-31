@@ -1,6 +1,6 @@
 ///|
-/// A shipment ID is stable across retries and may never be recycled.
-/// Void reverses the recorded shipment once. Corrected stock uses a new ID.
+/// `Send(id, lot)` 记一笔发货，`Void(id)` 冲销整笔。重复传原单只算一次。
+/// 更正已冲销的记录时，要为新记录另取单号。
 #derive(Eq)
 pub(all) enum Dispatch {
   Send(String, Lot)
@@ -8,6 +8,7 @@ pub(all) enum Dispatch {
 }
 
 ///|
+/// 发货或冲销无法入账的原因。`ConflictingRecord` 表示单号已用过，明细却不同。
 #derive(Eq)
 pub(all) enum DispatchError {
   BadOrder(Issue)
@@ -20,8 +21,8 @@ pub(all) enum DispatchError {
 }
 
 ///|
-/// Progress for one order and one SKU. Outstanding is a packing suggestion
-/// for the unmet part of the order; excess is never subtracted from another SKU.
+/// 一笔订单的出库进度。`sent` 已扣除冲销，`remaining` 和 `excess` 分别为欠发和超发件数。
+/// `outstanding` 给出欠发部分的装法。`active` 和 `voided` 分开列出有效单号和已冲销单号。
 #derive(Eq)
 pub(all) struct Progress {
   expected : Plan
@@ -35,8 +36,7 @@ pub(all) struct Progress {
 }
 
 ///|
-/// The effect of one event. A zero-quantity send still has kind Shipped.
-/// Exact retries never change the balance, even after a reversal.
+/// 逐笔区分发货、冲销和原样重传。首次发出 0 件仍是 `Shipped`，重传才是 `Replay`。
 #derive(Eq)
 pub(all) enum Movement {
   Shipped
@@ -45,8 +45,7 @@ pub(all) enum Movement {
 }
 
 ///|
-/// Signed piece delta and cumulative effective piece count after this event.
-/// Steps retain the input order, including all retries.
+/// `delta` 是本笔计入的件数，冲销时为负或零。`sent` 是本笔之后的累计已发件数。
 #derive(Eq)
 pub(all) struct DispatchStep {
   id : String
@@ -56,7 +55,7 @@ pub(all) struct DispatchStep {
 }
 
 ///|
-/// The final order balance and the steps that explain it.
+/// `steps` 和输入日志一一对应，包括重复记录。`progress` 是读完全部日志后的出库进度。
 #derive(Eq)
 pub(all) struct Trace {
   progress : Progress
@@ -64,8 +63,8 @@ pub(all) struct Trace {
 }
 
 ///|
-/// The zero-based event index is absent only when the order itself is invalid.
-/// An invalid log never returns a seemingly usable prefix.
+/// `index` 从 0 开始，指向第一笔无效记录。订单本身出错时为 `None`。
+/// 出现错误时整次计算失败，不会把之前几笔的累计数当成最终结果。
 #derive(Eq)
 pub(all) struct TraceError {
   index : Int32?
@@ -73,7 +72,7 @@ pub(all) struct TraceError {
 }
 
 ///|
-/// Explain a failed shipment or reversal to the operator.
+/// 给出出错的单号或位置，并说明原因。程序处理时可直接匹配 `DispatchError`。
 pub fn DispatchError::explain(self : DispatchError) -> String {
   match self {
     BadOrder(e) => e.explain()
@@ -94,7 +93,8 @@ pub fn DispatchError::explain(self : DispatchError) -> String {
 }
 
 ///|
-/// Replay events in order without retaining a per-event history.
+/// 按传入顺序计算一行订单的发货余额。每次传完整日志，函数不保存上次的结果。
+/// 同单号重传时，`Lot` 的商品、版本、数量和单位顺序都要和原单一致。
 pub fn dispatch_progress(
   change : Change,
   events : Array[Dispatch],
@@ -106,8 +106,7 @@ pub fn dispatch_progress(
 }
 
 ///|
-/// Audit every event in a single pass. This is equivalent to dispatch_progress
-/// plus the signed movement and running total for each input event.
+/// 在返回最终余额的同时列出每笔变动。用 `steps[i]` 可以查到第 i 笔重传或冲销对累计件数的影响。
 pub fn dispatch_trace(
   change : Change,
   events : Array[Dispatch],

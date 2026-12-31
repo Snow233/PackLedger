@@ -1,9 +1,7 @@
 ///|
-/// One independent check. Missing or uninterpretable quantities stay absent,
-/// never zero. Delta is actual minus expected. The optional before value
-/// describes the original order, not the warehouse balance. For a staged
-/// manifest, revision is the unique order target and observed_revision is
-/// the unique staged version. Neither is inferred from the other.
+/// 装车时，`revision` 取订单目标版本，`observed_revision` 取仓库实际版本。无法唯一确定的一侧留空串。
+/// `before` 是原单件数。`delta` 等于实物件数减应发件数，盘点时则减账面件数。
+/// 缺记录或无法按对应版本换算时，相关数值为 `None`。`refs` 用来定位原始记录。
 #derive(Eq, ToJson)
 pub(all) struct Check {
   sku : String
@@ -23,7 +21,8 @@ pub(all) struct Check {
 }
 
 ///|
-/// A sheet-level review. Only a non-empty set of exclusively "ok" rows clears.
+/// 一份装车或盘点报告。`matched` 和 `blocked` 分别统计相符项和待查项。
+/// 至少有一行且每行的 `code` 都是 `ok` 时，`clear` 才为真。
 #derive(Eq, ToJson)
 pub(all) struct Review {
   kind : String
@@ -216,10 +215,9 @@ fn order_check(
 }
 
 ///|
-/// Reconcile a single multi-SKU order against a physically staged manifest.
-/// Input is UTF-8 CSV or pasted TSV with named columns, in any column order.
-/// Lexical errors invalidate the whole import; business discrepancies are
-/// reported per SKU in order-first then manifest-only order.
+/// 读入一张订单和一张待发表，按商品编码核对。可分别用 CSV 或 TSV，按表头找列。
+/// 读表失败时返回行列和原因。少备、漏记、版本不符等问题写在报告里。
+/// 先列订单上的商品，再列待发表里多出来的商品。
 pub fn check_order(
   orders : String,
   staged : String,

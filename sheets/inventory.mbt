@@ -129,8 +129,8 @@ fn inventory_check(
 }
 
 ///|
-/// Count inventory independently by (SKU, revision, location). A header-only
-/// book or count is allowed, but not both. Only observed keys are assessed.
+/// 用规格表把账面和实盘数量折成件，再按库位、商品和版本逐项比较。
+/// 账面或实盘允许只有表头，但两张表至少有一张填了数据。只检查表中出现的组合。
 pub fn check_inventory(
   catalog : String,
   book : String,

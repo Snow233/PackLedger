@@ -82,7 +82,8 @@ fn Scale::sum(self : Scale, lot : Lot) -> Result[Int32, Issue] {
 }
 
 ///|
-/// Validate a SKU's packaging scale and count mixed quantities exactly.
+/// 按 `spec` 将一份货的所有数量行折成件。同名单位的多行数量会相加。
+/// 商品或版本不符、倍率无效、件数超出 32 位有符号整数上限时，返回对应的 `Issue`。
 pub fn pieces(spec : Spec, lot : Lot) -> Result[Int32, Issue] {
   match scale(spec) {
     Err(issue) => Err(issue)
@@ -108,7 +109,8 @@ fn Scale::pack(self : Scale, start : Int32, count : Int32) -> Lot {
 }
 
 ///|
-/// Resolve the change, reporting an explicit diagnostic if infeasible.
+/// 先按旧包装计算原单件数，再按客户确认的条件给出新装法。
+/// 例如旧单共 200 件，换成每箱 12 件且只收整箱，保留件数时返回 `SplitRequired("箱", 8, 4)`。
 pub fn plan(change : Change) -> Result[Plan, Issue] {
   match prepare(change) {
     Ok(ready) => Ok(ready.plan)

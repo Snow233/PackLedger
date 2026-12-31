@@ -1,7 +1,6 @@
 ///|
-/// One issue across two readings of the same order or stock book. Each side
-/// retains its own physical line references. A missing side is never zero.
-/// State is "resolved", "introduced", "pending", or "removed".
+/// 同一笔货的两次核对结果，`previous` 和 `current` 各有自己的原表行号。
+/// `state` 取 `resolved`、`introduced`、`pending` 或 `removed`。某一轮没有记录时，对应的一侧为 `None`。
 #derive(Eq, ToJson)
 pub(all) struct RecountRow {
   state : String
@@ -10,9 +9,8 @@ pub(all) struct RecountRow {
 }
 
 ///|
-/// Only issues from either reading are included, in first-seen order.
-/// An unlisted item that disappears between counts is not proven resolved.
-/// Thus clear requires a clean current reading AND no removed rows.
+/// 只列至少有一轮出过问题的项目。上次多出的货这次没列出时，计入 `removed`。
+/// 本轮清单全部相符且 `removed` 为零时，`clear` 才为真。
 #derive(Eq, ToJson)
 pub(all) struct Recount {
   kind : String
@@ -121,8 +119,8 @@ fn recount(
 }
 
 ///|
-/// Recheck the same order against two complete staged manifests. A malformed
-/// first manifest is diagnosed as "previous_staged" before reading the second.
+/// 固定订单，比较两份完整的待发表。即使实物版本发生变化，也按商品编码找回同一行。
+/// 上轮待发表有格式错误时，诊断中的表名为 `previous_staged`。
 pub fn recheck_order(
   orders : String,
   previous : String,
@@ -136,8 +134,8 @@ pub fn recheck_order(
 }
 
 ///|
-/// Compare two counts with one shared catalog and stock book. Use the same
-/// inventory cut-off for both. "previous_counted" identifies the first sheet.
+/// 用同一份规格表和账面表，对照同一盘点时点的两次实盘。按商品、版本和库位匹配。
+/// 上轮实盘表有格式错误时，诊断中的表名为 `previous_counted`。
 pub fn recheck_inventory(
   catalog : String,
   book : String,

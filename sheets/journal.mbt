@@ -4,8 +4,8 @@ let event_fields : ReadOnlyArray[String] = [
 ]
 
 ///|
-/// A single event in source order. Action is "send" or "void"; effect is
-/// "shipped", "reversed" or "replay". The latter always has a zero delta.
+/// 出库日志的一行。`action` 取 `send` 或 `void`，`effect` 区分发货、冲销和重传。
+/// 重传时 `effect` 为 `replay`，本笔 `delta` 为零。`sent` 是本行之后的累计已发件数。
 #derive(Eq, ToJson)
 pub(all) struct Ticket {
   line : Int32
@@ -18,8 +18,8 @@ pub(all) struct Ticket {
 }
 
 ///|
-/// Complete history for one order row. Remaining and excess are distinct
-/// non-negative quantities. Outstanding only describes undelivered goods.
+/// 一行订单的出库报告。`remaining` 记欠发，`excess` 记超发，两者都是非负件数。
+/// `outstanding` 是欠发部分的建议装法。`steps` 保留原日志顺序。
 #derive(Eq, ToJson)
 pub(all) struct Journal {
   sku : String
@@ -101,9 +101,8 @@ fn event_failure(
 }
 
 ///|
-/// Replay one order row and any number of events. Exact retries are visible;
-/// conflicting IDs, invalid shipments and unknown reversals return the actual
-/// source line and no partial running balance.
+/// 按文件顺序核对一行订单和对应的出库日志。还没发货时日志只填表头。
+/// 同一单号原样重传只算一次。单号冲突、发货明细有误或冲销找不到原单时，返回原表位置，整份报告作废。
 pub fn check_dispatch(
   orders : String,
   events : String,

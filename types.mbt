@@ -1,6 +1,6 @@
 ///|
-/// One layer contains `count` copies of the preceding (smaller) layer.
-/// Reuse the same type for quantities expressed in a named unit.
+/// `Spec.layers` 里的 `count` 指一个包装含多少个下一级单位。
+/// `Lot.amounts` 里的 `count` 指这种包装实际有几个。
 #derive(Eq)
 pub(all) struct Quantity {
   unit : String
@@ -8,7 +8,8 @@ pub(all) struct Quantity {
 }
 
 ///|
-/// Layers run from smallest to largest, starting above the implicit piece.
+/// 一种商品的一个包装版本。`layers` 从小往大写，最小的 `piece` 已经内置。
+/// 例如每盒 3 件、每箱 4 盒，先写「盒」的 3，再写「箱」的 4。
 #derive(Eq)
 pub(all) struct Spec {
   sku : String
@@ -17,7 +18,8 @@ pub(all) struct Spec {
 }
 
 ///|
-/// A tagged amount. Every quantity belongs to this SKU/revision pair.
+/// 同一商品、同一版本下的数量明细。允许混写箱、盒和散件。
+/// 数量为零时也要写一行。空数组会得到 `EmptyLot`。
 #derive(Eq)
 pub(all) struct Lot {
   sku : String
@@ -26,7 +28,7 @@ pub(all) struct Lot {
 }
 
 ///|
-/// State the invariant rather than guessing from a changed multiplier.
+/// `KeepPieces` 保留总件数。`KeepCount("箱")` 保留箱数，前提是原单能折成整数箱。
 #derive(Eq)
 pub(all) enum Invariant {
   KeepPieces
@@ -34,7 +36,7 @@ pub(all) enum Invariant {
 }
 
 ///|
-/// Controls whether smaller units may appear below the shipping level.
+/// `WholeOnly` 只收 `ship_unit` 指定的整包。`AllowLoose` 还可以使用更小的包装和散件。
 #derive(Eq)
 pub(all) enum Policy {
   WholeOnly
@@ -42,7 +44,8 @@ pub(all) enum Policy {
 }
 
 ///|
-/// Empty or multiple instructions require clarification.
+/// 一行待换包装的订单。`order` 按 `previous` 解释，出货按 `target` 解释。
+/// `instructions` 只填一项。尚未确认时传空数组，`plan` 会报 `UnknownInstruction`。
 #derive(Eq)
 pub(all) struct Change {
   previous : Spec
@@ -54,8 +57,9 @@ pub(all) struct Change {
 }
 
 ///|
-/// Quantities and factors supporting the decision. Delta = new minus old.
-/// The proposed lot is canonical, with larger non-empty units first.
+/// `before` 是原单件数，`after` 是应发件数，`delta` 等于后者减前者。
+/// `kept` 记下保留的数量，`old_factor` 和 `new_factor` 给出它在两版里每单位的件数。
+/// `proposal` 从 `ship_unit` 开始分装，`ship_factor` 是这个单位折合的件数。
 #derive(Eq)
 pub(all) struct Plan {
   before : Int32
@@ -69,7 +73,8 @@ pub(all) struct Plan {
 }
 
 ///|
-/// The two strings in a mismatch are the expected and observed identifiers.
+/// 商品或版本不符时，两个参数依次是期望值和实际值。
+/// `SplitRequired(unit, rest, gap)` 给出余件数和装满下一个包装还差的件数。
 #derive(Eq)
 pub(all) enum Issue {
   InvalidName(String)
@@ -89,7 +94,7 @@ pub(all) enum Issue {
 }
 
 ///|
-/// Compact operator-facing explanation. Match on Issue for automated handling.
+/// 把换算错误写成一句中文提示。程序要区分错误原因时，直接匹配 `Issue` 各分支。
 pub fn Issue::explain(self : Issue) -> String {
   match self {
     InvalidName(field) => "请填写\{field}，首尾不要留空格"

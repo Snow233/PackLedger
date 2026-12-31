@@ -82,7 +82,7 @@ fn describe(lot : @packledger.Lot) -> String {
 }
 
 ///|
-/// Keep all contributing line numbers, including repeated identifiers.
+/// 一条原始记录的位置。`source` 是表名，`line` 从 1 开始，包含空行和表头。
 #derive(Eq, ToJson)
 pub(all) struct Reference {
   source : String

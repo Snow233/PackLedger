@@ -1,5 +1,6 @@
 ///|
-/// One decision per SKU. Differences use staged minus expected (negative = short).
+/// 一种商品只给出一个结论。`Difference(plan, actual, gap)` 里的 `gap` 等于已备减应发。
+/// 件数相同时还会查包装。`WrongPackaging` 的第二个参数是待发记录里不允许使用的单位。
 #derive(Eq)
 pub(all) enum Outcome {
   Matched(Plan)
@@ -14,6 +15,7 @@ pub(all) enum Outcome {
 }
 
 ///|
+/// 订单或待发清单中的一个商品编码，以及本次核对的结论。
 #derive(Eq)
 pub(all) struct Review {
   sku : String
@@ -21,13 +23,14 @@ pub(all) struct Review {
 }
 
 ///|
+/// 一张订单的核对结果。先列订单上的商品，再列只在待发表中出现的商品。
 #derive(Eq)
 pub(all) struct Report {
   rows : Array[Review]
 }
 
 ///|
-/// A missing manifest is never an automatic pass, even for an empty order.
+/// 至少有一行且每一行都是 `Matched` 才返回 `true`。
 pub fn Report::is_clear(self : Report) -> Bool {
   if self.rows.is_empty() {
     return false
@@ -96,9 +99,8 @@ fn decide(changes : Array[Change]?, shipments : Array[Lot]?) -> Outcome {
 }
 
 ///|
-/// Match unique SKUs within one order. Repeated quantities within a Lot add up;
-/// repeated Lots require manual consolidation. Output follows the order first,
-/// then extra shipment SKUs in first-seen order. Inputs remain unchanged.
+/// 按商品编码核对订单和待发清单。两份输入的行序可以不同。
+/// 同一商品的箱、盒、件写在一个 `Lot` 中。传入多个同商品的 `Lot` 会报 `DuplicateShipment`。
 pub fn reconcile(changes : Array[Change], staged : Array[Lot]) -> Report {
   let by_order : Map[String, Array[Change]] = Map([])
   let by_shipment : Map[String, Array[Lot]] = Map([])

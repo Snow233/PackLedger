@@ -1,5 +1,5 @@
 ///|
-/// Independent, inclusive limits in pieces. The two fields cannot be negative.
+/// `short` 是最多少发几件，`extra` 是最多多发几件。两个值都要非负，边界算在内。
 #derive(Eq)
 pub(all) struct Tolerance {
   short : Int32
@@ -7,8 +7,8 @@ pub(all) struct Tolerance {
 }
 
 ///|
-/// "Within" still requires consent to a different quantity.
-/// Exact is a quantity match only, not authorization to change revision.
+/// `Exact` 表示件数刚好，仍需核实包装版本。`Confirm` 表示差额在范围内，需要客户同意改量。
+/// `OutsideTolerance` 表示少发或多发超出上限。
 #derive(Eq)
 pub(all) enum Decision {
   Exact
@@ -17,8 +17,7 @@ pub(all) enum Decision {
 }
 
 ///|
-/// Delta = candidate pieces minus the original request.
-/// No candidate is a shipment or an edited order.
+/// 一种整包装的发法。`packs` 是包数，`pieces` 是总件数，`delta` 等于总件数减原单件数。
 #derive(Eq)
 pub(all) struct Candidate {
   packs : Int32
@@ -28,8 +27,8 @@ pub(all) struct Candidate {
 }
 
 ///|
-/// One exact candidate or the adjacent lower and upper counts, in that order.
-/// An unrepresentable upper count is omitted and its required increment recorded.
+/// 一个包装版本的试算结果。能整除时只有一项，否则先列向下取整的包数，再列向上取整的包数。
+/// 若加到下一整包会超出计数上限，省略后一项，`overflow_gap` 记录还差几件能凑整。
 #derive(Eq)
 pub(all) struct Alternatives {
   revision : String
@@ -39,6 +38,7 @@ pub(all) struct Alternatives {
 }
 
 ///|
+/// `requested` 是原单总件数。`versions` 按输入顺序列出每个新版本可选的装法。
 #derive(Eq)
 pub(all) struct Comparison {
   sku : String
@@ -48,7 +48,7 @@ pub(all) struct Comparison {
 }
 
 ///|
-/// Target errors carry the zero-based index of the first invalid candidate.
+/// `BadOrder` 保留原单的换算错误。`BadTarget(i, issue)` 指出第一个无效版本和原因，`i` 从 0 开始。
 #derive(Eq)
 pub(all) enum InputError {
   BadOrder(@packledger.Issue)
@@ -106,8 +106,9 @@ fn alternatives(
 }
 
 ///|
-/// Compare several new packaging revisions without picking one or mutating
-/// the order. A malformed candidate invalidates the whole comparison.
+/// 在尽量保留原件数的前提下，比较同一商品的几种整包装方案。
+/// 原单和各候选要用不同版本号。每种候选都要有 `ship_unit` 这个包装层级。
+/// 任一候选无效时整次比较返回错误。函数不会修改订单或代选版本。
 pub fn compare(
   previous : @packledger.Spec,
   order : @packledger.Lot,
@@ -170,7 +171,7 @@ pub fn compare(
 }
 
 ///|
-/// Human-readable notes for a review conversation. Never triggers a dispatch.
+/// 按版本列出包数、件数、差额和是否需要确认。程序判断时请读各项的 `decision`。
 pub fn Comparison::summary(self : Comparison) -> String {
   let unit = self.ship_unit
   let lines = ["\{self.sku}  原单 \{self.requested} 件"]

@@ -53,6 +53,7 @@ fn render_recount(
 }
 
 ///|
+/// 每种命令需要几张表。未知命令返回 0。
 pub fn arity(kind : String) -> Int32 {
   match kind {
     "order" | "dispatch" => 2
@@ -63,7 +64,8 @@ pub fn arity(kind : String) -> Int32 {
 }
 
 ///|
-/// 0 = clean, 1 = usable discrepancy report, 2 = no report.
+/// 处理命令行和工作台共用的表格输入。返回报告文本和退出码。
+/// 0 表示相符，1 表示有报告且仍需复核，2 表示无法生成报告。
 pub fn run(
   kind : String,
   sources : Array[String],
