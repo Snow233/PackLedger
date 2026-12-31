@@ -1,6 +1,6 @@
 name = "Snow233/packledger"
 
-version = "0.2.0"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -10,4 +10,4 @@ license = "MIT"
 
 keywords = [ "packaging", "revision", "reconciliation" ]
 
-description = "Explainable integer pack conversion and shipment reconciliation across SKU-specific packaging revisions."
+description = "Integer packaging conversions, materials planning and CSV/TSV audits for orders, dispatch journals and stock counts."
