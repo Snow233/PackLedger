@@ -2,36 +2,98 @@
 
 PackLedger is a MoonBit library for changing unit packs without silently changing an order. It models a particular SKU and a specific packaging revision.
 
-一款货物原来每箱 10 件，客户订了 20 箱。新版包装每箱 12 件。客户说“改成新箱规”时，仓库该发多少件？
+一款商品原来每箱 10 件，客户订了 20 箱。新版包装每盒 3 件，每箱 4 盒，合计 12 件。客户说“改成新箱规”时，仓库该发多少件？
 
 | 客户补充的约束 | 应发 | 核对结论 |
 | --- | ---: | --- |
 | 仍发 20 箱 | 240 件 | 比原单多 40 件 |
-| 仍发 200 件，允许散件 | 16 箱和 8 件 | 总件数保持不变 |
+| 仍发 200 件，允许散件 | 16 箱、2 盒、2 件（每盒 3 件） | 总件数保持不变 |
 | 仍发 200 件，只发整箱 | 暂停 | 差 4 件才够第 17 箱 |
 | 没给约束或同时要求两个条件 | 暂停 | 先确认保留哪个数量 |
 
 [设计与验收实例](docs/design.md) · [MIT](LICENSE)
 
-## 运行
+## 跑一张样单
 
-使用 MoonBit v1.0.0-rc3 的稳定版工具链和随附的标准库，不需要额外依赖。
+安装 [MoonBit 工具链](https://www.moonbitlang.com/download/) 和随附的标准库。最低验证版本为 `moonc v1.0.0-rc3`。试算命令只需要 MoonBit，无需业务账号或外部服务。
 
 ```sh
-moon check --deny-warn
+git clone https://github.com/Snow233/PackLedger.git
+cd PackLedger
+moon version --all
+moon run cmd/main
 moon test --deny-warn
-moon test --deny-warn --target all
 ```
 
-最后一条跨后端测试还需要 Node.js 和本机编译环境。只跑默认的 wasm-gc 测试不要求这两项。
+第一张样单保留 20 箱，改成每箱 12 件后应发 **240 件**。第二张保留 200 件，允许拆包，得到 **16 箱、2 盒、2 件**。第三张同时坚持 200 件和整箱出货，程序会指出 **余 8 件，还差 4 件才能凑整**。三种结果对应不同的客户要求。
 
-核心接口为 [plan 和 pieces](convert.mbt)。[黑盒测试](convert_test.mbt) 包括 8,320 组由旧箱规、新箱规和箱数构成的穷举组合，逐组检查两个不同约束、整除判断及来回转换。
+## 给自己的项目接入换箱核算
+
+以下例子使用 Mooncakes 上的包名 `Snow233/packledger`。在新的工作目录创建调用方。
+
+```sh
+moon new packdemo --user example
+cd packdemo
+moon add Snow233/packledger
+```
+
+将 `cmd/main/moon.pkg` 的内容替换为以下配置。
+
+```moonbit-package
+import {
+  "Snow233/packledger",
+}
+
+pkgtype(kind: "executable")
+```
+
+用下面的代码替换 `cmd/main/main.mbt`。仓库已经按新包装备了 19 箱，客户仍要 20 箱。程序先确定应发量，再比较实物清单。
+
+```mbt
+///|
+fn main {
+  let change : @packledger.Change = {
+    previous: { sku: "A", revision: "r1", layers: [{ unit: "箱", count: 10 }] },
+    target: { sku: "A", revision: "r2", layers: [{ unit: "箱", count: 12 }] },
+    order: { sku: "A", revision: "r1", amounts: [{ unit: "箱", count: 20 }] },
+    instructions: [KeepCount("箱")],
+    ship_unit: "箱",
+    policy: WholeOnly,
+  }
+  let staged : @packledger.Lot = {
+    sku: "A", revision: "r2", amounts: [{ unit: "箱", count: 19 }],
+  }
+  let report = @packledger.reconcile([change], [staged])
+  match report.rows[0].outcome {
+    Difference(p, actual, delta) =>
+      println("应发 \{p.after} 件，已备 \{actual} 件，备货差额 \{delta} 件")
+    Matched(_) => println("待发清单相符")
+    _ => println("请复核商品、版本和包装要求")
+  }
+}
+```
+
+执行 `moon run cmd/main` 应得到下面一行。
+
+```text
+应发 240 件，已备 228 件，备货差额 -12 件
+```
+
+订单比原来多了 40 件，仓库还差 12 件。`Plan.delta` 比较新旧订单，`Difference` 的第三个字段比较待发与应发，两个差额不能混用。
+
+## 回归验证
+
+在 PackLedger 仓库根目录执行 `sh scripts/check.sh`，需要 Node.js 24 或 26 及本机 C 编译环境。脚本执行格式、类型检查、四后端构建与测试，验证命令退出码、批量 JSON 输入和离线试算。只跑默认后端的 `moon test` 无需 Node.js 或 C 编译器。
+
+[GitHub Actions](https://github.com/Snow233/PackLedger/actions/workflows/ci.yml) 还会核对公开接口，打包后在临时工作区编译本页的调用方示例和[多版本比较示例](options/README.md)。本地复现这一步需要 Python 3，执行 `python3 scripts/check_package.py`。该步骤不会发布包。
+
+核心接口为 [plan 和 pieces](convert.mbt)。[黑盒测试](convert_test.mbt) 遍历 8,320 组旧箱规、新箱规和箱数的组合，逐组检查两种约束、整除判断和来回转换。[跨功能测试](lifecycle_test.mbt) 核对 3,025 种发货拆分，检查分装、盘点、重复发送、冲销和补发是否一致。
 
 ## 离线试算与备货对照
 
 运行 `node web/build.mjs`，打开 `_build/offline/PackLedger.html`。输入旧箱规、新箱规、原箱数和仓库待发量后，可以并排比较三种交付条件，打印试算单。[试算器与复核方法](web/README.md) 说明如何区分订单增加 40 件和仓库少备 40 件。页面使用编译到 JavaScript 的 MoonBit 核心库，数据只在本地处理。
 
-## 试算一单
+## 自定义订单参数
 
 ```sh
 moon run cmd/main
@@ -40,7 +102,7 @@ moon run cmd/main -- 20 10 3 4 pieces loose
 moon run cmd/main -- 20 10 3 4 pieces whole
 ```
 
-第一条依次演示三种结果。其余命令的四个数字分别为原箱数、原每箱件数、新每盒件数、新每箱盒数。最后一条会报告余 8 件并返回退出码 1，表示需人工确认。参数数量或整数格式有误时返回 2。
+第一条依次演示三种结果。其余命令的四个数字分别为原箱数、原每箱件数、新每盒件数、新每箱盒数。最后一条会报告余 8 件并返回退出码 1，表示需人工确认。数字须为 0 至 2,147,483,647 之间的十进制整数。参数个数、数字格式或选项有误时返回 2。箱规倍率为零等业务条件无效时返回 1。
 
 - `cases` 保留箱数，`pieces` 保留总件数。
 - `whole` 只按整箱出货，`loose` 允许拆成盒和件。

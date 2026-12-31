@@ -12,7 +12,14 @@
 
 ## 使用示例
 
-在调用方的 `moon.pkg` 导入 `"Snow233/packledger"` 和 `"Snow233/packledger/options"`。以下示例也可放入本目录的 `example_test.mbt`，从项目根目录运行 `moon test options`。
+在另一个模块中执行 `moon add Snow233/packledger`。在调用方的测试包目录里使用下面的 `moon.pkg`，将示例保存为 `example_test.mbt`，进入该目录运行 `moon test .`。若在业务代码中使用，去掉导入声明末尾的 `for "test"`。
+
+```moonbit-package
+import {
+  "Snow233/packledger",
+  "Snow233/packledger/options",
+} for "test"
+```
 
 ```mbt
 ///|

@@ -41,8 +41,9 @@ jobs:
         run: moon test --target all --deny-warn
       - name: Verify CLI, batch I/O and offline page
         run: sh scripts/integration.sh
-      - name: Check public APIs and package contents
+      - name: Check public API consistency
         run: |
           moon info
           git diff --exit-code -- '*.mbti'
-          moon package --frozen --list
+      - name: Pack and test the README examples in an independent module
+        run: python3 scripts/check_package.py
