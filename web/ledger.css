@@ -320,3 +320,47 @@ nav{gap:clamp(12px,1.9vw,28px)}
   .sendAmounts .entry input{padding-inline:6px}
   .sendAmounts .entry>span{padding-right:6px}
 }
+
+.choosePack,.choiceFoot,.slotBody,.caseChoice,.slotTitle{display:flex;align-items:center;gap:10px}
+.choosePack,.choiceFoot,.slotBody{justify-content:space-between}
+.choosePack .quiet{gap:1px}
+.limitLine{display:grid;grid-template-columns:1.5fr minmax(0,1fr) minmax(0,1fr);align-items:center;gap:15px;background:#f3f7fe;padding:15px 18px;border-radius:12px}
+.limitLine h3{font-size:23px;color:#1b458f}
+.caseChooser>.help{margin:13px 0}
+.caseChooser .entry input{height:37px;font-size:15px}
+.optionSlot{border:1px solid var(--rule);border-radius:12px;margin-top:10px;overflow:hidden}
+.slotTitle{background:#f8fafc;padding:6px 14px;border-bottom:1px solid #e8edf3;min-height:40px;font-size:13px}
+.slotTitle span{color:#536683}
+.slotTitle small,.slotTitle button{margin-left:auto;padding:0 5px;font-size:12px;color:var(--muted)}
+.slotTitle button:hover{color:#b53439}
+.slotBody{padding:11px 15px 14px;gap:17px}
+.slotBody>.pair{max-width:240px;min-width:0;gap:10px}
+.slotBody .entry:has(input:read-only){background:#f5f7fb;box-shadow:none}
+.suggestions{display:grid;flex:1;gap:6px;min-width:0}
+.caseChoice{font-size:13px;padding:0 0 0 15px;border-left:1px solid var(--rule);flex-wrap:wrap;gap:4px 10px}
+.caseChoice span{overflow-wrap:anywhere}
+.caseChoice span:first-child b{margin-left:7px}
+.caseChoice .difference,.caseChoice .badge.ok{margin-left:auto}
+.caseChoice .badge{font-size:12px;padding:4px 6px}
+.caseChoice .button{padding-inline:9px}
+.choiceFoot{margin-top:13px}
+@media screen and (max-width:750px) {
+  .slotBody{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .slotBody>.pair{max-width:none}
+  .caseChoice{padding:0;border:none}
+  .limitLine{gap:9px;padding:11px 14px;grid-template-columns:1fr 1fr}
+  .limitLine>div{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+  .limitLine h3{font-size:18px}
+}
+@media screen and (max-width:500px) {
+  .choosePack{gap:2px}
+  .choosePack .quiet{font-size:12px}
+  .choosePack .quiet .icon,.choosePack h3 .icon{display:none}
+  .caseChoice{font-size:12px;gap:4px 6px}
+  .caseChoice span:first-child b{margin-left:3px}
+  .caseChoice .badge{padding:3px 5px;font-size:11px}
+  .caseChoice .button{font-size:12px;padding:0 8px;height:31px}
+  .caseChoice .button .icon,.caseChoice .badge .icon{display:none}
+  .slotBody{padding:10px}
+  .caseChooser>.help{font-size:12px}
+}

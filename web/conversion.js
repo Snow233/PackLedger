@@ -43,6 +43,7 @@ function renderTrial() {
   const r = calculation;
   const ok = !r.error;
   validate(ok);
+  byId('compareOptions').disabled=!ok;
   checkFields(work);
   byId('before').textContent = ok ? fmt(r.before) + ' 件' : '—';
   byId('factor').textContent = ok ? fmt(r.size) + ' 件 / 箱' : '—';
@@ -117,7 +118,7 @@ pages.set('conversion',{
           <div class="pair">${labelNumber('count','原箱数',n,'箱')}${labelNumber('original','原每箱件数',old,'件',1)}</div>
           <div class="subtotal"><span>原单合计</span><b id="before"></b></div>
         </div>
-        <div class="fieldGroup"><h3>${icon('box',17)}新包装</h3>
+        <div class="fieldGroup"><div class="choosePack"><h3>${icon('box',17)}新包装</h3><button id="compareOptions" class="quiet blue">比选箱规 ${icon('right',14)}</button></div>
           <div class="pair">${labelNumber('inner','每盒件数',inner,'件',1)}${labelNumber('outer','每箱盒数',outer,'盒',1)}</div>
           <div class="subtotal"><span>新箱规</span><b id="factor"></b></div>
         </div>
@@ -126,6 +127,7 @@ pages.set('conversion',{
         </div>
       </section>
       <div id="result" class="result"></div></div>`;
+    bind('compareOptions',compareOptions);
     bind('reset',()=>loadTrial(samples[0][1],samples[0][2]));
     for (const id of orderFields) byId(id).addEventListener('input',renderTrial);
     renderTrial();

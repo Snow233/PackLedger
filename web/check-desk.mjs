@@ -13,7 +13,8 @@ assert.ok(html.includes('MoonBit Core') && html.includes('MIT License'));
 const desk=runInNewContext(source+`
   ({pages,fixtures,sampleTables,evaluateDesk,getDesk,workbook,restoreSource,
     auditRaw,validateSize,headingOf,countTable,normText,checkLine,ticketLine,
-    appendTicket,nextTicket,trialSheets,reviewBanner,flowGraph,pager})`,
+    appendTicket,nextTicket,trialSheets,reviewBanner,flowGraph,pager,
+    evaluateChoices,exactInputs,choiceSheet,versionPreview})`,
   {TextEncoder,document:{getElementById:()=>null}});
 const {sampleTables,evaluateDesk,getDesk,workbook,restoreSource,appendTicket}=desk;
 assert.deepEqual([...desk.pages.keys()].sort(),['conversion','dispatch','inventory','materials','review']);
@@ -95,3 +96,23 @@ for (const separator of ['\t',',']) {
   assert.equal(trace.sent,0);
 }
 console.log('Offline workbook round trips, sample isolation, plan handoff and journal editing passed.');
+
+const packs=[['3','4'],['5','4'],['2','4']];
+const limits=['7','4'];
+const options=desk.evaluateChoices(order,packs,limits);
+assert.equal(options.requested,200);
+assert.ok(desk.versionPreview(options.versions[0],0).includes('需确认'));
+assert.ok(!desk.versionPreview(options.versions[0],0).includes('data-use'));
+assert.equal(desk.exactInputs(order,packs,options,0),null);
+assert.equal(desk.exactInputs(order,packs,options,3),null);
+assert.deepEqual([...desk.exactInputs(order,packs,options,1)],['20','10','5','4','200']);
+assert.deepEqual([...desk.exactInputs(order,packs,options,2)],['20','10','2','4','200']);
+const exportRows=desk.choiceSheet(packs,limits,options);
+assert.equal(exportRows.length,5);
+assert.deepEqual([...exportRows[2]],[200,7,4,1,3,4,12,17,204,4,'需确认']);
+assert.ok(desk.evaluateChoices(order,Array(7).fill(['1','2']),limits).error);
+const edge=desk.evaluateChoices(['2147483647','1'],[['1','2']],['1','1']);
+assert.equal(edge.versions[0].overflowGap,1);
+assert.equal(edge.versions[0].choices.length,1);
+assert.match(desk.choiceSheet([['1','2']],['1','1'],edge).at(-1).at(-1),/计数上限/);
+console.log('Carton options, exact transfer and tolerance export passed.');

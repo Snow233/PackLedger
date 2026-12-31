@@ -171,3 +171,77 @@ test "dispatch replay reports sent, remaining, and a voided batch" {
     is { "expected": 240, "sent": 252, "remaining": 0, "excess": 12, .. },
   )
 }
+
+///|
+test "whole carton previews use inclusive limits but never auto-select a change" {
+  let pairs =
+    #|[["3","4"],["5","4"]]
+  let result = read(alternatives("20", "10", pairs, "7", "4"))
+  assert_true(
+    result
+    is {
+      "requested": 200,
+      "versions": [
+        {
+          "size": 12,
+          "choices": [
+            { "pieces": 192, "delta": -8, "decision": "outside", .. },
+            { "pieces": 204, "delta": 4, "decision": "confirm", .. },
+          ],
+          ..
+        },
+        {
+          "size": 20,
+          "choices": [{ "pieces": 200, "packs": 10, "decision": "exact", .. }],
+          ..
+        },
+      ],
+      ..
+    },
+  )
+}
+
+///|
+test "reject bad candidate rows, unsafe factors, negative tolerance and overflow" {
+  for
+    text in [
+      "",
+      "[]",
+      "[[]]",
+      "[[1,2]]",
+      (
+        #|[["1","0"]]
+      ),
+      (
+        #|[["1","2"],["2147483647","2"]]
+      ),
+      (
+        #|[["10","2","1"]]
+      ),
+    ] {
+    assert_true(
+      read(alternatives("1", "10", text, "0", "0")) is { "error": _, .. },
+    )
+  }
+  let pair =
+    #|[["1","2"]]
+  assert_true(
+    read(alternatives("1", "10", pair, "-1", "0")) is { "error": _, .. },
+  )
+  assert_true(
+    read(alternatives("2147483647", "2", pair, "0", "0")) is { "error": _, .. },
+  )
+  assert_true(
+    read(alternatives("2147483647", "1", pair, "1", "1"))
+    is {
+      "versions": [
+        {
+          "overflowGap": 1,
+          "choices": [{ "pieces": 2147483646, "decision": "confirm", .. }],
+          ..
+        },
+      ],
+      ..
+    },
+  )
+}

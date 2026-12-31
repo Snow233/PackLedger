@@ -10,7 +10,9 @@ const lib = join(process.env.MOON_HOME || join(homedir(), '.moon'), 'lib', 'core
 execFileSync('moon', ['build', 'web', '--release', '--target', 'js', '--deny-warn'], {stdio:'inherit'});
 const js = read('_build/js/release/build/web/web.js');
 const version = read('moon.mod').match(/^version\s*=\s*"([\d.]+)"/m)[1];
-if (!js.includes('exports.compare') || !js.includes('exports.materials') || !js.includes('exports.dispatch') || !js.includes('exports.audit')) throw Error('Unexpected MoonBit bundle');
+for (const name of ['compare','materials','dispatch','audit','alternatives']) {
+  if (!js.includes('exports.'+name)) throw Error('Missing bridge export '+name);
+}
 const notices = ['PackLedger',read('LICENSE'),'MoonBit Core',read(join(lib,'LICENSE')),read(join(lib,'NOTICE'))].join('\n');
 // Explicit allow-list. Never include an operator's files in a public build.
 const samples = Object.fromEntries([
@@ -24,6 +26,7 @@ const chunks = {
   UI_SHARED: read('web/ui.js'),
   CONVERSION: read('web/conversion.js'),
   MATERIALS: read('web/materials.js'),
+  ALTERNATIVES: read('web/alternatives.js'),
   FIXTURES:'const fixtures = Object.freeze(' + JSON.stringify(samples).replaceAll('<','\\u003c') + ');',
   DESK_ART:read('web/desk-art.js'),
   DATASETS:read('web/datasets.js'),
