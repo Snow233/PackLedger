@@ -16,7 +16,8 @@ nav{gap:clamp(12px,1.9vw,28px)}
 .auditLead>.icon{stroke-width:2.2}
 .auditLead h2{font-size:29px;letter-spacing:-.6px;font-weight:700;color:#17346a}
 .cleared .auditLead,.cleared .heroStats>div:nth-child(3) strong{color:var(--ok)}
-.heroMain p{font-size:13px;color:#506685;margin-top:9px;max-width:320px}
+.heroMain p{font-size:13px;color:#506685;margin-top:9px;max-width:330px;text-wrap:balance;white-space:pre-line;overflow-wrap:anywhere}
+.heroMain p span{white-space:nowrap}
 .heroStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;max-width:330px}
 .heroStats span{font-size:13px;color:#50688a}
 .heroStats strong{display:block;font-size:29px;line-height:1.2;font-weight:680;color:#1a356a;letter-spacing:-.6px}
@@ -98,13 +99,24 @@ nav{gap:clamp(12px,1.9vw,28px)}
 #sheetText,#lineGutter{height:clamp(138px,31dvh,275px);padding:11px;line-height:24px;font-size:13px;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"PingFang SC",monospace;letter-spacing:0;white-space:pre;margin:0;border:0;border-radius:0}
 #sheetText{outline:none;resize:none;overflow:auto;tab-size:12;overscroll-behavior:contain}
 #lineGutter{text-align:right;color:#7990ad;overflow:hidden;user-select:none;border-right:1px solid #e1e7f0;white-space:pre;padding-inline:3px 7px}
-#roleHelp{font-size:12px;line-height:1.65;margin-top:10px}
+#roleHelp{font-size:12px;line-height:1.55;margin-top:10px}
+#roleHelp p{font-size:13px;color:#374d69}
+#roleHelp dl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0}
+#roleHelp dl div{display:flex;gap:6px;align-items:baseline}
+#roleHelp dt{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:#245299;background:#eff4ff;border-radius:4px;padding:0 4px}
+#roleHelp dd{margin:0;color:#52647c}
+@media screen and (max-width:500px){
+  #roleHelp dl{gap:5px 12px}
+  #roleHelp p,#roleHelp dd,#roleHelp dt{font-size:12px}
+  #roleHelp dl div{gap:4px}
+}
 .editFoot{margin-top:17px}
 .editFoot>.help,.importError,.loaded{gap:6px;font-size:12px}
 .problemList,.importError,.loaded{padding:11px 12px;border-radius:10px;margin-top:12px;background:#fff2ef;color:#a1352e;font-size:13px}
 .problemList{max-height:156px;overflow:auto}
 .problemList button{width:100%;text-align:left;gap:8px;padding-block:7px;font-size:12px}
 .problemList button b{white-space:nowrap}
+@media screen and (max-width:500px){.problemList button b{white-space:normal;overflow-wrap:anywhere}}
 .problemList button:hover b{text-decoration:underline}
 .loaded{background:#e5f6ef;color:var(--ok)}
 
@@ -307,8 +319,8 @@ nav{gap:clamp(12px,1.9vw,28px)}
   .traceOp{grid-area:op;justify-self:end}
   .traceTable .num{font-size:16px}
   .traceTable .num:before{font-size:11px;color:var(--muted);display:block;font-weight:450}
-  .traceDelta:before{content:'计入件数'}
-  .traceSent:before{content:'有效已发'}
+  .traceDelta:before{content:'本笔增减'}
+  .traceSent:before{content:'累计已发'}
 }
 @media screen and (max-width:480px){
   .flowBanner{padding:15px;gap:16px}

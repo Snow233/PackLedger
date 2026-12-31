@@ -22,7 +22,7 @@ modal.addEventListener('click', ev => {
   if (ev.clientX < bounds.left || ev.clientX > bounds.right || ev.clientY < bounds.top || ev.clientY > bounds.bottom) modal.close();
 });
 bind('about', () => {
-  showDialog('关于 PackLedger', '<p>本工作台使用 MoonBit 编译的计算模块，示例为合成数据。当前页面的输入关闭后即丢失，导出的文件请自行保管。出库数量和包装版本仍需人工核实。</p>');
+  showDialog('关于 PackLedger', '<p>PackLedger 用 MoonBit 在浏览器里换算包装、核对表格。内置的订单和库存都是虚构的。登记和冲销只改当前底稿，不会向仓库发指令或扣减库存。</p><p>工作台不会自动保存。要接着做，请在刷新或关闭前点「导出报告」，选择「保存底稿」。下载的文件含原表数据。</p>');
   byId('dialog-content').append(byId('licenses').content.cloneNode(true));
 });
 // Only the hosted index has a sibling archive. Opening the self-contained

@@ -9,7 +9,7 @@ function appendTicket(text,values) {
   return text+(text.endsWith('\n')?'':'\n')+record+'\n';
 }
 function ticketLabel(ticket) {
-  return ticket.effect==='replay'?'重复忽略':ticket.effect==='reversed'?'已冲销':'已计入';
+  return ticket.effect==='replay'?'重复未计':ticket.effect==='reversed'?'已冲销':'已计入';
 }
 function ticketTone(ticket) {
   return ticket.effect==='replay'?'muted':ticket.effect==='reversed'?'warn':'ok';
@@ -25,13 +25,13 @@ function recordDialog(undo=null) {
   const {report:r,data,sample}=getDesk('dispatch');
   const reversing=undo!==null;
   const info=`<b>${esc(r.sku)} · ${esc(r.revision)}</b>
-    <p>${r.remaining?'尚欠 '+fmt(r.remaining)+' 件，建议分装为 '+esc(r.outstanding):r.excess?'已超发 '+fmt(r.excess)+' 件，请核实单号和实际记录。':'当前已按订单发足。'}</p>`;
+    <p>${r.remaining?'还差 '+fmt(r.remaining)+' 件，按现有规格可装成 '+esc(r.outstanding):r.excess?'已超发 '+fmt(r.excess)+' 件，先查出库单号和发货数量。':'已发件数和订单相符。'}</p>`;
   const editor=reversing?
-    `<p>将在日志末尾添加冲销记录，撤销 <b>${esc(undo.id)}</b> 的 ${fmt(undo.delta)} 件。原始记录会保留。</p>`:
+    `<p>冲销 <b>${esc(undo.id)}</b> 后，累计已发会减去 ${fmt(undo.delta)} 件。日志会保留原单，在末尾另记一笔冲销。</p>`:
     `<div class="draftFields"><label class="field"><span>出库单号</span><input id="newTicket" autocomplete="off" value="${nextTicket(r)}" maxlength="120"></label>
       <div class="sendAmounts">${labelNumber('sendCases','整箱','0','箱')}${labelNumber('sendBoxes','独立内盒','0','盒')}${labelNumber('sendPieces','散件','0','件')}</div></div>`;
   showDialog(reversing?'整笔冲销':'登记一笔发货',`<div class="ticketEdit"><div class="detailCallout">${info}</div>${editor}
-    <p class="help">${reversing?'更正发货请使用新单号。':'只登记实际发出的数量，已发整箱内的盒、件不再重复填。'}操作仅更新本地底稿。</p>
+    <p class="help">${reversing?'重新登记请另开单号。':'只填这次实际发出的货。箱内的盒和件不用再填。'}这里只改当前底稿。</p>
     <div id="sendError" role="alert"></div>
     <div class="draftOps"><button id="cancelAdd" class="button">取消</button>
       <button class="button primary" id="addEvent">${reversing?'确认冲销':'登记并核对'}</button></div></div>`);
@@ -42,8 +42,8 @@ function recordDialog(undo=null) {
     let record={action:'void',id:undo?.id};
     if(!reversing) {
       const [id,cases,boxes,pieces]=values(['newTicket','sendCases','sendBoxes','sendPieces']);
-      if([...r.active,...r.voided].includes(id)) return reject('这个单号已经登记过。新增发货请使用新单号。');
-      if([cases,boxes,pieces].every(x=>/^0+$/.test(x))) return reject('请填写至少一种实际发出的包装数量。');
+      if([...r.active,...r.voided].includes(id)) return reject('这个单号已用过，请给这批货另开单号。');
+      if([cases,boxes,pieces].every(x=>/^0+$/.test(x))) return reject('箱、盒和散件全是 0，请填这批发出的数量。');
       record={action:'send',id,sku:r.sku,revision:r.revision,cases,boxes,pieces};
       checkFields(modal);
     }
@@ -51,7 +51,7 @@ function recordDialog(undo=null) {
     try {
       const report=evaluateDesk('dispatch',proposed);
       if(report.errors) return reject(report.errors[0].message);
-      installDesk('dispatch',proposed,report,sample?'已编辑样单':'本地日志',sample,reversing?'已增加一条冲销记录。':'已登记发货并更新余额。');
+      installDesk('dispatch',proposed,report,sample?'已编辑样单':'本地日志',sample,reversing?'已冲销，原单仍在日志中。':'发货已记入当前底稿。');
     } catch(e) {reject(e.message);}
   });
 }
@@ -72,8 +72,8 @@ function flowGraph(r,start,end) {
   const endX=shown.length?478:24;
   const finalValue=shown.at(-1)?.sent??before;
   const allDeltas=shown.map(s=>fmt(s.sent)).join('、');
-  return `<div class="chartTop"><b>有效已发走势</b><span>${start?'第 '+(start+1)+'–'+end+' 笔':'第 1–'+end+' 笔'} · 件</span></div>
-    <svg viewBox="0 0 506 158" class="flowGraph" role="img" aria-label="${esc('本页逐笔有效已发件数 '+allDeltas)}">
+  return `<div class="chartTop"><b>累计发货件数</b><span>${start?'第 '+(start+1)+'–'+end+' 笔':'第 1–'+end+' 笔'} · 件</span></div>
+    <svg viewBox="0 0 506 158" class="flowGraph" role="img" aria-label="${esc('每笔登记后的累计件数 '+allDeltas)}">
       <defs><linearGradient id="flowShade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6597f8" stop-opacity=".34"/><stop offset="1" stop-color="#6597f8" stop-opacity=".04"/></linearGradient></defs>
       <path d="M24 128H478M24 79H478M24 31H478" stroke="#dfe8f5" fill="none"/>
       <path d="M24 ${target}H478" stroke="#179078" stroke-width="1.6" stroke-dasharray="5 5"/>
@@ -81,12 +81,12 @@ function flowGraph(r,start,end) {
       <path d="${shape} V128 H24Z" fill="url(#flowShade)"/>
       <path d="${shape}" fill="none" stroke="#2f65db" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="24" cy="${y(before)}" r="3.3" fill="#3161bd"/>${dots}
-      <g font-size="12" fill="#54709c"><text x="24" y="148">期初 ${fmt(before)}</text><text x="${endX}" y="148" text-anchor="end">期末 ${fmt(finalValue)}</text></g>
+      <g font-size="12" fill="#54709c"><text x="24" y="148">起始 ${fmt(before)}</text><text x="${endX}" y="148" text-anchor="end">累计 ${fmt(finalValue)}</text></g>
     </svg>`;
 }
 function ticketHead(print=false) {
-  return `<thead><tr><th>行</th><th>出库单号</th><th>事件</th><th>登记包装</th>
-    <th class="num">计入件数</th><th class="num">有效已发</th><th>处理结果</th>${print?'':'<th>操作</th>'}</tr></thead>`;
+  return `<thead><tr><th>行</th><th>出库单号</th><th>类型</th><th>发货包装</th>
+    <th class="num">本笔增减</th><th class="num">累计已发</th><th>处理结果</th>${print?'':'<th>操作</th>'}</tr></thead>`;
 }
 function ticketLine(ticket,index,active,print=false) {
   const canVoid=ticket.effect==='shipped' && active.has(ticket.id);
@@ -105,21 +105,21 @@ function ticketLine(ticket,index,active,print=false) {
 function mountJournal() {
   const {report:r}=getDesk('dispatch'),active=new Set(r.active);
   const tone=r.excess?'stop':r.remaining?'warn':'ok';
-  const verdict=r.excess?'超发 '+fmt(r.excess)+' 件':r.remaining?'尚欠 '+fmt(r.remaining)+' 件':'已按计划发足';
-  const note=r.excess?'核对超出的出库记录，其他商品不能冲抵。':r.remaining?'剩余建议分装　'+r.outstanding:'已发件数等于应发件数。';
+  const verdict=r.excess?'超发 '+fmt(r.excess)+' 件':r.remaining?'尚欠 '+fmt(r.remaining)+' 件':'已发齐';
+  const note=r.excess?'累计已发超过订单数量，请查出库单号和每批件数。':r.remaining?'剩下的货可装成 '+r.outstanding+'。':'已发件数与订单相符。';
   const count=r.steps.length;
   work.innerHTML=`<div class="desk">
     <div class="flowBanner"><div class="dispatchSummary">
       <div class="journalHeader"><h2>${esc(r.sku)} <small>${esc(r.revision)}</small></h2>${badge(tone,verdict)}</div>
-      <div class="flowStats"><span>有效已发 <strong>${fmt(r.sent)}</strong> 件</span><span>应发 <b>${fmt(r.expected)}</b> 件</span></div>
+      <div class="flowStats"><span>累计已发 <strong>${fmt(r.sent)}</strong> 件</span><span>应发 <b>${fmt(r.expected)}</b> 件</span></div>
       <p>${esc(note)}</p>
-      <div class="journalNumbers"><span>有效单号 <b>${fmt(r.active.length)}</b></span><span>已冲销 <b>${fmt(r.voided.length)}</b></span><span>忽略重试 <b>${fmt(r.replays)}</b></span></div>
+      <div class="journalNumbers"><span>有效单号 <b>${fmt(r.active.length)}</b></span><span>已冲销 <b>${fmt(r.voided.length)}</b></span><span>重复记录 <b>${fmt(r.replays)}</b></span></div>
     </div><div id="graph" class="chart"></div></div>
     <section class="panel auditPanel">${sourceBar('dispatch')}
-      <div class="tableTools" id="tableTop"><h2>事件记录 <small>${fmt(count)} 笔</small></h2>
+      <div class="tableTools" id="tableTop"><h2>出库明细 <small>${fmt(count)} 笔</small></h2>
       <button id="newEvent" class="button small primary">${icon('add',16)}登记发货</button></div>
       <div id="journalRows"></div>
-      <div class="tableFoot"><span class="help">${icon('info',15)} 冲销会保留原记录，补发请使用新单号。</span><div class="paging" id="paging"></div></div>
+      <div class="tableFoot"><span class="help">${icon('info',15)} 冲销后原单留在日志里，补发请另开单号。</span><div class="paging" id="paging"></div></div>
     </section></div>`;
   pageActions('dispatch');
   bindSourceBar('dispatch');
@@ -129,10 +129,10 @@ function mountJournal() {
     const start=page*pageSize;
     const list=r.steps.slice(start,start+pageSize);
     byId('graph').innerHTML=count?flowGraph(r,start,start+list.length):
-      `<div class="noMoves">${icon('truck',38)}<b>尚无出库记录</b><p>登记首批发货后查看走势。</p></div>`;
+      `<div class="noMoves">${icon('truck',38)}<b>尚无出库记录</b><p>登记第一笔后，这里会显示累计件数。</p></div>`;
     byId('journalRows').innerHTML=count?`<table class="traceTable" aria-label="出库事件日志">${ticketHead()}
       <tbody>${list.map((t,i)=>ticketLine(t,i+start,active)).join('')}</tbody></table>`:
-      '<div class="emptyTable">可以导入出库日志，或直接在这里登记发货。</div>';
+      '<div class="emptyTable">点「登记发货」补第一笔，也可以导入已有日志。</div>';
     work.querySelectorAll('[data-void]').forEach(el=>el.onclick=()=>recordDialog(r.steps[Number(el.dataset.void)]));
     work.querySelectorAll('[data-locate]').forEach(el=>el.onclick=()=>openSheets('dispatch',{role:'events',line:r.steps[Number(el.dataset.locate)].line}));
     byId('paging').innerHTML=pager(start,list.length,count,'笔');
@@ -141,11 +141,11 @@ function mountJournal() {
   update();
 }
 pages.set('dispatch',{
-  title:'分批出库',icon:'truck',subtitle:'按单号回放发货与冲销，核对每一步的有效已发量。',
+  title:'分批出库',icon:'truck',subtitle:'每笔发货和冲销都按单号记。同一张单原样重传只算一次。',
   mount:mountJournal,exportMenu:()=>deskExport('dispatch'),
   preparePrint(){
     const desk=getDesk('dispatch'),r=desk.report,active=new Set(r.active);
-    byId('print-audit').innerHTML=`<p>${esc(desk.origin)}　${esc(r.sku)} · ${esc(r.revision)}　应发 ${r.expected} 件　有效已发 ${r.sent} 件　欠发 ${r.remaining} 件　超发 ${r.excess} 件</p>
+    byId('print-audit').innerHTML=`<p>${esc(desk.origin)}　${esc(r.sku)} · ${esc(r.revision)}　应发 ${r.expected} 件　累计已发 ${r.sent} 件　欠发 ${r.remaining} 件　超发 ${r.excess} 件</p>
       <table class="paperGrid">${ticketHead(true)}<tbody>${r.steps.map((step,i)=>ticketLine(step,i,active,true)).join('')}</tbody></table>`;
   }
 });

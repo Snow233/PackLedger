@@ -63,7 +63,7 @@ function badge(state, text) {
   return `<span class="badge ${state}">${icon(symbol,15)}${esc(text)}</span>`;
 }
 function problemPanel(message) {
-  return `<div class="errorState" role="alert">${icon('alert',30)}<h2>请核对输入</h2><p>${esc(message)}</p></div>`;
+  return `<div class="errorState" role="alert">${icon('alert',30)}<h2>暂时算不出结果</h2><p>${esc(message)}</p></div>`;
 }
 function resetButton(title) {
   return `<button id="reset" class="quiet" title="${esc(title)}">${icon('reset',15)}重置</button>`;
@@ -83,7 +83,7 @@ function plate({label, total, pack, note, status, blocked = false, blank = false
       <div class="heroNote">${esc(note)}</div>
       <div>${status}</div>
     </div>
-    <div class="product">${scene(pack)}<small>${active?'包装示意':'参照原单'}</small></div>
+    <div class="product">${scene(pack)}<small>${active?'分装示意':'按原件数示意'}</small></div>
   </div>`;
 }
 function choose(page) {
@@ -117,7 +117,7 @@ function previewFile(name,content,type,back=null) {
   showDialog('导出预览',`<section class="filePreview">
     <div class="previewTitle"><b>${esc(name)}</b><span class="help">UTF-8 · ${fmt(new TextEncoder().encode(content).length)} 字节</span></div>
     <textarea id="outputText" aria-label="导出内容" readonly wrap="off" spellcheck="false"></textarea>
-    <p class="help" id="previewHelp" role="status">${shortened?'预览只显示开头部分，复制与下载包含全文。':''}${tabular?'CSV 文件带有 UTF-8 标记，复制时只取正文。':'文件含原始编码或输入内容，请妥善保管。'}</p>
+    <p class="help" id="previewHelp" role="status">${shortened?'这里只显示开头一段。复制和下载都包含全文。':''}${tabular?'下载的 CSV 带 UTF-8 标记，复制时只取正文。':'文件中有原始记录，转发前请检查内容。'}</p>
     <div class="previewActions">${back?`<button id="previewBack" class="quiet">${icon('prev',15)}返回</button>`:''}
       <div class="links"><button id="copyOutput" class="button small">复制全文</button>
       <button id="downloadOutput" class="button small primary">${icon('save',15)}下载文件</button></div>
@@ -127,17 +127,17 @@ function previewFile(name,content,type,back=null) {
   if(back) bind('previewBack',back);
   bind('downloadOutput',()=>{
     saveFile(name,content,type+';charset=utf-8');
-    help.textContent='已请求下载。如果浏览器没有保存文件，请使用「复制全文」。';
+    help.textContent='已交给浏览器下载。没找到文件时，可以点「复制全文」。';
   });
   bind('copyOutput',async()=>{
     try {
       await navigator.clipboard.writeText(text);
-      help.textContent='已复制全部内容。';
+      help.textContent='全文已复制。';
     } catch {
       box.value=text;
       box.focus();
       box.select();
-      help.textContent='已选中全文，按系统复制快捷键或长按选择「复制」。';
+      help.textContent='全文已选中。请按复制快捷键，或长按后选「复制」。';
     }
   });
 }

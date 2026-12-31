@@ -1,6 +1,6 @@
 // Keep both the tolerances and all choices separate from the actual order.
 const choiceText = {
-  exact:['ok','件数相符'], confirm:['warn','需确认'], outside:['muted','超出容差'],
+  exact:['ok','件数相符'], confirm:['warn','需确认'], outside:['muted','超过上限'],
 };
 function evaluateChoices(inputs, rows, limits) {
   return JSON.parse(core.alternatives(inputs[0],inputs[1],JSON.stringify(rows),...limits));
@@ -15,7 +15,7 @@ function choiceSheet(rows, limits, report) {
   report.versions.forEach((version,i)=>{
     const header=[report.requested,...limits.map(Number),i+1,...rows[i].map(Number),version.size];
     for (const c of version.choices) {
-      data.push([...header,c.packs,c.pieces,c.delta,c.decision==='exact'?'件数相符，需确认版本':choiceText[c.decision][1]]);
+      data.push([...header,c.packs,c.pieces,c.delta,c.decision==='exact'?'件数相符，请确认包装版本':choiceText[c.decision][1]]);
     }
     if (version.overflowGap) data.push([...header,'','','','再加 '+version.overflowGap+' 件超出计数上限']);
   });
@@ -28,9 +28,9 @@ function versionPreview(v,i) {
       `<button class="button primary small" data-use="${i}" aria-label="试算方案 ${i+1}，${fmt(c.packs)} 箱">带回试算${icon('arrow',14)}</button>`:'';
     return `<div class="caseChoice">
       <span>${fmt(c.packs)} 箱 <b>${fmt(c.pieces)} 件</b></span>
-      ${c.delta?difference(c.delta):''}${badge(tone,label)}${use}</div>`;
+      ${c.delta?difference(c.delta):''}${badge(tone,c.decision==='outside'?(c.delta<0?'少发超限':'多发超限'):label)}${use}</div>`;
   });
-  if (v.overflowGap) results.push(`<p class="help">向上凑整还需 ${fmt(v.overflowGap)} 件，超出计数上限。</p>`);
+  if (v.overflowGap) results.push(`<p class="help">再加 ${fmt(v.overflowGap)} 件能装满下一箱，但会超出计数上限。</p>`);
   return results.join('');
 }
 function compareOptions() {
@@ -40,10 +40,10 @@ function compareOptions() {
   const rows=options.rows.map(r=>r.slice()), limits=options.limits.slice();
   if (rows[0][0]!==inner || rows[0][1]!==outer) rows[0]=[inner,outer];
   let report;
-  showDialog('整箱方案比选',`<section class="caseChooser">
-    <div class="limitLine"><div><span class="help">保留原单件数</span><h3>${fmt(calculation.before)} 件</h3></div>
-      ${labelNumber('lessLimit','最多少发',limits[0],'件')}${labelNumber('moreLimit','最多多发',limits[1],'件')}</div>
-    <p class="help">方案 1 是当前箱规，其他方案可编辑。容差内的改量仍需客户确认，只有件数相符的方案能带回试算。</p>
+  showDialog('比较整箱装法',`<section class="caseChooser">
+    <div class="limitLine"><div><span class="help">原单共</span><h3>${fmt(calculation.before)} 件</h3></div>
+      ${labelNumber('lessLimit','少发上限',limits[0],'件')}${labelNumber('moreLimit','多发上限',limits[1],'件')}</div>
+    <p class="help">方案 1 沿用当前箱规。件数刚好的方案可以带回试算。多发或少发都要先征得客户同意。</p>
     <div id="choiceRows"></div>
     <div id="choiceIssue" role="alert"></div>
     <div class="choiceFoot"><button id="moreChoice" class="quiet blue">${icon('add',15)}添加箱规</button>
@@ -73,7 +73,7 @@ function compareOptions() {
       trial.key='whole';
       modal.close();
       choose('conversion');
-      tell('已按选定箱规试算，原件数不变。创建底稿前请确认实物版本。');
+      tell('已按所选箱规重算。创建底稿前请确认包装版本。');
     });
   }
   function mountRows() {

@@ -44,10 +44,10 @@ function recountLine(row) {
 function showRecount(view) {
   const {recount:r,prior,data}=getDesk(view);
   if(!r) return;
-  const same=view==='inventory'?'规格表与账面表相同，按库位、商品和版本对比。':'订单表相同，按商品对比。';
-  const hint=r.removed?'本轮未列出的记录仍需核实去向。':'两轮均相符的项目已省略。';
+  const same=view==='inventory'?'两次盘点用了同一份规格和账面。':'两次点货用的是同一张订单。';
+  const hint=r.removed?'上次多出的货这次没写，请查清去向。':'两次都相符的行已略去。';
   showDialog('复点对比',`<div class="recountDialog">
-    <div id="repeatTop"><h3>待复核　${fmt(r.previous_blocked)} 项 → ${fmt(r.current_blocked)} 项</h3>
+    <div id="repeatTop"><h3>待查项　上轮 ${fmt(r.previous_blocked)} 项，本轮 ${fmt(r.current_blocked)} 项</h3>
       <button id="repeatCsv" class="button small">${icon('save',15)}导出对比表</button></div>
     <p class="help">${same}${hint}</p>
     <div class="readingSummary">${esc(recountNote(r))}</div>
@@ -62,7 +62,7 @@ function showRecount(view) {
   function update() {
     const start=page*size, shown=r.rows.slice(start,start+size);
     byId('repeatLines').innerHTML=shown.length?shown.map(recountLine).join(''):
-      '<div class="emptyTable">两轮均未发现差异。</div>';
+      '<div class="emptyTable">两次核对都相符。</div>';
     const control=byId('repeatPager');
     control.innerHTML=pager(start,shown.length,r.rows.length,'项',size,'repeat');
     for(const [action,change] of [['Back',-1],['Next',1]]) {

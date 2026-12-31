@@ -15,11 +15,16 @@ const desk=runInNewContext(source+`
     auditRaw,validateSize,headingOf,countTable,normText,checkLine,ticketLine,
     appendTicket,nextTicket,trialSheets,reviewBanner,flowGraph,pager,
     evaluateChoices,exactInputs,choiceSheet,versionPreview,compareReadings,
-    recountBar,recountLine,recountNote})`,
+    recountBar,recountLine,recountNote,packingHint,fieldGuide,sheetHelp,reviewNote})`,
   {TextEncoder,document:{getElementById:()=>null}});
 const {sampleTables,evaluateDesk,getDesk,workbook,restoreSource,appendTicket}=desk;
 assert.deepEqual([...desk.pages.keys()].sort(),['conversion','dispatch','inventory','materials','review']);
 assert.equal(Object.keys(desk.fixtures).length,9);
+assert.match(desk.packingHint('cases',200,12,3),/每箱装 12 件。就算箱子够用，200 件也只能装满 16 箱，还剩 8 件/);
+assert.doesNotMatch(desk.packingHint('cases',200,12,3),/内盒/);
+assert.match(desk.packingHint('boxes',200,12,3),/每盒装 3 件。就算内盒够用，200 件也只能装满 66 盒，还剩 2 件/);
+assert.match(desk.packingHint('boxes',2,12,3),/2 件连一盒也装不满/);
+assert.match(desk.packingHint('cases',11,12,3),/11 件连一箱也装不满/);
 assert.equal(desk.normText('\ufeffa\r\nb\rc\n'),'a\nb\nc\n');
 assert.equal(desk.countTable('\nfirst\nx\n\ny\n'),2);
 assert.throws(()=>desk.validateSize({orders:'箱'.repeat(1400000)}),/4 MiB/);
@@ -28,6 +33,14 @@ desk.validateSize({orders:'header\n'+'x\n'.repeat(10000)});
 
 for (const [view,other] of [['review','inventory'],['inventory','dispatch'],['dispatch','review']]) {
   const example=getDesk(view), draft=workbook(view);
+  for(const [role,sheet] of Object.entries(example.data)) {
+    const fields=Array.from(desk.fieldGuide[role],row=>row[0]);
+    assert.deepEqual(fields,desk.headingOf(sheet).split(','));
+    const hint=desk.sheetHelp(view,role);
+    for(const field of fields) assert.ok(hint.includes('<dt>'+field+'</dt>'));
+    if(role==='orders') assert.match(hint,/boxes<\/dt><dd>每箱盒数/);
+    if(['staged','book','counted','events'].includes(role)) assert.match(hint,/boxes<\/dt><dd>箱外的盒数/);
+  }
   const copy=restoreSource(view,draft);
   assert.deepEqual(copy,example.data);
   assert.deepEqual(evaluateDesk(view,copy),example.report);
@@ -48,7 +61,17 @@ const verified=evaluateDesk('review',sampleTables('review','verified'));
 assert.equal(verified.matched,6);
 assert.equal(verified.clear,true);
 assert.match(desk.reviewBanner('review',verified),/备货与订单相符/);
-assert.match(desk.reviewBanner('review',getDesk('review').report),/总件数相同/);
+const firstBanner=desk.reviewNote(false,getDesk('review').report);
+assert.match(firstBanner,/两张表都是 714 件/);
+assert.match(firstBanner,/少备 1 种，多备 1 种，包装不符 1 种/);
+assert.match(desk.reviewNote(false,verified),/共 714 件/);
+assert.match(desk.reviewNote(true,getDesk('inventory').report),/盘亏 2 项，盘盈 1 项，未盘点 1 项，账外记录 1 项/);
+const incomplete=desk.reviewBanner('review',evaluateDesk('review',sampleTables('review','exceptions')));
+assert.doesNotMatch(incomplete,/两张表都是/);
+assert.match(incomplete,/版本不符/);
+const outside=desk.reviewBanner('review',{rows:[{title:'<b>缺记录</b>',code:'missing'}],matched:0,blocked:1});
+assert.match(outside,/&lt;b&gt;缺记录/);
+assert.doesNotMatch(outside,/<b>缺记录/);
 assert.equal(getDesk('inventory').report.blocked,5);
 assert.match(desk.pager(24,4,28),/25–28 \/ 28/);
 
@@ -130,7 +153,8 @@ assert.match(desk.compareReadings('review',first,second,'csv'),/上轮实物版�
 const removed=JSON.parse(desk.compareReadings('review',unusual,second));
 assert.equal(removed.current_blocked,0);
 assert.equal(removed.clear,false);
-assert.match(desk.reviewBanner('review',verified,removed),/本轮相符，仍需核实/);
+assert.match(desk.reviewBanner('review',verified,removed),/1 项去向待查/);
+assert.match(desk.reviewBanner('review',verified,removed),/<span>上轮有 1 项<\/span>这次没列出/);
 const unlisted=removed.rows.find(item=>item.state==='removed');
 assert.match(desk.recountLine(unlisted),/本轮未列/);
 assert.match(desk.checkLine('review',unlisted.previous,1),/实物 v2/);

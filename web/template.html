@@ -15,7 +15,7 @@
   <div class="wrap topbar">
     <div class="wordmark" id="brand">PackLedger</div>
     <nav id="views" aria-label="工作台"></nav>
-    <div class="local"><a href="./PackLedger.zip" id="offline" download="PackLedger.zip" title="下载 ZIP，解压后打开 PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="核算只在本机进行"><i data-icon="lock"></i>本地计算</span></div>
+    <div class="local"><a href="./PackLedger.zip" id="offline" download="PackLedger.zip" title="下载程序和样单。解压后打开 PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="表格留在本机，不会上传"><i data-icon="lock"></i>本地计算</span></div>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -29,11 +29,11 @@
   </div>
   <div id="work"></div>
   <div id="print-audit" hidden></div>
-  <div class="print-note">本单仅供复核，请按实际包装和已确认的交付条件办理。</div>
+  <div class="print-note">本表按录入的数量和包装计算。交接时请对照实物和原单。</div>
 </main>
 <footer class="wrap">
-  <div class="foot"><span>PackLedger <span class="version">v@@VERSION@@</span></span><span>由 MoonBit 计算</span><span>数据仅在当前页面处理，关闭后不留存</span></div>
-  <button class="quiet" id="about">开源许可与说明</button>
+  <div class="foot"><span>PackLedger <span class="version">v@@VERSION@@</span></span><span>MoonBit</span><span>表格不会上传，刷新页面会清空输入</span></div>
+  <button class="quiet" id="about">关于与许可</button>
 </footer>
 <dialog id="modal" aria-labelledby="dialog-title">
   <div class="dialogTop"><h2 id="dialog-title"></h2><button id="close" class="iconBtn" aria-label="关闭"><i data-icon="close"></i></button></div>
@@ -41,7 +41,7 @@
 </dialog>
 <template id="licenses"><pre><!-- NOTICES --></pre></template>
 <div id="toast" role="status" hidden></div>
-<noscript>请启用 JavaScript 进行本地试算。</noscript>
+<noscript>请在浏览器中启用 JavaScript，再打开工作台。</noscript>
 <script>
 'use strict';
 const core = (function(exports){

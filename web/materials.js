@@ -1,6 +1,6 @@
 const capIds = ['demand','factor1','factor2','crates','cartons','singles'];
 const initialSupply = ['200','3','4','15','4','2'];
-const supplyModes = {loose:'允许散件',boxes:'最小到盒',cases:'只发整箱'};
+const supplyModes = {loose:'允许散件',boxes:'只发整箱或整盒',cases:'只发整箱'};
 let supply = {inputs:initialSupply.slice(), mode:'loose'};
 let budget;
 let lastSupply;
@@ -11,11 +11,23 @@ function useInMaterials(item) {
   };
   lastSupply = null;
   choose('materials');
-  tell('已带入应发量和包装规格，请按现有库存调整上限。');
+  tell('已带入订单数量和包装规格。请填手头还有多少箱子和内盒。');
 }
 function supplyAction(row) {
-  if (row.unit === 'piece') return '散件上限放宽 ' + fmt(row.add) + ' 件';
-  return '增加 ' + fmt(row.add) + ' 个' + (row.unit==='箱'?'整箱':'内盒');
+  if (row.unit === 'piece') return '多带 ' + fmt(row.add) + ' 个散件';
+  return '补 ' + fmt(row.add) + (row.unit==='箱'?' 套整箱包装':' 个内盒');
+}
+function packingHint(mode,total,caseSize,boxSize) {
+  const whole=mode==='cases';
+  const factor=whole?caseSize:boxSize;
+  const unit=whole?'箱':'盒';
+  const rest=total%factor;
+  if(mode!=='loose' && rest) {
+    const filled=Math.floor(total/factor);
+    const fit=filled?`也只能装满 ${fmt(filled)} ${unit}，还剩 ${fmt(rest)} 件`:`连一${unit}也装不满`;
+    return `每${unit}装 ${fmt(factor)} 件。就算${whole?'箱子':'内盒'}够用，${fmt(total)} 件${fit}。请确认能否拆包或换规格。`;
+  }
+  return '单独补一种包装还装不完。请按现有库存调整箱子和内盒的数量。';
 }
 function renderMaterials() {
   supply.inputs = values(capIds);
@@ -32,27 +44,27 @@ function renderMaterials() {
     return;
   }
   const missing = Boolean(r.remaining);
-  const status = missing?badge('warn','还剩 ' + fmt(r.remaining) + ' 件未装'):badge('ok','可全部装入');
+  const status = missing?badge('warn','还剩 ' + fmt(r.remaining) + ' 件没装下'):badge('ok','能装完');
   const view = plate({
     label:'当前可装',total:r.assigned,pack:r.pack,
     note:`需求 ${fmt(r.total)} 件 · 每箱 ${fmt(r.size)} 件`,status
   });
   let body;
   if (!missing) {
-    body = `<div class="complete">${icon('good',34)}<h3>现有包装足够</h3>
+    body = `<div class="complete">${icon('good',34)}<h3>现有包装够用</h3>
       <p>${esc(r.pack.label)}，共 ${fmt(r.total)} 件。</p></div>`;
   } else if (!r.alternatives.length) {
-    body = `<div class="complete warnText">${icon('alert',30)}<h3>只补一种包装仍无法装完</h3>
-      <p>请核对可用包装和交付限制。若要放宽最小包装，先和客户确认。</p></div>`;
+    body = `<div class="complete warnText">${icon('alert',30)}<h3>为什么还有货没装下？</h3>
+      <p>${packingHint(supply.mode,r.total,r.size,Number(supply.inputs[1]))}</p></div>`;
   } else {
-    body = `<p class="help">以下方案任选一条即可装完。放宽散件上限需先确认交付条件。</p><div class="options">
+    body = `<p class="help">选一种就能装完。${r.alternatives.some(row=>row.unit==='piece')?'多带散件前，请先问客户能否接收。':''}</p><div class="options">
       ${r.alternatives.map((row,i)=>`<button data-topup="${i}">
-        <span><b>${supplyAction(row)}</b><small>新上限 ${fmt(row.limit)} ${row.unit==='piece'?'件':row.unit}　·　${esc(row.pack.label)}</small></span>
-        <span class="blue">试用${icon('right',16)}</span></button>`).join('')}</div>`;
+        <span><b>${supplyAction(row)}</b><small>${row.unit==='piece'?'散件上限改为':'补到'} ${fmt(row.limit)} ${row.unit==='piece'?'件':row.unit}　·　${esc(row.pack.label)}</small></span>
+        <span class="blue">试算${icon('right',16)}</span></button>`).join('')}</div>`;
   }
   area.innerHTML = view + `<section class="panel remedies">
     <div class="panelHead"><h2>${missing?'补料方案':'分装结果'}</h2>
-    ${lastSupply?`<button id="undo" class="quiet blue">${icon('reset',15)}撤回试用</button>`:''}</div>${body}</section>`;
+    ${lastSupply?`<button id="undo" class="quiet blue">${icon('reset',15)}还原数量</button>`:''}</div>${body}</section>`;
   area.querySelectorAll('[data-topup]').forEach(b=>b.onclick=()=>{
     const row = r.alternatives[Number(b.dataset.topup)];
     lastSupply = supply.inputs.slice();
@@ -67,13 +79,13 @@ function renderMaterials() {
   });
 }
 pages.set('materials',{
-  title:'包材试配',icon:'supplies',subtitle:'按可用整箱、独立内盒和散件上限分装，比较最少补料方案。',
+  title:'包材试配',icon:'supplies',subtitle:'填入现有包装数量，看看能装多少，还缺几个箱子或内盒。',
   mount() {
     const [n,a,b,c,d,e] = supply.inputs;
     work.innerHTML = `<div class="columns">
       <section class="panel inputs">
-        <div class="panelHead"><h2>分装参数</h2>${resetButton('恢复缺料样单')}</div>
-        <div class="fieldGroup"><h3>${icon('box',17)}分装需求</h3>
+        <div class="panelHead"><h2>装箱条件</h2>${resetButton('恢复缺料样单')}</div>
+        <div class="fieldGroup"><h3>${icon('box',17)}要装的货</h3>
           ${labelNumber('demand','需求件数',n,'件')}
           <div class="pair">${labelNumber('factor1','每盒件数',a,'件',1)}${labelNumber('factor2','每箱盒数',b,'盒',1)}</div>
         </div>
@@ -81,7 +93,7 @@ pages.set('materials',{
           <label class="field"><span>交付限制</span><select id="mode">${Object.entries(supplyModes).map(([k,v])=>`<option value="${k}" ${k===supply.mode?'selected':''}>${v}</option>`).join('')}</select></label>
           <div class="pair">${labelNumber('crates','可用整箱',c,'箱')}${labelNumber('cartons','可用内盒',d,'盒')}</div>
           ${labelNumber('singles','散件上限',e,'件')}
-          <p class="help">整箱包含箱内全套包装。可用内盒仅填整箱之外能单独使用的数量。</p>
+          <p class="help">整箱按一套算，箱内的盒子已经配齐。「可用内盒」只填另外能用的盒子。</p>
         </div>
       </section><div id="result" class="result"></div></div>`;
     const refresh = ()=>{ lastSupply=null; renderMaterials(); };

@@ -16,9 +16,8 @@ fn option_json(candidate : @options.Candidate) -> Json {
 }
 
 ///|
-/// Input is a JSON list of [pieces per box, boxes per case] string pairs.
-/// Slot names are local to the preview; a real SKU and revision are collected
-/// independently when a user creates an order. Never round customer orders.
+/// `rows` 是 JSON 数组，每种箱规用一对字符串表示每盒件数和每箱盒数。
+/// 最多比较六种。方案编号仅供试算，创建订单时另填商品编码和实际包装版本。
 #export_name("alternatives")
 pub fn alternatives(
   count : String,
@@ -30,16 +29,18 @@ pub fn alternatives(
   guard decimal(count) is Some(cases) &&
     decimal(original) is Some(old) &&
     old > 0 else {
-    return problem("请核对原箱数和原每箱件数")
+    return problem("请先填原单箱数和原来每箱的件数")
   }
   guard decimal(short) is Some(minus) && decimal(extra) is Some(plus) else {
-    return problem("少发和多发上限须为 0 到 2147483647 的整数")
+    return problem(
+      "少发和多发上限都填整数，范围是 0 到 2147483647",
+    )
   }
   let doc = @json.parse(rows[:]) catch {
-    _ => return problem("无法读取备选箱规")
+    _ => return problem("读不出这组包装规格，请重新填写")
   }
   guard doc is Array(pairs) && pairs.length() >= 1 && pairs.length() <= 6 else {
-    return problem("请提供 1 到 6 种箱规")
+    return problem("一次可以比较 1 到 6 种箱规")
   }
   let targets : Array[@packledger.Spec] = []
   for i, row in pairs {
@@ -49,7 +50,7 @@ pub fn alternatives(
       decimal(b) is Some(outer) &&
       outer > 0 else {
       return problem(
-        "第 \{i + 1} 种箱规的每盒件数和每箱盒数须为正整数",
+        "方案 \{i + 1} 的每盒件数和每箱盒数都要填正整数，最大为 2147483647",
       )
     }
     targets.push(spec_for("A", "option-\{i + 1}", inner, outer))
@@ -71,9 +72,10 @@ pub fn alternatives(
     }) {
     Ok(r) => r
     Err(BadTarget(i, e)) =>
-      return problem("第 \{i + 1} 种箱规有误，" + e.explain())
+      return problem("方案 \{i + 1} 算不出结果。" + e.explain())
     Err(BadOrder(e)) => return problem(e.explain())
-    Err(_) => return problem("请核对箱规和容差")
+    Err(_) =>
+      return problem("请检查各方案的箱规和多发、少发上限")
   }
   let entries : Array[Json] = []
   for item in report.versions {

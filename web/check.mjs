@@ -34,6 +34,9 @@ for (let n = 0; n <= 20; n++) {
   }
 }
 assert.equal(run(20,10,3,4,200).loose.packed, '16 箱 + 2 盒 + 2 件');
+assert.match(run(20,10,'',4,200).error,/每盒件数，至少填 1/);
+assert.match(run(20,10,3,4,'').error,/已备件数，数量为零时填 0/);
+assert.match(run(20,10,0,4,200).error,/每盒件数至少填 1/);
 for(const n of ['', -1, '2e2', '3.2', ' 2', '2147483648']) {
   assert.ok(run(20,10,3,4,n).error);
 }

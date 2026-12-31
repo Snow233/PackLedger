@@ -1,4 +1,18 @@
 ///|
+fn number_hint(name : String, text : String, positive : Bool) -> String {
+  let low = if positive { 1 } else { 0 }
+  if text.is_empty() {
+    if positive {
+      "请填写\{name}，至少填 1"
+    } else {
+      "请填写\{name}，数量为零时填 0"
+    }
+  } else {
+    "\{name}只能填 \{low} 到 2147483647 之间的整数"
+  }
+}
+
+///|
 /// Accept decimal text so no JavaScript coercion can turn an empty, fractional
 /// or out-of-range input into an apparently valid Int32.
 fn decimal(s : String) -> Int32? {
@@ -40,8 +54,8 @@ fn decision(change : @packledger.Change, staged : Int32) -> Json {
 }
 
 ///|
-/// Evaluate three mutually exclusive policies without committing any of them.
-/// Only the staged quantity is compared. A piece count cannot prove packing.
+/// 同一份原单分别试算保留箱数、允许拆包和只收整箱三种发法。
+/// `staged` 只有件数。检查实际包装时还需要用 `audit` 传入待发表。
 #export_name("compare")
 pub fn compare(
   count : String,
@@ -51,15 +65,15 @@ pub fn compare(
   staged : String,
 ) -> String {
   let names = [
-    "原箱数", "原每箱件数", "新每盒件数", "新每箱盒数", "待发件数",
+    "原单箱数", "原来每箱件数", "每盒件数", "每箱盒数", "已备件数",
   ]
   let values : Array[Int32] = []
   for i, raw in [count, original, inner, per_case, staged] {
     guard decimal(raw) is Some(n) else {
-      return problem(names[i] + "须为 0 到 2147483647 的整数")
+      return problem(number_hint(names[i], raw, i >= 1 && i <= 3))
     }
     if n == 0 && i >= 1 && i <= 3 {
-      return problem(names[i] + "必须大于零")
+      return problem(names[i] + "至少填 1")
     }
     values.push(n)
   }
@@ -101,8 +115,7 @@ pub fn compare(
 }
 
 ///|
-/// Replay two stable shipment IDs and optionally void the second one.
-/// The page uses this to demonstrate idempotent, auditable partial dispatch.
+/// 用两个固定的出库单号试算两批发货。`void_second` 填 `yes` 会在末尾冲销第二笔，填 `no` 则保留。
 #export_name("dispatch")
 pub fn dispatch(
   order : String,
@@ -120,15 +133,15 @@ pub fn dispatch(
   let values : Array[Int32] = []
   for i, raw in [order, old, inner, per_case, first, second] {
     guard decimal(raw) is Some(n) else {
-      return problem(names[i] + "须为 0 到 2147483647 的整数")
+      return problem(number_hint(names[i], raw, i >= 1 && i <= 3))
     }
     if n == 0 && (i == 1 || i == 2 || i == 3) {
-      return problem(names[i] + "必须大于零")
+      return problem(names[i] + "至少填 1")
     }
     values.push(n)
   }
   guard void_second == "yes" || void_second == "no" else {
-    return problem("冲销选项无效")
+    return problem("是否冲销第二批请填 yes 或 no")
   }
   let change : @packledger.Change = {
     previous: {
@@ -169,10 +182,7 @@ pub fn dispatch(
     events.push(Void("dispatch-2"))
   }
   match @packledger.dispatch_progress(change, events) {
-    Err(_) =>
-      return problem(
-        "出库日志无效，请检查批次数量和冲销顺序",
-      )
+    Err(e) => return problem(e.explain())
     Ok(p) => {
       let result : Json = {
         "expected": @json.to_json(p.expected.after),

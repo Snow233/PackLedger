@@ -52,8 +52,7 @@ fn remedy(t : @packledger.TopUp) -> Json {
 }
 
 ///|
-/// A blank quantity is never interpreted as zero. Only the policy may
-/// explicitly disable an entire tier. No outside data or network is needed.
+/// 按整箱、额外内盒和散件上限计算能装下的件数。只有发货条件禁止的单位可忽略对应输入。
 #export_name("materials")
 pub fn materials(
   total : String,
@@ -70,17 +69,17 @@ pub fn materials(
   ]
   let values : Array[Int32] = []
   if mode != "cases" && mode != "boxes" && mode != "loose" {
-    return problem("请选择允许的最小包装")
+    return problem("请选择是否允许拆到盒或散件")
   }
   for i, raw in [total, inner, outer, cases, boxes, singles] {
     if (i == 4 && mode == "cases") || (i == 5 && mode != "loose") {
       continue
     }
     guard decimal(raw) is Some(n) else {
-      return problem(names[i] + "须为 0 到 2147483647 的整数")
+      return problem(number_hint(names[i], raw, i == 1 || i == 2))
     }
     if n == 0 && (i == 1 || i == 2) {
-      return problem(names[i] + "必须大于零")
+      return problem(names[i] + "至少填 1")
     }
     values.push(n)
   }
@@ -102,7 +101,8 @@ pub fn materials(
   let limits : @packledger.Lot = { ..goods, amounts, }
   let result : Json = match @packledger.material_plan(spec, goods, limits) {
     Err(InvalidGoods(e)) | Err(InvalidLimits(e)) => return problem(e.explain())
-    Err(Unassigned(_, _)) => return problem("请重新核对包装上限")
+    Err(Unassigned(_, _)) =>
+      return problem("现有包装装不完，请检查各项可用数量")
     Ok(p) =>
       {
         "total": @json.to_json(p.requested),
