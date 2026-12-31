@@ -27,6 +27,7 @@ priv struct Record {
 
 ///|
 priv struct Located[T] {
+  columns : Map[String, Int32]
   line : Int32
   value : T
 }
@@ -228,7 +229,7 @@ fn[T] read(
             continue
           }
         }
-        rows.push({ line, value, })
+        rows.push({ line, value, columns: cols, })
       }
     }
   }

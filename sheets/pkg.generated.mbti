@@ -6,6 +6,10 @@ import {
 }
 
 // Values
+pub fn check_dispatch(String, String) -> Result[Journal, Array[Diagnostic]]
+
+pub fn check_inventory(String, String, String) -> Result[Review, Array[Diagnostic]]
+
 pub fn check_order(String, String) -> Result[Review, Array[Diagnostic]]
 
 // Errors
@@ -39,6 +43,22 @@ pub(all) struct Diagnostic {
 }
 
 #derive(Eq, @json.ToJson)
+pub(all) struct Journal {
+  sku : String
+  revision : String
+  clear : Bool
+  expected : Int32
+  sent : Int32
+  remaining : Int32
+  excess : Int32
+  outstanding : String
+  active : Array[String]
+  voided : Array[String]
+  replays : Int32
+  steps : Array[Ticket]
+}
+
+#derive(Eq, @json.ToJson)
 pub(all) struct Reference {
   source : String
   line : Int32
@@ -51,6 +71,17 @@ pub(all) struct Review {
   matched : Int32
   blocked : Int32
   rows : Array[Check]
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Ticket {
+  line : Int32
+  id : String
+  action : String
+  effect : String
+  packing : String
+  delta : Int32
+  sent : Int32
 }
 
 // Type aliases

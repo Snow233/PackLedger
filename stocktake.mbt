@@ -37,21 +37,17 @@ pub(all) struct StockRow {
 ///|
 fn assess(
   location : String,
-  definitions : Array[Spec]?,
+  definition : Result[Scale, Finding]?,
   records : Array[Lot]?,
   observations : Array[Lot]?,
 ) -> Finding {
   if !valid_name(location) {
     return InvalidLocation
   }
-  let spec = match definitions {
+  let s = match definition {
     None => return MissingSpec
-    Some([spec]) => spec
-    _ => return AmbiguousSpec
-  }
-  let s = match scale(spec) {
-    Err(issue) => return InvalidSpec(issue)
-    Ok(s) => s
+    Some(Err(issue)) => return issue
+    Some(Ok(s)) => s
   }
   let expected = match records {
     None => None
@@ -92,12 +88,18 @@ pub fn stocktake(
   book : Array[Bin],
   counted : Array[Bin],
 ) -> Array[StockRow] {
-  let catalog : Map[(String, String), Array[Spec]] = Map([])
+  // A revision can appear at thousands of locations. Validate its factors once.
+  // More than one definition is ambiguous even if both definitions agree.
+  let catalog : Map[(String, String), Result[Scale, Finding]] = Map([])
   for s in specs {
     let key = (s.sku, s.revision)
-    match catalog.get(key) {
-      None => catalog[key] = [s]
-      Some(group) => group.push(s)
+    if catalog.contains(key) {
+      catalog[key] = Err(AmbiguousSpec)
+    } else {
+      catalog[key] = match scale(s) {
+        Ok(compiled) => Ok(compiled)
+        Err(issue) => Err(InvalidSpec(issue))
+      }
     }
   }
   let expected : Map[(String, String, String), Array[Lot]] = Map([])
