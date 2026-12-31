@@ -1,6 +1,6 @@
 name = "Snow233/packledger"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -10,4 +10,4 @@ license = "MIT"
 
 keywords = [ "packaging", "revision", "reconciliation" ]
 
-description = "Integer packaging conversions, materials planning and CSV/TSV audits for orders, dispatch journals and stock counts."
+description = "Convert cartons to pieces and check packing lists, shipment logs and stock counts against orders or inventory records."

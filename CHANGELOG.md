@@ -1,26 +1,20 @@
 # PackLedger 版本记录
 
+## 0.3.1 · 2026-12-31
+
+- [装车页](https://snow233.github.io/PackLedger/#review)列出少备、多备和包装不符各有几种。每行都能换算且两张表的总数相等时，页首会注明两边各有多少件。
+- 复点时，若上轮多出的货这次没列出，页面单独提示还有几项去向待查。
+- 导入框按当前表格解释列名。`boxes` 在订单表指每箱几盒，在待发表指箱外还有几盒。漏填或误填 0 时，会按所在列给出改法。
+- [README](README.md)、[工作台说明](web/README.md)、命令行示例和接口说明改用同一套用词。报告的说明文字有调整，公开接口、结果码、表头和底稿格式沿用 0.3.0。
+
 ## 0.3.0 · 2026-12-31
 
-[试用装车复核](https://snow233.github.io/PackLedger/#review) · [下载单文件工作台](https://snow233.github.io/PackLedger/PackLedger.zip) · [使用示例](README.md)
-
-### 开发者接口
-
-- 新增 [`sheets`](sheets/README.md)。用 `check_order`、`check_dispatch`、`check_inventory` 从 CSV 或 TSV 核对待发、出库与库存。解析错误给出来源、行列、字段和原因。可计算的数量差异与无法核实的缺失值分开表示。
-- `recheck_order` 和 `recheck_inventory` 在同一份订单或账面下对比两轮实物清单。上轮单外或账外记录本轮消失时单独提示。
-- 新增 `dispatch_trace`，可以查到每一次发货、重复提交和冲销对累计件数的影响，以及出错事件在日志中的位置。仅需期末余额时仍可使用 `dispatch_progress`。
-- 根库和 `options` 保留 0.2.0 的调用方式。根库允许任意命名的多级包装。表格模板固定为箱、盒、件，便于业务人员交换记录。
-
-### 操作与交接
-
-- [工作台](web/README.md)可比选整箱方案、从试算创建空白实物底稿、逐项定位原表记录、登记多批发货和冲销、核对库存和两轮复点。除下载外也能预览和复制报告。
-- [表格命令行](cmd/audit/README.md)可从文件或管道读表，输出 JSON 或 CSV。退出码区分相符、需要复核和输入无效。
-- 试算、包材、实物复核和日志仅在本地处理。导出的底稿包含本轮输入。复点历史需要单独导出。更换规格时仍须人工确认版本与交付条件。
-
-### 验证
-
-用 `sh scripts/check.sh` 检查格式、类型、四个后端构建与测试、真实命令行输出和网页内嵌计算。用 `python3 scripts/check_package.py` 从干净归档验证三个导入示例。演示页与 ZIP 中的网页在构建时逐字节比对。
+- 新增 [`sheets`](sheets/README.md) 和 [`cmd/audit`](cmd/audit/README.md)。可以从 CSV 或 TSV 读入订单、待发表、库存和出库日志。出错时能查到原表行号和列名。
+- `recheck_order` 和 `recheck_inventory` 对照两次点货。上轮单外或账外的商品本轮消失时，单列为 `removed`。
+- 新增 `dispatch_trace`，每笔发货、重传、冲销后都能查到余额。只读最终余额仍用 `dispatch_progress`。
+- [工作台](web/README.md)可以从试算创建订单底稿、登记分批发货、复点和导出报告。提供[离线版](https://snow233.github.io/PackLedger/PackLedger.zip)。
+- 根库和 `options` 保留 0.2.0 的调用方式。根库支持自定义包装层级，表格模板用箱、盒、件。
 
 ## 0.2.0
 
-提供换箱试算、包材上限与最小补料、多版本整箱比选、待发复核、出库日志回放、跨库盘点、单笔与批量命令行及离线演示。
+实现包装换算、限量分装和补料试算。支持比较几种整箱装法、核对待发清单、回放出库日志和分库盘点。提供单笔命令、批量 JSON 输入和离线演示。

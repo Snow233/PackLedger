@@ -66,6 +66,14 @@ def write_examples(client, library):
         package_dir.mkdir(parents=True, exist_ok=True)
         (package_dir / "moon.pkg").write_text(block(doc, "moonbit-package"), encoding="utf-8")
         (package_dir / filename).write_text(block(doc, "mbt"), encoding="utf-8")
+    # Reuse the installation from the quick start for the longer worked example.
+    walkthrough = (library / "docs/walkthrough.md").read_text(encoding="utf-8")
+    package_dir = client / "walkthrough"
+    package_dir.mkdir()
+    (package_dir / "moon.pkg").write_text(
+        'import { "Snow233/packledger", } for "test"\n', encoding="utf-8"
+    )
+    (package_dir / "example_test.mbt").write_text(block(walkthrough, "mbt"), encoding="utf-8")
     return block(instructions, "text").strip()
 
 
@@ -90,11 +98,11 @@ def verify(workspace, registry):
         if actual != expected:
             raise ValueError(f"{backend}: expected {expected!r}, got {actual!r}")
         print(f"{backend} consumer: {actual}", flush=True)
-    for suite in ("comparison", "loading"):
+    for suite in ("comparison", "loading", "walkthrough"):
         tests = run(client, "moon", "test", suite, "--target", "all", "--deny-warn")
         if tests.count("passed: 1, failed: 0") != 4:
             raise ValueError(f"Expected the {suite} test on all four backends.\n{tests}")
-    print(f"All three documented imports passed on all four backends with {dependency}.")
+    print(f"All four documented examples passed on all four backends with {dependency}.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # 在 MoonBit 里读两张表
 
-下面的订单要 20 箱，仓库备了 19 箱。包 `@sheets` 接收两段 CSV 或 TSV 文本。先看报告里差了几件，再按 `refs` 找回原表中的那一行。
+下面的订单要 20 箱，仓库备了 19 箱。把两张表的 CSV 或 TSV 原文传给 `@sheets.check_order`。先看报告里差了几件，再按 `refs` 找回原表中的那一行。
 
 在调用方运行 `moon add Snow233/packledger`，新建 `loading` 目录。把下面两段分别存成 `moon.pkg` 和 `example_test.mbt`，进入该目录运行 `moon test .`。
 
@@ -54,6 +54,6 @@ test "find the row to recount before loading a truck" {
 
 复点的两轮共用一份订单或一套规格和账面。两轮都相符的行会略过。看 `previous` 和 `current` 可以分别取回两轮的结果和原始行号。
 
-上轮问题数是 `resolved + pending + removed`，本轮问题数是 `introduced + pending`。上轮多出一件单外商品，本轮整行消失时，`removed` 加一。即使本轮各行都对，也得先查清那件货的去向。只有本轮相符且 `removed == 0`，复点报告的 `clear` 才为真。
+上轮问题数是 `resolved + pending + removed`，本轮问题数是 `introduced + pending`。上轮多出一种订单上没有的货，本轮整行消失时，`removed` 加一。即使本轮各行都对，也得先查清那批货的去向。只有本轮相符且 `removed == 0`，复点报告的 `clear` 才为真。
 
 [表头和样单](../cmd/audit/README.md) · [接口类型](pkg.generated.mbti)

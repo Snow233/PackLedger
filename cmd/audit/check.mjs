@@ -14,6 +14,19 @@ function call(command, args, exit, input='') {
   return res;
 }
 const text = file => readFileSync(file,'utf8');
+// Test the exact CSV excerpts a reader can copy out of the command reference.
+const examples=Array.from(text('cmd/audit/README.md').matchAll(/^```csv\n(.*?)\n```$/gms),m=>m[1]);
+assert.equal(examples.length,3);
+const [orderRow,stagedRow,logRows]=examples;
+const one=JSON.parse(call(js,['--text','order',orderRow,stagedRow],1).stdout);
+assert.equal(one.rows[0].delta,-12);
+assert.equal(one.rows[0].code,'short');
+const log=JSON.parse(call(js,['--text','dispatch',orderRow,logRows],1).stdout);
+assert.deepEqual(log.steps.map(t=>t.sent),[84,144,144,84]);
+assert.equal(log.remaining,156);
+const dock=text('examples/orders/staged.csv').split('\n')[4];
+assert.equal(stagedRow.split('\n')[1],dock);
+assert.ok(text('web/README.md').includes('\n'+dock+'\n'));
 for (const [mode,files,code] of [
   ['order',['orders/orders','orders/staged'],1],
   ['order',['orders/orders','orders/verified'],0],

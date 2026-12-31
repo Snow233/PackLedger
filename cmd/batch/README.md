@@ -13,7 +13,7 @@ moon run cmd/batch --target js -- --file cmd/batch/example.json
 
 [example.json](example.json) 里有四笔订单。第一笔按原箱数发，要备 240 件。第二笔只要 200 件，又要求整箱，最后 8 件装不满一箱。第三笔把 `20` 写成了字符串 `"20"`。第四笔允许拆包，200 件能装成 16 箱、2 盒和 2 件。
 
-第二条命令会返回 `1`。两笔算出了装法，另外两笔各有一条错误信息。例如第二笔少 4 件才能再装一箱。
+第二条命令会返回 `1`。两笔算出了装法，另外两笔各有一条错误信息。第二笔的错误里写出了余下的 8 件和凑满一箱还差的 4 件。
 
 ```json
 {"row":2,"sku":"B","ok":false,"error":{"code":"split_required","field":"policy","reason":"只发整箱会余 8 件，再加 4 件才能装满。请确认能否拆包或换规格","remainder":8,"shortfall":4}}
@@ -51,7 +51,7 @@ moon run cmd/batch --target js -- --file cmd/batch/example.json
 
 ## 从 Node.js 调用
 
-先编译，再用参数 `-` 从标准输入传订单。程序会把整批输入和输出留在内存中，大文件按订单分批传入。
+在仓库根目录编译并检查两种版本。
 
 ```sh
 moon build cmd/batch --target js
@@ -59,7 +59,10 @@ moon build cmd/batch --target native
 node cmd/batch/check.mjs
 ```
 
+把下面的代码保存为仓库根目录的 `batch-demo.mjs`，运行 `node batch-demo.mjs`。参数 `-` 让命令从标准输入读取订单。整批输入和输出都要占用内存，大文件可以分批传入。
+
 ```js
+import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 function planOrders(orders) {
@@ -72,6 +75,14 @@ function planOrders(orders) {
   if (![0, 1].includes(result.status)) throw new Error(result.stderr || 'batch failed');
   return JSON.parse(result.stdout);
 }
+
+const orders = JSON.parse(readFileSync('cmd/batch/example.json', 'utf8'));
+const result = planOrders(orders);
+console.log(`共 ${result.rows.length} 笔，算出装法 ${result.accepted} 笔，待处理 ${result.blocked} 笔`);
+```
+
+```text
+共 4 笔，算出装法 2 笔，待处理 2 笔
 ```
 
 这段示例为输出预留了 8 MiB 缓冲区。原生版路径是 `_build/native/debug/build/cmd/batch/batch.exe`，把整个 JSON 作为首个参数传入。[集成测试](check.mjs)比较两种后端的结果，也会检查 4,096 行管道输出的末行。
