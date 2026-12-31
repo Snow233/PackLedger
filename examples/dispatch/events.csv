@@ -1,0 +1,5 @@
+action,id,sku,revision,cases,boxes,pieces
+send,OUT-01,橙汁-01,v2,7,0,0
+send,OUT-02,橙汁-01,v2,5,0,0
+send,OUT-01,橙汁-01,v2,7,0,0
+void,OUT-02,,,,,

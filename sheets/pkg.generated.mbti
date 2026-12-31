@@ -57,6 +57,7 @@ pub(all) struct Journal {
   replays : Int32
   steps : Array[Ticket]
 }
+pub fn Journal::csv(Self) -> String
 
 #derive(Eq, @json.ToJson)
 pub(all) struct Reference {
@@ -72,6 +73,7 @@ pub(all) struct Review {
   blocked : Int32
   rows : Array[Check]
 }
+pub fn Review::csv(Self) -> String
 
 #derive(Eq, @json.ToJson)
 pub(all) struct Ticket {

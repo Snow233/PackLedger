@@ -57,9 +57,11 @@ def package(workspace):
 def write_examples(client, library):
     instructions = (library / "README.md").read_text(encoding="utf-8")
     options = (library / "options/README.md").read_text(encoding="utf-8")
+    sheets = (library / "sheets/README.md").read_text(encoding="utf-8")
     for package_dir, doc, filename in [
         (client / "cmd/main", instructions, "main.mbt"),
         (client / "comparison", options, "example_test.mbt"),
+        (client / "loading", sheets, "example_test.mbt"),
     ]:
         package_dir.mkdir(parents=True, exist_ok=True)
         (package_dir / "moon.pkg").write_text(block(doc, "moonbit-package"), encoding="utf-8")
@@ -88,10 +90,11 @@ def verify(workspace, registry):
         if actual != expected:
             raise ValueError(f"{backend}: expected {expected!r}, got {actual!r}")
         print(f"{backend} consumer: {actual}", flush=True)
-    tests = run(client, "moon", "test", "comparison", "--target", "all", "--deny-warn")
-    if tests.count("passed: 1, failed: 0") != 4:
-        raise ValueError(f"Expected the options test on all four backends.\n{tests}")
-    print(f"Both documented imports passed on all four backends with {dependency}.")
+    for suite in ("comparison", "loading"):
+        tests = run(client, "moon", "test", suite, "--target", "all", "--deny-warn")
+        if tests.count("passed: 1, failed: 0") != 4:
+            raise ValueError(f"Expected the {suite} test on all four backends.\n{tests}")
+    print(f"All three documented imports passed on all four backends with {dependency}.")
 
 
 if __name__ == "__main__":

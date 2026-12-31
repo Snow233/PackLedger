@@ -1,0 +1,7 @@
+sku,from,to,cases,old,inner,boxes,keep,policy
+橙汁-01,v1,v2,20,10,3,4,cases,whole
+苏打-02,v1,v2,10,10,3,4,cases,whole
+乌龙-03,v1,v2,4,8,2,4,cases,whole
+柚茶-04,v1,v2,20,10,3,4,pieces,loose
+咖啡-05,v1,v2,6,12,2,3,pieces,whole
+青柠-06,v1,v2,5,10,5,2,cases,whole
