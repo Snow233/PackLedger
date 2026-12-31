@@ -1,14 +1,24 @@
 # PackLedger · 包装换算与出库核对
 
-PackLedger 是为**按箱下单、按件记账**的业务开发的 MoonBit 库，适用于批发经销、门店配送和工厂发货。换包装时，跟单员可以用离线工作台算清该发多少、怎么装。装车前，仓储系统可以用同一个库逐项核对商品、包装版本和数量。
+[**在线试用**](https://snow233.github.io/PackLedger/#review) · [离线工作台](web/README.md) · [示例表格与命令行](cmd/audit/README.md) · [Mooncakes API](https://mooncakes.io/docs/Snow233/packledger) · [持续集成](https://github.com/Snow233/PackLedger/actions/workflows/ci.yml) · [MIT](LICENSE)
 
-[Mooncakes 包与 API](https://mooncakes.io/docs/Snow233/packledger) · [离线工作台](web/README.md) · [批量处理](cmd/batch/README.md) · [持续集成](https://github.com/Snow233/PackLedger/actions/workflows/ci.yml) · [MIT](LICENSE)
+PackLedger 是一个面向**按箱下单、按件记账**业务的 MoonBit 库。经销商换箱规时，跟单员用它确认交付数量，仓管员用它核对待发实物、分批出库和库存盘点。浏览器工作台与命令行共用计算代码，可以直接处理 UTF-8 CSV 和从表格软件复制的 TSV。
+
+[![装车复核样单。订单和待发合计都是 714 件，橙汁少 12 件，苏打多 12 件，乌龙茶用内盒代替了整箱。点击打开样单。](docs/review-example.svg)](https://snow233.github.io/PackLedger/#review)
+
+## 一车货合计没错，能装车吗？
+
+[打开合成样单](https://snow233.github.io/PackLedger/#review)，无需账号和安装。订单有六种饮料，仓库登记的总件数刚好吻合。**橙汁少备的一箱被苏打多备的一箱抵消了。** 乌龙茶数量也对，但客户只收整箱，待发表却登记成 16 个内盒。
+
+1. 点「待复核」筛出三条差异。打开橙汁的「明细」，再点「待发表 · 第 5 行」，可以直接找到原记录的 19 箱。取消编辑回到报告。
+2. 点「载入样单 → 复点后清单」。六项相符。点「查看变化」，核对橙汁从 19 箱补到 20 箱、苏打从 11 箱减到 10 箱，乌龙茶从 16 个内盒改为 4 个整箱，仍是 32 件。
+3. 试试先载入「异常清单」，再载入「复点后清单」。本轮六种商品都相符，但上轮多出的白桃没有再列出，仍需查明去向。
+
+自己的订单可以通过「导入表格」打开，也可在「录入复点」中固定订单、只换实物清单。数据只在当前页处理，刷新前可下载底稿。右上角「离线版」提供自带合成样单的独立网页。
 
 ## 每箱从 10 罐改成 12 罐，原来的 20 箱怎么发？
 
-经销商订了 20 箱饮料，共 **200 罐**。发货前，工厂换了包装，每盒 3 罐，每箱 4 盒。下文把一罐记作一件。
-
-客户说「换成新包装」。跟单员要先问清楚，**按原来的 20 箱发，还是按 200 罐发？** 如果要 200 罐，还得确认能否拆包。
+原单一共 **200 罐**。新包装每盒 3 罐，每箱 4 盒。把一罐记作一件，打开[换箱试算](https://snow233.github.io/PackLedger/#conversion)，看客户确认的要求如何改变备货量。
 
 | 客户确认的要求 | 仓库怎么备货 | 数量变化 |
 | --- | --- | --- |
@@ -18,55 +28,39 @@ PackLedger 是为**按箱下单、按件记账**的业务开发的 MoonBit 库�
 
 ![保留 200 件时，16 个整箱共 192 件，另加 2 盒共 6 件和 2 个散件，合计 200 件。](docs/packing-example.svg)
 
-如果保留条件缺失，或客户同时要求箱数和件数不变，`plan` 会提示需要确认。只收整箱又无法整除时，它会给出余量和凑整缺口，由客户决定是否改量。
+点「比选箱规」可以看到 20 件装正好 10 箱。若只能用 12 件装，即使容差允许多出 4 件，客户仍需确认是否改量。试算可生成核对底稿，**实物数量和出库日志留空，按现场记录另填**。
 
-## 哪些环节用得上
-
-| 环节 | 现场问题 | PackLedger 给出的结果 |
+| 接下来的工作 | 样单中会遇到什么 | 如何核实 |
 | --- | --- | --- |
-| [跟单选箱规](options/README.md) | 200 件必须整箱发，选 12 件装还是 20 件装？ | 12 件装需要调整数量，20 件装正好 10 箱。 |
-| [仓库备料](docs/materials.md) | 有 15 套整箱包装、4 个独立内盒，另可散装 2 件，够装 200 件吗？ | 只能装 194 件。再补 1 套整箱包装或 2 个内盒即可。 |
-| [装车复核](reconcile_test.mbt) | A 少备 40 件，B 多备 40 件，整单总数相符，能放行吗？ | 复核不通过。两个商品分别报告差额，不能相互抵消。 |
-| [分批出库](dispatch_test.mbt) | 应发 20 箱，先发 7 箱再发 5 箱，首张出库单重复上传，还欠多少？ | 首单只计一次，还欠 8 箱。若冲销第二批，则欠 13 箱。 |
-| [库存盘点](stocktake_test.mbt) | 北仓旧版少 2 件，南仓新版多 2 件，合计没变，怎么查？ | 按商品、版本和库位分别列出差异，也能区分未盘点和实盘为零。 |
+| [包材试配](https://snow233.github.io/PackLedger/#materials) | 要装 200 件，有 15 套整箱包装、4 个独立内盒，另可散装 2 件。 | 目前能装 194 件。补 1 套整箱包装或 2 个内盒均能装完。[为什么是最小补量](docs/materials.md) |
+| [分批出库](https://snow233.github.io/PackLedger/#dispatch) | 应发 240 件。先发 7 箱和 5 箱，重传首单，冲销次单。 | 有效已发依次为 84、144、144、84 件。用新单号登记 13 箱后发足。 |
+| [库存盘点](https://snow233.github.io/PackLedger/#inventory) | 北仓旧版少 2 件，南仓新版多 2 件。 | 按库位、商品、版本分别处理。缺少记录和明确盘点为零有不同结论。 |
 
-离线工作台一次试算一种商品，支持换箱、包材试配和两批出库演示。批量命令按行处理多笔独立订单。多商品核对、任意批次回放和跨库盘点可通过 MoonBit 库接入。
+## 在本机运行
 
-## 试跑这张订单
-
-安装 [MoonBit 工具链](https://www.moonbitlang.com/download/) 和随附的标准库。项目已在 `moonc v1.0.0-rc3` 上验证。运行后会依次展示饮料订单的三种交付结果。
+安装 [MoonBit 工具链](https://www.moonbitlang.com/download/)及随附的标准库。项目已在 `moonc v1.0.0-rc3` 上验证。第一条运行命令会展示三种交付条件，第二条只看保持件数且允许拆包的结果。
 
 ```sh
 git clone https://github.com/Snow233/PackLedger.git
 cd PackLedger
 moon run cmd/main
-```
-
-只看保留件数、允许拆包的结果，运行下面这条命令。
-
-```sh
 moon run cmd/main -- 20 10 3 4 pieces loose
 ```
 
-四个数字依次为原箱数、原每箱件数、新每盒件数、新每箱盒数。`pieces` 保留件数，`cases` 保留箱数。`loose` 允许拆包，`whole` 只发整箱。把末尾改为 `pieces whole`，程序会提示余 8 件、差 4 件凑整。单笔命令成功返回 `0`，订单待确认返回 `1`，参数格式错误返回 `2`。
+四个数字依次为原箱数、原每箱件数、新每盒件数、新每箱盒数。`pieces` 保留件数，`cases` 保留箱数。`loose` 允许拆包，`whole` 只发整箱。单笔命令成功返回 `0`，交付条件待确认返回 `1`，参数格式错误返回 `2`。
 
-### 在浏览器里操作
+### 用两张表核对整车货
 
-安装 Node.js 24 或 26 后，在仓库根目录运行 `node web/build.mjs`。用浏览器打开生成的 `_build/offline/PackLedger.html`。文件内嵌 MoonBit 编译产物，打开后可离线使用，支持打印和导出 CSV。关闭页面后输入不保留。
-
-1. 在「换箱试算」选「保留件数 / 允许拆包」，核对 16 箱、2 盒、2 件。
-2. 点「试配包材」，保留默认库存，选择「增加 2 个内盒」。结果变为 15 箱、6 盒、2 件，仍是 200 件。
-3. 切到「出库复核」。这一页用独立的 20 箱样单，先看两批合计已发 144 件，再把次批改为「整笔冲销」，已发量会降到 84 件。
-
-工作台中的「备货件数相符」只比较总件数。核实仓库是否真的按指定版本、指定包装备货，需要下文的 `reconcile` 和实物清单。
-
-### 一次处理多笔订单
+安装 Node.js 24 或 26 后，在仓库根目录运行以下命令。第一条命令按预期返回 `1`，JSON 报告含三项差异。第二条比较两次备货，输出 CSV 并返回 `0`。
 
 ```sh
-moon run cmd/batch --target js -- --file cmd/batch/example.json
+moon run cmd/audit --target js -- order examples/orders/orders.csv examples/orders/staged.csv
+moon run cmd/audit --target js -- --csv recheck-order examples/orders/orders.csv examples/orders/staged.csv examples/orders/verified.csv
 ```
 
-[样例文件](cmd/batch/example.json)里有四笔订单。两笔通过，一笔无法整箱，一笔把箱数写成了字符串。程序会输出全部四行结果，并按预期返回 `1`。[批量输入格式](cmd/batch/README.md)列出了字段、错误码和管道用法。
+- [表格复核](cmd/audit/README.md)支持订单、分批出库、盘点和两轮复点。返回 `2` 表示没有有效报告，诊断给出来源表、物理行号和列号。支持管道输入。
+- [JSON 批量试算](cmd/batch/README.md)逐行处理相互独立的换箱请求。试跑 `moon run cmd/batch --target js -- --file cmd/batch/example.json`，可看到两行成功、一行无法整箱、一行类型错误。
+- [离线工作台](web/README.md)用 `node web/build.mjs` 构建。双击 `_build/offline/PackLedger.html` 即可使用，无需启动服务器。
 
 ## 接入 MoonBit 项目
 
@@ -80,7 +74,7 @@ cd packdemo
 moon add Snow233/packledger
 ```
 
-以下示例已用 `Snow233/packledger@0.2.0` 验证。将示例项目的 `cmd/main/moon.pkg` 替换为以下内容。
+以下示例已用 `Snow233/packledger@0.3.0` 验证。将示例项目的 `cmd/main/moon.pkg` 替换为以下内容。
 
 ```moonbit-package
 import {
@@ -141,9 +135,10 @@ fn main {
 | `pieces`、`plan` | 将箱、盒、件等混合数量折算为件数，按保留条件生成分装明细。 |
 | `repack`、`material_plan` | 按现有上限分装，或分别求只补一种包材的最小增量。`material_plan` 的 `unassigned` 为零才表示当前能装完。 |
 | `reconcile`、`report.is_clear()` | 按商品编码（SKU）核对同一订单的待发清单。每个 SKU 各有一条订单变更和一份待发明细，报告非空且全部相符才通过。 |
-| `dispatch_progress` | 按订单和 SKU 回放 `Send` 与 `Void`。同单号同内容重试只计一次，同单号不同内容报错。冲销针对整笔出库。 |
+| `dispatch_progress`、`dispatch_trace` | 按订单和 SKU 回放 `Send` 与 `Void`。同单号同内容重试只计一次，同单号不同内容报错。整笔冲销保留原记录，逐笔轨迹能定位无效事件。 |
 | `stocktake` | 对照同一时点的账面和实盘记录，逐个库位报告差异。 |
-| `@options.compare` | 比较多个候选包装版本的整箱方案，可分别设置少发和多发容差。 |
+| [`@options.compare`](options/README.md) | 比较多个候选包装版本的整箱方案，可分别设置少发和多发容差。 |
+| [`@sheets`](sheets/README.md) | `check_order`、`check_dispatch`、`check_inventory` 处理多张具名表格。`recheck_order` 和 `recheck_inventory` 对比两轮实物记录。 |
 
 基础单位为 `piece`，数量范围为 0 至 2,147,483,647，包装倍率必须为正整数。超出范围会报错。商品和版本标识区分大小写。包装定义发生变化时应新建版本，原单继续使用原版本。
 
@@ -160,6 +155,6 @@ sh scripts/check.sh
 python3 scripts/check_package.py
 ```
 
-第一条命令检查格式、类型、四个后端的构建和测试，以及命令行、批量输入和工作台计算。第二条命令校验打包内容，在独立项目中编译并运行本页示例和[多版本示例](options/README.md)。[补料测试](materials_test.mbt)用独立枚举核对 27,972 组输入，[跨功能测试](lifecycle_test.mbt)覆盖 3,025 种发货拆分。
+第一条命令检查格式、类型、四个后端的构建和测试，以及命令行、批量输入和工作台计算。第二条命令校验打包内容，在独立项目中编译并运行本页示例、[多版本示例](options/README.md)和[表格核对示例](sheets/README.md)。[补料测试](materials_test.mbt)用独立枚举核对 27,972 组输入，[跨功能测试](lifecycle_test.mbt)覆盖 3,025 种发货拆分。[出库轨迹测试](trace_test.mbt)对照独立模型回放 4,096 种事件序列。
 
 核心库仅依赖 MoonBit 标准库，采用 [MIT 许可证](LICENSE)。项目使用 AI 辅助设计、编码、测试和文档编写。所有示例均为合成数据。
