@@ -4,6 +4,8 @@ package "Snow233/packledger"
 // Values
 pub fn dispatch_progress(Change, Array[Dispatch]) -> Result[Progress, DispatchError]
 
+pub fn material_plan(Spec, Lot, Lot) -> Result[MaterialPlan, FitError]
+
 pub fn pieces(Spec, Lot) -> Result[Int32, Issue]
 
 pub fn plan(Change) -> Result[Plan, Issue]
@@ -106,6 +108,14 @@ pub(all) struct Lot {
 }
 
 #derive(Eq)
+pub(all) struct MaterialPlan {
+  requested : Int32
+  allocated : Lot
+  unassigned : Int32
+  alternatives : Array[TopUp]
+}
+
+#derive(Eq)
 pub(all) enum Outcome {
   Matched(Plan)
   Difference(Plan, Int32, Int32)
@@ -179,6 +189,13 @@ pub(all) struct StockRow {
   revision : String
   location : String
   finding : Finding
+}
+
+#derive(Eq)
+pub(all) struct TopUp {
+  extra : Quantity
+  new_limit : Int32
+  replacement : Lot
 }
 
 // Type aliases
