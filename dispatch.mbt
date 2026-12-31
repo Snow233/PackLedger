@@ -35,15 +35,97 @@ pub(all) struct Progress {
 }
 
 ///|
-/// Replay events in order. The first malformed event invalidates the report.
-/// Exact duplicate sends and repeated voids are noted but have no quantity effect.
+/// The effect of one event. A zero-quantity send still has kind Shipped.
+/// Exact retries never change the balance, even after a reversal.
+#derive(Eq)
+pub(all) enum Movement {
+  Shipped
+  Reversed
+  Replay
+}
+
+///|
+/// Signed piece delta and cumulative effective piece count after this event.
+/// Steps retain the input order, including all retries.
+#derive(Eq)
+pub(all) struct DispatchStep {
+  id : String
+  kind : Movement
+  delta : Int32
+  sent : Int32
+}
+
+///|
+/// The final order balance and the steps that explain it.
+#derive(Eq)
+pub(all) struct Trace {
+  progress : Progress
+  steps : Array[DispatchStep]
+}
+
+///|
+/// The zero-based event index is absent only when the order itself is invalid.
+/// An invalid log never returns a seemingly usable prefix.
+#derive(Eq)
+pub(all) struct TraceError {
+  index : Int32?
+  issue : DispatchError
+}
+
+///|
+/// Explain a failed shipment or reversal to the operator.
+pub fn DispatchError::explain(self : DispatchError) -> String {
+  match self {
+    BadOrder(e) => e.explain()
+    InvalidId(i) => "第 \{i+1} 条记录缺少有效出库单号"
+    ConflictingRecord(id) =>
+      "单号 \{id} 对应不同的发货内容，请核对单号和原记录"
+    UnknownRecord(id) => "冲销前找不到单号 \{id} 的发货记录"
+    BadLot(id, e) => "单号 \{id} 的货品有误，" + e.explain()
+    BadUnit(id, u) =>
+      "单号 \{id} 使用了交付条件不允许的单位 \{u}"
+    RunningTotalOverflow(id) =>
+      "计入单号 \{id} 后，有效已发超过 2147483647 件"
+  }
+}
+
+///|
+/// Replay events in order without retaining a per-event history.
 pub fn dispatch_progress(
   change : Change,
   events : Array[Dispatch],
 ) -> Result[Progress, DispatchError] {
+  match replay(change, events, None) {
+    Err(e) => Err(e.issue)
+    Ok(p) => Ok(p)
+  }
+}
+
+///|
+/// Audit every event in a single pass. This is equivalent to dispatch_progress
+/// plus the signed movement and running total for each input event.
+pub fn dispatch_trace(
+  change : Change,
+  events : Array[Dispatch],
+) -> Result[Trace, TraceError] {
+  let steps = []
+  match replay(change, events, Some(steps)) {
+    Err(e) => Err(e)
+    Ok(progress) => Ok({ progress, steps, })
+  }
+}
+
+///|
+/// Both APIs share the same state machine. A reused ID must be byte-for-byte
+/// equivalent at the Lot level, including unit order, even if it was voided.
+fn replay(
+  change : Change,
+  events : Array[Dispatch],
+  steps : Array[DispatchStep]?,
+) -> Result[Progress, TraceError] {
   let ready = match prepare(change) {
     Ok(ready) => ready
-    Err(e) => return Err(BadOrder(e))
+    Err(e) => return Err({ index: None, issue: BadOrder(e), })
   }
   let p = ready.plan
   let s = ready.target
@@ -55,47 +137,59 @@ pub fn dispatch_progress(
   let ignored_replays : Array[String] = []
   let mut sent = 0
   for i, event in events {
+    fn invalid(issue : DispatchError) -> TraceError {
+      { index: Some(i), issue, }
+    }
     let id = match event {
       Send(id, _) | Void(id) => id
     }
     if !valid_name(id) {
-      return Err(InvalidId(i))
+      return Err(invalid(InvalidId(i)))
     }
-    match event {
-      Send(_, lot) => {
-        if sent_by_id.get(id) is Some((previous, _)) {
-          if previous != lot {
-            return Err(ConflictingRecord(id))
+    let (kind, delta) : (Movement, Int32) = match event {
+      Send(_, lot) =>
+        match sent_by_id.get(id) {
+          Some((previous, _)) => {
+            if previous != lot {
+              return Err(invalid(ConflictingRecord(id)))
+            }
+            (Replay, 0)
           }
-          ignored_replays.push(id)
-          continue
+          None => {
+            let n = match s.sum(lot) {
+              Ok(n) => n
+              Err(issue) => return Err(invalid(BadLot(id, issue)))
+            }
+            if s.incompatible(lot, level, change.policy) is Some(unit) {
+              return Err(invalid(BadUnit(id, unit)))
+            }
+            if n > LIMIT - sent {
+              return Err(invalid(RunningTotalOverflow(id)))
+            }
+            sent_by_id[id] = (lot, n)
+            original_ids.push(id)
+            (Shipped, n)
+          }
         }
-        let n = match s.sum(lot) {
-          Ok(n) => n
-          Err(issue) => return Err(BadLot(id, issue))
-        }
-        if s.incompatible(lot, level, change.policy) is Some(unit) {
-          return Err(BadUnit(id, unit))
-        }
-        if n > LIMIT - sent {
-          return Err(RunningTotalOverflow(id))
-        }
-        sent_by_id[id] = (lot, n)
-        original_ids.push(id)
-        sent = sent + n
-      }
       Void(_) => {
         guard sent_by_id.get(id) is Some((_, n)) else {
-          return Err(UnknownRecord(id))
+          return Err(invalid(UnknownRecord(id)))
         }
         if canceled.contains(id) {
-          ignored_replays.push(id)
-          continue
+          (Replay, 0)
+        } else {
+          canceled[id] = true
+          voided.push(id)
+          (Reversed, -n)
         }
-        canceled[id] = true
-        voided.push(id)
-        sent = sent - n
       }
+    }
+    if kind == Replay {
+      ignored_replays.push(id)
+    }
+    sent = sent + delta
+    if steps is Some(log) {
+      log.push({ id, kind, delta, sent, })
     }
   }
   let remaining = if p.after > sent { p.after - sent } else { 0 }

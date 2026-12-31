@@ -4,6 +4,8 @@ package "Snow233/packledger"
 // Values
 pub fn dispatch_progress(Change, Array[Dispatch]) -> Result[Progress, DispatchError]
 
+pub fn dispatch_trace(Change, Array[Dispatch]) -> Result[Trace, TraceError]
+
 pub fn material_plan(Spec, Lot, Lot) -> Result[MaterialPlan, FitError]
 
 pub fn pieces(Spec, Lot) -> Result[Int32, Issue]
@@ -50,6 +52,15 @@ pub(all) enum DispatchError {
   BadLot(String, Issue)
   BadUnit(String, String)
   RunningTotalOverflow(String)
+}
+pub fn DispatchError::explain(Self) -> String
+
+#derive(Eq)
+pub(all) struct DispatchStep {
+  id : String
+  kind : Movement
+  delta : Int32
+  sent : Int32
 }
 
 #derive(Eq)
@@ -113,6 +124,13 @@ pub(all) struct MaterialPlan {
   allocated : Lot
   unassigned : Int32
   alternatives : Array[TopUp]
+}
+
+#derive(Eq)
+pub(all) enum Movement {
+  Shipped
+  Reversed
+  Replay
 }
 
 #derive(Eq)
@@ -196,6 +214,18 @@ pub(all) struct TopUp {
   extra : Quantity
   new_limit : Int32
   replacement : Lot
+}
+
+#derive(Eq)
+pub(all) struct Trace {
+  progress : Progress
+  steps : Array[DispatchStep]
+}
+
+#derive(Eq)
+pub(all) struct TraceError {
+  index : Int32?
+  issue : DispatchError
 }
 
 // Type aliases
