@@ -1,0 +1,97 @@
+// Exercise the exact published JS, including the MoonBit bridge. Stop before
+// attaching listeners. No simulated clicks, external packages or web requests.
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import assert from 'node:assert/strict';
+
+const html=readFileSync('_build/offline/PackLedger.html','utf8');
+const [source,boot]=html.split('<script>')[1].split('// Start the interactive page');
+assert.ok(boot?.includes('window.addEventListener'));
+assert.match(html,/default-src 'none'/);
+assert.doesNotMatch(html, /(?:\/Users\/|\/home\/|\.tools\/|https?:\/\/127\.0\.0\.1)/);
+assert.ok(html.includes('MoonBit Core') && html.includes('MIT License'));
+const desk=runInNewContext(source+`
+  ({pages,fixtures,sampleTables,evaluateDesk,getDesk,workbook,restoreSource,
+    auditRaw,validateSize,headingOf,countTable,normText,checkLine,ticketLine,
+    appendTicket,nextTicket,trialSheets,reviewBanner,flowGraph,pager})`,
+  {TextEncoder,document:{getElementById:()=>null}});
+const {sampleTables,evaluateDesk,getDesk,workbook,restoreSource,appendTicket}=desk;
+assert.deepEqual([...desk.pages.keys()].sort(),['conversion','dispatch','inventory','materials','review']);
+assert.equal(Object.keys(desk.fixtures).length,9);
+assert.equal(desk.normText('\ufeffa\r\nb\rc\n'),'a\nb\nc\n');
+assert.equal(desk.countTable('\nfirst\nx\n\ny\n'),2);
+assert.throws(()=>desk.validateSize({orders:'箱'.repeat(1400000)}),/4 MiB/);
+assert.throws(()=>desk.validateSize({orders:'header\n'+'x\n'.repeat(10001)}),/10,000/);
+desk.validateSize({orders:'header\n'+'x\n'.repeat(10000)});
+
+for (const [view,other] of [['review','inventory'],['inventory','dispatch'],['dispatch','review']]) {
+  const example=getDesk(view), draft=workbook(view);
+  const copy=restoreSource(view,draft);
+  assert.deepEqual(copy,example.data);
+  assert.deepEqual(evaluateDesk(view,copy),example.report);
+  assert.ok(desk.auditRaw(view,copy,'csv').startsWith('\ufeff'));
+  assert.throws(()=>restoreSource(other,draft),/同类型/);
+  assert.throws(()=>restoreSource(view,JSON.stringify(example.report)),/报告 JSON/);
+  const wrong=JSON.parse(draft);
+  wrong.sheets.unknown='unused';
+  assert.throws(()=>restoreSource(view,JSON.stringify(wrong)),/同类型/);
+  const role=Object.keys(copy)[0];
+  copy[role]='';
+  const result=evaluateDesk(view,copy);
+  assert.equal(result.errors[0].source,role);
+  assert.equal(workbook(view),draft); // invalid work cannot modify the live data
+}
+assert.throws(()=>restoreSource('review','...'),/JSON/);
+const verified=evaluateDesk('review',sampleTables('review','verified'));
+assert.equal(verified.matched,6);
+assert.equal(verified.clear,true);
+assert.match(desk.reviewBanner('review',verified),/备货与订单相符/);
+assert.match(desk.reviewBanner('review',getDesk('review').report),/总件数相同/);
+assert.equal(getDesk('inventory').report.blocked,5);
+assert.match(desk.pager(24,4,28),/25–28 \/ 28/);
+
+const uid='A "轻",<&>';
+const order=['20','10','3','4','200'];
+for (const policy of ['cases','loose','whole']) {
+  const args=policy==='whole'?['18','10','3','4','180']:order;
+  const expected={cases:240,loose:200,whole:180}[policy];
+  const review=desk.trialSheets('review',args,policy,uid,'v1','v2');
+  const row=evaluateDesk('review',review).rows[0];
+  assert.equal(row.sku,uid);
+  assert.equal(row.code,'missing');
+  assert.equal(row.expected,expected);
+  assert.equal(desk.countTable(review.staged),0);
+  const markup=desk.checkLine('review',row,0);
+  assert.ok(markup.includes('&quot;轻&quot;,&lt;&amp;&gt;') && !markup.includes(uid));
+  const journal=desk.trialSheets('dispatch',args,policy,uid,'v1','v2');
+  const empty=evaluateDesk('dispatch',journal);
+  assert.equal(empty.sent,0);
+  assert.equal(empty.remaining,expected);
+  assert.equal(empty.steps.length,0);
+}
+const dispatch=sampleTables('dispatch');
+const send={id:uid,action:'send',cases:'13',boxes:'0',pieces:'0',sku:'橙汁-01',revision:'v2'};
+let report=evaluateDesk('dispatch',dispatch);
+assert.equal(desk.nextTicket(report),'OUT-03');
+dispatch.events=appendTicket(dispatch.events,send);
+report=evaluateDesk('dispatch',dispatch);
+assert.equal(report.sent,240);
+assert.ok(report.clear);
+assert.match(desk.flowGraph(report,0,5),/84、144、144、84、240/);
+const ticket=desk.ticketLine(report.steps[4],4,new Set(report.active));
+assert.ok(ticket.includes('&lt;&amp;&gt;') && !ticket.includes(uid));
+dispatch.events=appendTicket(dispatch.events,{action:'void',id:uid});
+report=evaluateDesk('dispatch',dispatch);
+assert.equal(report.sent,84);
+assert.equal(report.remaining,156);
+assert.ok(report.voided.includes(uid));
+for (const separator of ['\t',',']) {
+  const fields=['pieces','boxes','id','revision','sku','action','cases'];
+  const header=fields.map(f=>'"'+f+'"').join(separator);
+  const events=appendTicket(appendTicket(header,send),{action:'void',id:uid});
+  const trace=evaluateDesk('dispatch',{...dispatch,events});
+  assert.equal(trace.steps[0].sent,156);
+  assert.equal(trace.steps[1].id,uid);
+  assert.equal(trace.sent,0);
+}
+console.log('Offline workbook round trips, sample isolation, plan handoff and journal editing passed.');

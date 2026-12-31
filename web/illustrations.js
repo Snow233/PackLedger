@@ -1,6 +1,12 @@
 // Original isometric drawings. Each group is a representative sample, with
 // its full quantity printed separately. Rendering is bounded even at INT_MAX.
 const iconPaths = {
+  search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
+  upload:'<path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 4v12m-5-7 5-5 5 5"/>',
+  undo:'<path d="M3 10h12a6 6 0 1 1 0 12h-4M8 5l-5 5 5 5" transform="translate(0,-2)"/>',
+  locate:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
+  prev:'<path d="m15 6-6 6 6 6"/>',
+  file:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8m-5-4v7"/>',
   convert: '<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4 4-4-4 4-4"/>',
   supplies: '<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
   warehouse: '<path d="M3 21V8l9-5 9 5v13M2 21h20M7 21V11h10v10M7 14h10M7 17h10"/>',

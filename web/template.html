@@ -15,7 +15,7 @@
   <div class="wrap topbar">
     <div class="wordmark" id="brand">PackLedger</div>
     <nav id="views" aria-label="工作台"></nav>
-    <div class="local" title="页面不连接外部服务，关闭后不留存"><i data-icon="lock"></i>本地运行</div>
+    <div class="local"><a href="" id="offline" download="PackLedger.html" hidden><i data-icon="save"></i>离线版</a><span title="核算只在本机进行"><i data-icon="lock"></i>本地计算</span></div>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -28,6 +28,7 @@
     </div>
   </div>
   <div id="work"></div>
+  <div id="print-audit" hidden></div>
   <div class="print-note">本单仅供复核，请按实际包装和已确认的交付条件办理。</div>
 </main>
 <footer class="wrap">
@@ -51,7 +52,13 @@ return exports;
 // UI_SHARED
 // CONVERSION
 // MATERIALS
+// FIXTURES
+// DESK_ART
+// DATASETS
+// INPUTS
+// REVIEW
 // DISPATCH
+// Start the interactive page
 // BOOT
 </script>
 </body>

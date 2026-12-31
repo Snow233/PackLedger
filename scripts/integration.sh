@@ -23,3 +23,4 @@ node cmd/batch/check.mjs
 node web/build.mjs
 node web/check.mjs
 node cmd/audit/check.mjs
+node web/check-desk.mjs

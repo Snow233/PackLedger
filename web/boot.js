@@ -1,6 +1,7 @@
 byId('brand').insertAdjacentHTML('afterbegin',brandSymbol);
 for (const el of document.querySelectorAll('[data-icon]')) el.outerHTML = icon(el.dataset.icon,17);
-for (const [key, p] of pages) {
+for (const key of ['conversion','materials','review','dispatch','inventory']) {
+  const p = pages.get(key);
   const button = document.createElement('button');
   button.dataset.section = key;
   button.innerHTML = icon(p.icon,18) + p.title;
@@ -10,6 +11,7 @@ for (const [key, p] of pages) {
 bind('print', () => window.print());
 bind('export', () => {
   const page = pages.get(current);
+  if (page.exportMenu) return page.exportMenu();
   const rows = page.report();
   if (rows) saveFile('PackLedger-' + page.title + '.csv', csv(rows),'text/csv;charset=utf-8');
 });
@@ -23,4 +25,18 @@ bind('about', () => {
   showDialog('关于 PackLedger', '<p>本工作台使用 MoonBit 编译的计算模块，示例为合成数据。当前页面的输入关闭后即丢失，导出的文件请自行保管。出库数量和包装版本仍需人工核实。</p>');
   byId('dialog-content').append(byId('licenses').content.cloneNode(true));
 });
-choose('conversion');
+const localPage=new URL(location.href);
+localPage.hash='';
+localPage.search='';
+if(localPage.pathname.endsWith('/')) localPage.pathname+='index.html';
+byId('offline').href=localPage.href;
+byId('offline').hidden = !/^https?:$/.test(location.protocol);
+function route() {
+  const key = location.hash.slice(1);
+  if (modal.open) modal.close();
+  choose(pages.has(key) ? key : 'conversion');
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('beforeprint',()=>pages.get(current).preparePrint?.());
+window.addEventListener('afterprint',()=>byId('print-audit').replaceChildren());
+route();

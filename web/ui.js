@@ -21,6 +21,7 @@ function showDialog(title, html, wide = false) {
   byId('dialog-content').innerHTML = html;
   modal.classList.toggle('wide',wide);
   if (!modal.open) modal.showModal();
+  modal.scrollTop=0;
 }
 function bind(id, fn) { byId(id).addEventListener('click', fn); }
 function saveFile(name, content, type = 'text/plain;charset=utf-8') {
@@ -88,6 +89,10 @@ function plate({label, total, pack, note, status, blocked = false, blank = false
 function choose(page) {
   if (!pages.has(page)) return;
   current = page;
+  if (location.hash !== '#'+page && /^https?:$/.test(location.protocol)) {
+    history.replaceState(null,'','#'+page);
+  }
+  document.body.dataset.page = current;
   const p = pages.get(page);
   byId('title').textContent = p.title;
   byId('subtitle').textContent = p.subtitle;
@@ -99,5 +104,6 @@ function choose(page) {
   });
   validate(true);
   p.mount();
+  byId('views').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   window.scrollTo(0,0);
 }

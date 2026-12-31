@@ -10,20 +10,31 @@ const lib = join(process.env.MOON_HOME || join(homedir(), '.moon'), 'lib', 'core
 execFileSync('moon', ['build', 'web', '--release', '--target', 'js', '--deny-warn'], {stdio:'inherit'});
 const js = read('_build/js/release/build/web/web.js');
 const version = read('moon.mod').match(/^version\s*=\s*"([\d.]+)"/m)[1];
-if (!js.includes('exports.compare') || !js.includes('exports.materials') || !js.includes('exports.dispatch')) throw Error('Unexpected MoonBit bundle');
+if (!js.includes('exports.compare') || !js.includes('exports.materials') || !js.includes('exports.dispatch') || !js.includes('exports.audit')) throw Error('Unexpected MoonBit bundle');
 const notices = ['PackLedger',read('LICENSE'),'MoonBit Core',read(join(lib,'LICENSE')),read(join(lib,'NOTICE'))].join('\n');
+// Explicit allow-list. Never include an operator's files in a public build.
+const samples = Object.fromEntries([
+  'orders/orders','orders/staged','orders/verified','orders/exceptions',
+  'inventory/catalog','inventory/book','inventory/counted',
+  'dispatch/orders','dispatch/events',
+].map(key => [key, read('examples/'+key+'.csv').replaceAll('\r\n','\n')]));
 const chunks = {
   MOONBIT_CORE: js,
   ILLUSTRATIONS: read('web/illustrations.js'),
   UI_SHARED: read('web/ui.js'),
   CONVERSION: read('web/conversion.js'),
   MATERIALS: read('web/materials.js'),
-  DISPATCH: read('web/dispatch.js'),
+  FIXTURES:'const fixtures = Object.freeze(' + JSON.stringify(samples).replaceAll('<','\\u003c') + ');',
+  DESK_ART:read('web/desk-art.js'),
+  DATASETS:read('web/datasets.js'),
+  INPUTS:read('web/inputs.js'),
+  REVIEW:read('web/review.js'),
+  DISPATCH:read('web/dispatch.js'),
   BOOT: read('web/boot.js'),
 };
 let html = read('web/template.html')
   .replace('@@VERSION@@', version)
-  .replace('/* STYLE */', () => read('web/style.css'))
+  .replace('/* STYLE */', () => read('web/style.css')+'\n'+read('web/ledger.css'))
   .replace('<!-- NOTICES -->', () => notices.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'));
 for (const [name, source] of Object.entries(chunks)) {
   const token = '// ' + name;

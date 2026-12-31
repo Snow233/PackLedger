@@ -77,7 +77,7 @@ function renderTrial() {
   }
   bind('explain',showMath);
   bind('trySupply',()=>useInMaterials(item));
-  if (pages.has('review') && !blocked) pages.get('review').offer(item);
+  if (!blocked) offerTrial(item);
 }
 function showMath() {
   const [count,old,inner,outer,staged] = trial.inputs.map(Number);
