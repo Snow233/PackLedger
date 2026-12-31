@@ -141,3 +141,33 @@ test "leading zero identifiers survive and numeric bounds remain exact" {
     !bad.clear && bad.rows[0].code == "overflow" && bad.rows[0].delta is None,
   )
 }
+
+///|
+test "a target and the version found on the dock are separate evidence" {
+  let order = orders_header + a + "B,v1,v2,1,10,3,4,cases,whole"
+  let staged = staged_header + "C,v7,1,0,0\nA,v1,20,0,0"
+  guard @sheets.check_order(order, staged) is Ok(r) else {
+    fail("staged shipment")
+  }
+  assert_true(
+    r.rows[0]
+    is {
+      revision: "v2",
+      observed_revision: "v1",
+      actual: None,
+      code: "revision",
+      ..
+    },
+  )
+  assert_true(
+    r.rows[1] is { revision: "v2", observed_revision: "", code: "missing", .. },
+  )
+  assert_true(
+    r.rows[2]
+    is { revision: "", observed_revision: "v7", code: "unexpected", .. },
+  )
+  let csv = r.csv()
+  assert_true(
+    csv.contains("\"A\",\"v2\",\"v1\"") && csv.contains("\"C\",\"\",\"v7\""),
+  )
+}

@@ -1,16 +1,20 @@
 // A modal owns its draft. Closing it or failing validation never alters a report.
-function openSheets(view,{role, line, fresh=false, seed=null}={}) {
+function openSheets(view,{role, line, fresh=false, seed=null, repeat=false}={}) {
   const def=definition[view], roles=def.roles, previous=getDesk(view);
   const headers=sampleTables(view);
   let active=role??roles[0];
   let draft=seed ? {...seed} : fresh ? Object.fromEntries(roles.map(key=>[key,''])) : {...previous.data};
   let restored=false, fileEdited=false, pending=false, errors=[];
-  const title=fresh?'导入表格':seed?'从换箱试算创建订单':'编辑核对底稿';
+  if(repeat) draft[active]=headingOf(previous.data[active])+'\n';
+  const fixed=view==='review'?'订单表':'规格表与账面表';
+  const editorNote=repeat?'已固定'+fixed+'，请提交完整的本轮'+roleName(active)+'。':
+    fresh?'导入全部表格或恢复已保存的底稿':'仅替换编辑过的表格，其余保留原值';
+  const title=repeat?'录入复点':fresh?'导入表格':seed?'从换箱试算创建订单':'编辑核对底稿';
   showDialog(title,`<div class="sheetEditor">
-    <div class="editorNote"><span>${esc(def.title)} · ${fresh?'导入全部表格或恢复已保存的底稿':'仅替换编辑过的表格，其余保留原值'}</span>
-    <button class="quiet blue" id="openDraft">${icon('open',16)}载入底稿</button></div>
+    <div class="editorNote"><span>${esc(def.title)} · ${editorNote}</span>
+    <button class="quiet blue" id="openDraft" ${repeat?'hidden':''}>${icon('open',16)}载入底稿</button></div>
     <input id="filePicker" type="file" hidden accept=".csv,.tsv,.txt,.json">
-    <div class="sheetTabs" role="group" aria-label="编辑表格">${roles.map(key=>`<button data-sheet="${key}">${roleName(key)} <small></small></button>`).join('')}</div>
+    <div class="sheetTabs" role="group" aria-label="编辑表格">${(repeat?[active]:roles).map(key=>`<button data-sheet="${key}">${roleName(key)} <small></small></button>`).join('')}</div>
     <div class="editMeta"><div><button class="button small" id="openFile">${icon('upload',16)}选择文件</button>
       <button id="template" class="quiet blue">插入表头</button><button class="quiet blue" id="getTemplate">下载模板</button></div>
       <span class="metaHint">CSV / TSV · UTF-8</span></div>
@@ -166,7 +170,8 @@ function openSheets(view,{role, line, fresh=false, seed=null}={}) {
       if(report.errors) return showIssues(report.errors);
       const sample=!fresh && !seed && !restored && !fileEdited && previous.sample;
       const origin=restored?'已载入底稿':sample?'已编辑样单':seed?'来自换箱试算':fileEdited?'本地表格':'手工录入';
-      installDesk(view,draft,report,origin,sample);
+      installDesk(view,draft,report,origin,sample,
+        repeat?'已对比本轮与上轮的复点记录。':'已按新表格重新核对',!fresh && !seed && !restored);
     } catch(error) { reject(error.message); }
   };
   switchTo(active,line);

@@ -36,7 +36,12 @@ pub fn Review::csv(self : Review) -> String {
   out.write_string("\uFEFF")
   line(out, [
     "商品编码",
-    "版本",
+    if inventory {
+      "盘点版本"
+    } else {
+      "目标版本"
+    },
+    "实物版本",
     "库位",
     "结果",
     "结果码",
@@ -70,6 +75,7 @@ pub fn Review::csv(self : Review) -> String {
     line(out, [
       cell(r.sku),
       cell(r.revision),
+      cell(r.observed_revision),
       cell(r.location),
       cell(r.title),
       cell(r.code),
@@ -142,10 +148,11 @@ pub fn Journal::csv(self : Journal) -> String {
 ///|
 fn reading_columns(value : Check?) -> Array[String] {
   match value {
-    None => ["", "", "", "", "", "", "", "", ""]
+    None => ["", "", "", "", "", "", "", "", "", ""]
     Some(item) =>
       [
         cell(item.revision),
+        cell(item.observed_revision),
         cell(item.title),
         cell(item.code),
         number(item.expected),
@@ -168,8 +175,8 @@ pub fn Recount::csv(self : Recount) -> String {
   for side in ["上轮", "本轮"] {
     for
       field in [
-        "版本", "结论", "结果码", "目标件数", "实物件数", "差额件数",
-        "实物包装", "说明", "来源行",
+        "版本", "实物版本", "结论", "结果码", "目标件数", "实物件数",
+        "差额件数", "实物包装", "说明", "来源行",
       ] {
       header.push(side + field)
     }

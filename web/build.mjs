@@ -32,6 +32,7 @@ const chunks = {
   DATASETS:read('web/datasets.js'),
   INPUTS:read('web/inputs.js'),
   REVIEW:read('web/review.js'),
+  RECOUNT:read('web/recount.js'),
   DISPATCH:read('web/dispatch.js'),
   BOOT: read('web/boot.js'),
 };

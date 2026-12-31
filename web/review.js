@@ -5,7 +5,7 @@ function difference(delta) {
   if(!Number.isInteger(delta)) return '<span class="quietNum">—</span>';
   return `<span class="difference ${delta===0?'neutral':delta>0?'plus':'minus'}">${signed(delta)}</span>`;
 }
-function reviewBanner(view,r) {
+function reviewBanner(view,r,repeat=null) {
   const inventory=view==='inventory';
   const count=r.rows.length;
   const share=count?(r.matched/count*100).toFixed(2):0;
@@ -15,8 +15,13 @@ function reviewBanner(view,r) {
   let note=r.clear?(inventory?'所有盘点记录均已逐库位核对。':'商品、版本、件数和包装均符合订单要求。'):
     offset?'总件数相同，明细仍有差异。请逐项核实。':
     inventory?'按库位、商品和包装版本逐项核实，未盘点不计为零。':'请核实标记的商品，再检查装车清单。';
-  return `<section class="auditHero ${r.clear?'cleared':''}" aria-label="核对概览">
-    <div class="heroMain"><div class="auditLead">${icon(r.clear?'good':'alert',24)}<h2>${title}</h2></div>
+  if(repeat?.removed) {
+    title=r.clear?'本轮相符，仍需核实':title;
+    note='上轮另有 '+fmt(repeat.removed)+' 项本轮未列出，请核实去向。';
+  }
+  const clear=r.clear && !repeat?.removed;
+  return `<section class="auditHero ${clear?'cleared':''}" aria-label="核对概览">
+    <div class="heroMain"><div class="auditLead">${icon(clear?'good':'alert',24)}<h2>${title}</h2></div>
       <p>${note}</p></div>
     <div class="heroStats"><div><span>${inventory?'盘点明细':'商品种类'}</span><strong>${fmt(count)}</strong></div>
       <div><span>已相符</span><strong>${fmt(r.matched)}</strong></div><div><span>待复核</span><strong>${fmt(r.blocked)}</strong></div>
@@ -32,7 +37,11 @@ function rowHead(inventory) {
 function checkLine(view,row,index,print=false) {
   const stock=view==='inventory';
   const name=esc(row.sku),rev=esc(row.revision);
-  const id=`<span class="itemName"><b>${name}</b><small>${rev?((stock?'':'目标 ')+rev):'版本待核实'}</small></span>`;
+  const versions=stock?[rev]:[rev?'目标 '+rev:''];
+  if(!stock && row.observed_revision && row.observed_revision!==row.revision) {
+    versions.push('实物 '+esc(row.observed_revision));
+  }
+  const id=`<span class="itemName"><b>${name}</b><small>${versions.filter(Boolean).join(' · ')||'版本待核实'}</small></span>`;
   return `<tr class="reviewLine"><td class="identity">${id}</td>
     ${stock?`<td class="place">${esc(row.location)}</td>`:''}
     <td class="num planNum" data-field="${stock?'账面':'应发'}">${showCount(row.expected)}</td>
@@ -49,7 +58,8 @@ function showRow(view,index) {
   const r=getDesk(view).report.rows[index], stock=view==='inventory';
   const info=[];
   if(stock) info.push(['库位',r.location]);
-  info.push([stock?'包装版本':'目标版本',r.revision||'待核实']);
+  info.push([stock?'包装版本':'目标版本',r.revision||(r.code==='unexpected'?'无对应订单':'待核实')]);
+  if(!stock) info.push(['实物版本',r.observed_revision||'待核实']);
   if(!stock && Number.isInteger(r.before)) info.push(['原单数量',fmt(r.before)+' 件']);
   function quantity(value,pack) {
     if(!Number.isInteger(value)) return pack?pack+'（暂不折算）':'暂无可核实数量';
@@ -73,10 +83,10 @@ function showRow(view,index) {
     openSheets(view,{role});
   });
 }
-function pager(start,count,total,unit='项') {
+function pager(start,count,total,unit='项',limit=pageSize,prefix='page') {
   const end=start+count;
   return `<span role="status">${count?fmt(start+1)+'–'+fmt(end)+' / ':''}${fmt(total)} ${unit}</span>
-    ${total>pageSize?`<div class="links"><button class="iconBtn" aria-label="上一页" id="pageBack" ${start===0?'disabled':''}>${icon('prev',16)}</button><button class="iconBtn" aria-label="下一页" id="pageNext" ${end===total?'disabled':''}>${icon('right',16)}</button></div>`:''}`;
+    ${total>limit?`<div class="links"><button class="iconBtn" aria-label="上一页" id="${prefix}Back" ${start===0?'disabled':''}>${icon('prev',16)}</button><button class="iconBtn" aria-label="下一页" id="${prefix}Next" ${end===total?'disabled':''}>${icon('right',16)}</button></div>`:''}`;
 }
 function bindPager(update) {
   if(!byId('pageBack')) return;
@@ -88,9 +98,9 @@ function bindPager(update) {
   });
 }
 function showReview(view) {
-  const stock=view==='inventory', report=getDesk(view).report;
-  work.innerHTML=`<div class="desk">${reviewBanner(view,report)}
-    <section class="panel auditPanel">${sourceBar(view)}
+  const stock=view==='inventory', {report,recount}=getDesk(view);
+  work.innerHTML=`<div class="desk">${reviewBanner(view,report,recount)}
+    <section class="panel auditPanel">${sourceBar(view)}${recountBar(recount)}
     <div class="tableTools" id="tableTop">
       <div class="filters" role="group" aria-label="核对状态">${[['all','全部',report.rows.length],['issues','待复核',report.blocked],['ok','相符',report.matched]].map(([k,label,n])=>`<button data-filter="${k}">${label} <b>${n}</b></button>`).join('')}</div>
       <label class="tableSearch">${icon('search',16)}<input id="search" type="search" aria-label="搜索核对结果" placeholder="${stock?'搜索商品、版本或库位':'搜索商品或版本'}" autocomplete="off"></label>
@@ -107,7 +117,7 @@ function showReview(view) {
     const positions=[];
     report.rows.forEach((r,i)=>{
       if((state==='issues' && r.code==='ok')||(state==='ok' && r.code!=='ok')) return;
-      if(q && ![r.sku,r.revision,r.location,r.title].some(x=>x.toLowerCase().includes(q))) return;
+      if(q && ![r.sku,r.revision,r.observed_revision,r.location,r.title].some(x=>x.toLowerCase().includes(q))) return;
       positions.push(i);
     });
     const start=page*pageSize;
@@ -130,8 +140,8 @@ function registerReview(view,iconName,subtitle) {
     mount:()=>showReview(view),
     exportMenu:()=>deskExport(view),
     preparePrint(){
-      const r=getDesk(view).report;
-      byId('print-audit').innerHTML=`<p>${esc(getDesk(view).origin)}　共 ${r.rows.length} 项，${r.blocked} 项待复核</p>
+      const {report:r,recount}=getDesk(view);
+      byId('print-audit').innerHTML=`<p>${esc(getDesk(view).origin)}　本轮共 ${r.rows.length} 项，${r.blocked} 项待复核</p>${recount?`<p>复点对比　${esc(recountNote(recount))}</p>`:''}
         <table class="paperGrid">${rowHead(view==='inventory').replace('操作','说明')}<tbody>
         ${r.rows.map((row,i)=>checkLine(view,row,i,true)).join('')}</tbody></table>`;
     }

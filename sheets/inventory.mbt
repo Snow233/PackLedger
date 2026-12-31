@@ -55,6 +55,11 @@ fn inventory_check(
   let root = check_row(
     finding.sku,
     finding.revision,
+    if counted.is_empty() {
+      ""
+    } else {
+      finding.revision
+    },
     finding.location,
     observed,
     links,

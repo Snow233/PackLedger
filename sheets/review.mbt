@@ -1,11 +1,14 @@
 ///|
 /// One independent check. Missing or uninterpretable quantities stay absent,
 /// never zero. Delta is actual minus expected. The optional before value
-/// describes the original order, not the warehouse balance.
+/// describes the original order, not the warehouse balance. For a staged
+/// manifest, revision is the unique order target and observed_revision is
+/// the unique staged version. Neither is inferred from the other.
 #derive(Eq, ToJson)
 pub(all) struct Check {
   sku : String
   revision : String
+  observed_revision : String
   location : String
   code : String
   title : String
@@ -46,6 +49,7 @@ fn review(kind : String, rows : Array[Check]) -> Review {
 fn check_row(
   sku : String,
   revision : String,
+  observed_revision : String,
   location : String,
   observed : String,
   refs : Array[Reference],
@@ -53,6 +57,7 @@ fn check_row(
   {
     sku,
     revision,
+    observed_revision,
     location,
     observed,
     refs,
@@ -105,7 +110,7 @@ fn order_check(
 ) -> Check {
   let revision = match orders {
     [order] => order.value.target.revision
-    _ => if staged is [lot] { lot.value.revision } else { "" }
+    _ => ""
   }
   let observed = match staged {
     [row] => describe(row.value)
@@ -113,7 +118,15 @@ fn order_check(
   }
   let links = refs("orders", orders)
   links.append(refs("staged", staged))
-  let base = check_row(item.sku, revision, "", observed, links)
+  let observed_revision = if staged is [lot] { lot.value.revision } else { "" }
+  let base = check_row(
+    item.sku,
+    revision,
+    observed_revision,
+    "",
+    observed,
+    links,
+  )
   match item.outcome {
     Matched(p) =>
       base

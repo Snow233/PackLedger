@@ -14,7 +14,8 @@ const desk=runInNewContext(source+`
   ({pages,fixtures,sampleTables,evaluateDesk,getDesk,workbook,restoreSource,
     auditRaw,validateSize,headingOf,countTable,normText,checkLine,ticketLine,
     appendTicket,nextTicket,trialSheets,reviewBanner,flowGraph,pager,
-    evaluateChoices,exactInputs,choiceSheet,versionPreview})`,
+    evaluateChoices,exactInputs,choiceSheet,versionPreview,compareReadings,
+    recountBar,recountLine,recountNote})`,
   {TextEncoder,document:{getElementById:()=>null}});
 const {sampleTables,evaluateDesk,getDesk,workbook,restoreSource,appendTicket}=desk;
 assert.deepEqual([...desk.pages.keys()].sort(),['conversion','dispatch','inventory','materials','review']);
@@ -116,3 +117,28 @@ assert.equal(edge.versions[0].overflowGap,1);
 assert.equal(edge.versions[0].choices.length,1);
 assert.match(desk.choiceSheet([['1','2']],['1','1'],edge).at(-1).at(-1),/计数上限/);
 console.log('Carton options, exact transfer and tolerance export passed.');
+
+const first=sampleTables('review');
+const second=sampleTables('review','verified');
+const unusual=sampleTables('review','exceptions');
+const changed=JSON.parse(desk.compareReadings('review',first,second));
+assert.ok(changed.clear);
+assert.equal(changed.resolved,3);
+assert.match(desk.recountBar(changed),/已解决 3 项/);
+assert.match(desk.recountLine(changed.rows[2]),/16 盒.*4 箱/s);
+assert.match(desk.compareReadings('review',first,second,'csv'),/上轮实物版本/);
+const removed=JSON.parse(desk.compareReadings('review',unusual,second));
+assert.equal(removed.current_blocked,0);
+assert.equal(removed.clear,false);
+assert.match(desk.reviewBanner('review',verified,removed),/本轮相符，仍需核实/);
+const unlisted=removed.rows.find(item=>item.state==='removed');
+assert.match(desk.recountLine(unlisted),/本轮未列/);
+assert.match(desk.checkLine('review',unlisted.previous,1),/实物 v2/);
+assert.doesNotMatch(desk.checkLine('review',unlisted.previous,1),/目标 v2/);
+assert.equal(desk.compareReadings('review',first,{...second,orders:'another order'}),null);
+const bins=sampleTables('inventory');
+assert.equal(JSON.parse(desk.compareReadings('inventory',bins,bins)).pending,5);
+assert.equal(desk.compareReadings('inventory',bins,{...bins,book:'new book'}),null);
+assert.equal(desk.compareReadings('inventory',bins,{...bins,catalog:'new catalog'}),null);
+assert.equal(desk.compareReadings('dispatch',dispatch,dispatch),null);
+console.log('Independent recounts and changed-baseline safeguards passed.');

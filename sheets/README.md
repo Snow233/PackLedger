@@ -26,4 +26,8 @@ test "find the row to recount before loading a truck" {
 
 `check_order(orders, staged)` 和 `check_inventory(catalog, book, counted)` 返回 `Result[Review, Array[Diagnostic]]`。`check_dispatch(orders, events)` 返回 `Result[Journal, Array[Diagnostic]]`。三个函数只接收字符串，不访问文件系统。`Ok` 表示获得报告，调用方还需读取 `clear`。报告可调用 `csv()`，也能使用 MoonBit 标准库的 `@json.to_json` 转换。
 
+装车报告的 `revision` 是可唯一确定的订单目标版本，`observed_revision` 是实际备货版本。无法确定的版本保留空串。盘点报告的 `revision` 来自库位、商品和版本的组合键。缺少实物记录时不会填充 `observed_revision`。
+
+复点使用 `recheck_order(orders, previous, current)` 或 `recheck_inventory(catalog, book, previous, current)`，返回 `Result[Recount, Array[Diagnostic]]`。两次核对共用同一份基准，`rows` 只列出至少一轮有问题的项目。上轮问题数等于 `resolved + pending + removed`，本轮问题数等于 `introduced + pending`。本轮无差异且没有上轮未再列出的项目，复点报告才通过。可用 `csv()` 导出两轮结果。
+
 [表头、退出码与示例文件](../cmd/audit/README.md) · [完整公开类型](pkg.generated.mbti)
