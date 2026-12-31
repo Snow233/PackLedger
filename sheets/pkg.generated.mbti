@@ -1,0 +1,58 @@
+// Generated file, DON'T EDIT IT
+package "Snow233/packledger/sheets"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn check_order(String, String) -> Result[Review, Array[Diagnostic]]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @json.ToJson)
+pub(all) struct Check {
+  sku : String
+  revision : String
+  location : String
+  code : String
+  title : String
+  detail : String
+  before : Int32?
+  expected : Int32?
+  actual : Int32?
+  delta : Int32?
+  proposed : String
+  observed : String
+  refs : Array[Reference]
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Diagnostic {
+  source : String
+  line : Int32
+  column : Int32
+  field : String
+  code : String
+  message : String
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Reference {
+  source : String
+  line : Int32
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Review {
+  kind : String
+  clear : Bool
+  matched : Int32
+  blocked : Int32
+  rows : Array[Check]
+}
+
+// Type aliases
+
+// Traits
